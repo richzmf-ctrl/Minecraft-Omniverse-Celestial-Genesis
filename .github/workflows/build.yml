@@ -16,8 +16,9 @@ jobs:
           java-version: '25'
           distribution: 'microsoft'
       - run: chmod +x ./gradlew
+      - uses: gradle/actions/setup-gradle@v5
       - name: Compile against Minecraft 26.4 + Fabric, run EarthDNA core tests
-        run: ./gradlew build --stacktrace
+        run: ./gradlew build --stacktrace || (sleep 30 && ./gradlew build --stacktrace)
       - uses: actions/upload-artifact@v7
         with:
           name: ZMF-Omniverse-Celestial-Genesis-jar
@@ -37,6 +38,7 @@ jobs:
           java-version: '25'
           distribution: 'microsoft'
       - run: chmod +x ./gradlew
+      - uses: gradle/actions/setup-gradle@v5
       - name: Prepare server
         run: |
           mkdir -p run-smoke
