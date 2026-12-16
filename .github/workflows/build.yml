@@ -2,8 +2,13 @@ name: build
 
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -26,6 +31,15 @@ jobs:
         with:
           name: ZMF-Omniverse-Celestial-Genesis-jar
           path: build/libs/
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" build/libs/*.jar \
+            --title "Minecraft Omniverse: Celestial Genesis ${GITHUB_REF_NAME}" \
+            --notes "Fabric mod for Minecraft Java 26.4. Requires Fabric Loader 0.20.1+ and Fabric API 0.169.3+26.4. Put the jar WITHOUT '-sources' in your mods folder. Built by GitHub Actions from this commit." \
+            || gh release upload "${GITHUB_REF_NAME}" build/libs/*.jar --clobber
 
   # End-to-end: real dedicated server, real downloaded geographic data, real chunk pipeline.
   # NOTE: writes eula=true for the throwaway CI server. Running this job means you accept the
