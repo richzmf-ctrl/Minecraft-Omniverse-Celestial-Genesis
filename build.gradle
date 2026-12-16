@@ -97,10 +97,12 @@ tasks.register('apiProbe') {
 		def classes = (project.findProperty('probe') ?: '').split(',')
 		classes.each { c ->
 			if (!c) return
-			def out = new ByteArrayOutputStream()
-			exec { commandLine 'javap', '-cp', cp, c; standardOutput = out; ignoreExitValue = true }
+			def javap = "${System.getProperty('java.home')}/bin/javap"
+			def proc = new ProcessBuilder(javap, '-cp', cp, c).redirectErrorStream(true).start()
+			def text = proc.inputStream.text
+			proc.waitFor()
 			println "=== PROBE ${c}"
-			println out.toString()
+			println text
 		}
 	}
 }

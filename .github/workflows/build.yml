@@ -19,7 +19,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: API probe (diagnostics only)
         continue-on-error: true
-        run: ./gradlew -q apiProbe -Pprobe="$(cat .github/probe.txt | tr '\n' ',')" > probe.log 2>&1; grep -E "^=== PROBE|CONCRETE|TERRACOTTA|STAINED_GLASS|NoiseColumn\(|abstract|public .*\(|static final" probe.log | head -1500
+        run: ./gradlew -q apiProbe -Pprobe="$(cat .github/probe.txt | tr '\n' ',')" > probe.log 2>&1; tail -5 probe.log; grep -E "^=== PROBE|CONCRETE|TERRACOTTA|STAINED_GLASS|NoiseColumn\(|abstract|public .*\(|static final" probe.log | head -1500
       - name: Compile against Minecraft 26.4 + Fabric, run EarthDNA core tests
         run: ./gradlew build --stacktrace || (sleep 30 && ./gradlew build --stacktrace)
       - uses: actions/upload-artifact@v7
