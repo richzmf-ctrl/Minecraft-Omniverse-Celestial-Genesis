@@ -100,7 +100,7 @@ public class OmniverseMod implements ModInitializer {
 				Item seed = seeds.get(sp.getRandom().nextInt(seeds.size()));
 				stack.shrink(1);
 				ItemStack got = new ItemStack(seed, 3);
-				if (!sp.getInventory().add(got)) sp.drop(got, false);
+				KitchenService.give(sp, got);
 				sp.sendSystemMessage(Component.literal("[Kitchen] The pouch held 3x ").append(seed.getName(new ItemStack(seed))));
 				return InteractionResult.SUCCESS;
 			}

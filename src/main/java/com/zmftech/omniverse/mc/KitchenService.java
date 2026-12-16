@@ -6,6 +6,7 @@ import java.util.Map;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -60,8 +61,10 @@ public final class KitchenService {
 		}
 	}
 
-	private static void give(Player p, ItemStack stack) {
-		if (!p.getInventory().add(stack)) p.drop(stack, false);
+	public static void give(Player p, ItemStack stack) {
+		if (!p.getInventory().add(stack) && !stack.isEmpty()) {
+			p.level().addFreshEntity(new ItemEntity(p.level(), p.getX(), p.getY() + 0.5, p.getZ(), stack));
+		}
 	}
 
 	private static final Map<Item, Item> CONTAINER_REMAINDERS = Map.of(Items.MILK_BUCKET, Items.BUCKET, Items.WATER_BUCKET, Items.BUCKET, Items.HONEY_BOTTLE, Items.GLASS_BOTTLE);

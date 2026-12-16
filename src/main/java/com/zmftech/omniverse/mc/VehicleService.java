@@ -17,7 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -60,7 +60,7 @@ public final class VehicleService {
 		for (Session other : SESSIONS.values()) if (other.passengers.remove(p.getUUID())) break;
 		s = new Session(v);
 		ServerLevel level = (ServerLevel) p.level();
-		Display.ItemDisplay d = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
+		Display.ItemDisplay d = new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY, level);
 		d.setItemStack(new ItemStack(OmniContent.VEHICLE_MODELS.get(v.id())));
 		d.setItemTransform(ItemDisplayContext.FIXED);
 		float sc = v.modelScale();
