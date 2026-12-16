@@ -170,11 +170,10 @@ public class EarthChunkGenerator extends ChunkGenerator {
 	@Override
 	public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level, RandomState randomState) {
 		int minY = level.getMinY();
-		BlockState[] col = new BlockState[level.getHeight()];
-		Arrays.fill(col, Blocks.AIR.defaultBlockState());
+		NoiseColumn col = new NoiseColumn(minY, level.getHeight());
 		int top = surfaceY(x, z);
-		for (int y = minY; y <= Math.min(top, minY + col.length - 1); y++) col[y - minY] = Blocks.STONE.defaultBlockState();
-		return new NoiseColumn(minY, col);
+		for (int i = 0; i <= Math.min(top - minY, level.getHeight() - 1); i++) col.setSolid(i);
+		return col;
 	}
 
 	@Override

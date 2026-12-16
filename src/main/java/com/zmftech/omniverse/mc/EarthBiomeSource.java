@@ -10,6 +10,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 
 import com.zmftech.omniverse.core.geo.GeoProjection;
 
@@ -51,6 +52,10 @@ public class EarthBiomeSource extends BiomeSource {
 	}
 
 	@Override
+	public NoiseBiomeResolver createResolver(Climate.Sampler sampler) {
+		return (qx, qy, qz) -> getNoiseBiome(qx, qy, qz, sampler);
+	}
+
 	public Holder<Biome> getNoiseBiome(int quartX, int quartY, int quartZ, Climate.Sampler sampler) {
 		double lat = Math.abs(lat0 - Math.toDegrees((quartZ * 4.0 + 2) / GeoProjection.R));
 		if (lat > 66.5) return polar;
