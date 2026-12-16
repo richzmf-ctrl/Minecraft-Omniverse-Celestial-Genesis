@@ -44,7 +44,6 @@ dependencies {
 // EarthDNA core tests: plain Java, no Minecraft needed, no network (OFFLINE fixtures).
 sourceSets {
 	coreTest {
-		java { srcDir 'src/test/java' }
 		compileClasspath += sourceSets.main.output
 		runtimeClasspath += sourceSets.main.output
 	}
