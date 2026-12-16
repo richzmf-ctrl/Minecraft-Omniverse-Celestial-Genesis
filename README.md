@@ -2,11 +2,9 @@
 
 **ZMF Technologies · Founder: Zachary Froelicher · Fabric mod for Minecraft Java 26.4**
 
-> **Status: DEVELOPMENT PREVIEW.** The geographic engine is written and tested. The Minecraft 26.4
-> layer is written, but it has **not been compiled yet**: the build environment could not reach
-> Mojang's or Fabric's servers. GitHub Actions compiles it (`.github/workflows/build.yml`). Read
-> [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md) and
-> [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md) before relying on anything.
+> **Status: DEVELOPMENT PREVIEW.** It compiles against Minecraft 26.4 + Fabric API 0.169.3 on GitHub
+> Actions and the core tests pass there. It has **not been play-tested in a game client yet**. Get the
+> jar from the latest green run: Actions → build → Artifacts → `ZMF-Omniverse-Celestial-Genesis-jar`.
 
 ## What it does
 
@@ -52,7 +50,12 @@
 * **F3 debug screen** shows latitude, longitude, real elevation and the persistent geographic
   address. A small HUD shows where you are on Earth.
 
-## Install (once the jar is built)
+## New: vehicles and World Kitchen
+4 cars and 2 planes with real-scale 3D models, passengers, and flights between cities (e.g. Rochester → Paris).
+27 crops, 10 kitchen appliances, 17 prepared ingredients, **100 foods** and **30 drinks** from around the world.
+See [`docs/KITCHEN_AND_VEHICLES.md`](docs/KITCHEN_AND_VEHICLES.md).
+
+## Install
 
 1. Install Fabric Loader 0.20.1+ for Minecraft 26.4 and **Fabric API** (0.169.3+26.4).
 2. Put `ZMF-Omniverse-Celestial-Genesis-0.1.0-fabric-26.4.jar` into `.minecraft/mods`.
