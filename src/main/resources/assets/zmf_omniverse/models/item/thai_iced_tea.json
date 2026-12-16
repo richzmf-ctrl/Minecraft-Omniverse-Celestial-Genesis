@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zmf_omniverse:item/thai_iced_tea"
+  }
+}

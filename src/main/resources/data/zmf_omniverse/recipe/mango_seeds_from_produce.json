@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:mango"
+  ],
+  "result": {
+    "id": "zmf_omniverse:mango_seeds",
+    "count": 2
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:avocado"
+  ],
+  "result": {
+    "id": "zmf_omniverse:avocado_seeds",
+    "count": 2
+  }
+}

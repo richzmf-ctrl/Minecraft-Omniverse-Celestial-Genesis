@@ -66,6 +66,8 @@ public final class CoreTests {
 		run("atlas: coordinate parsing (decimal + N/S/E/W) and Nominatim response parsing", CoreTests::geocoder);
 		run("omniverse hierarchy: stable ids, Earth implemented, others flagged not implemented", CoreTests::hierarchy);
 		run("landmarks: every directory entry has id + coordinates or a geocode query", CoreTests::landmarks);
+		run("kitchen: 100 foods, 30 drinks, 27 crops; every ingredient is producible or vanilla", CoreTests::kitchen);
+		run("vehicles: catalogue scales models to real lengths", CoreTests::vehicles);
 
 		System.out.println();
 		for (String r : results) System.out.println(r);
@@ -526,6 +528,30 @@ public final class CoreTests {
 			check(l.needsGeocode() ? l.query() != null : (Math.abs(l.lat()) <= 90 && Math.abs(l.lon()) <= 180), "coords/query " + l.id());
 		}
 		check(ids.size() >= 19, "at least the 19 priority landmarks + NY locations");
+	}
+
+	static void kitchen() {
+		var C = com.zmftech.omniverse.core.food.KitchenCatalog.class;
+		java.util.List<com.zmftech.omniverse.core.food.KitchenCatalog.Recipe> rs = com.zmftech.omniverse.core.food.KitchenCatalog.RECIPES;
+		long foods = rs.stream().filter(r -> r.kind().equals("FOOD")).count(), drinks = rs.stream().filter(r -> r.kind().equals("DRINK")).count();
+		check(foods == 100, "100 foods, got " + foods);
+		check(drinks == 30, "30 drinks, got " + drinks);
+		check(com.zmftech.omniverse.core.food.KitchenCatalog.CROPS.size() == 27, "27 crops");
+		java.util.Set<String> ours = new java.util.HashSet<>();
+		for (var c : com.zmftech.omniverse.core.food.KitchenCatalog.CROPS) ours.add("zmf_omniverse:" + c.id());
+		for (var r : rs) ours.add(r.output());
+		java.util.Set<String> outs = new java.util.HashSet<>();
+		for (var r : rs) {
+			check(outs.add(r.output()), "duplicate output " + r.output());
+			check(com.zmftech.omniverse.core.food.KitchenCatalog.APPLIANCES.contains(r.appliance()), "appliance " + r.appliance());
+			for (var g : r.ingredients()) check(g.id().startsWith("minecraft:") || ours.contains(g.id()), r.output() + " uses unknown " + g.id());
+		}
+	}
+
+	static void vehicles() {
+		var a = com.zmftech.omniverse.core.vehicle.VehicleCatalog.byId("airliner");
+		near(a.modelScale() * 46 / 16.0, 37.6, 1e-4, "airliner length in blocks");
+		near(com.zmftech.omniverse.core.vehicle.VehicleCatalog.byId("sedan").modelScale() * 46 / 16.0, 4.7, 1e-4, "sedan length");
 	}
 
 	static void diskEviction() throws Exception {

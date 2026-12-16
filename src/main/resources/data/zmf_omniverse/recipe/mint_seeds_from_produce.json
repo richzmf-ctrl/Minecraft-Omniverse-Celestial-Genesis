@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:mint"
+  ],
+  "result": {
+    "id": "zmf_omniverse:mint_seeds",
+    "count": 2
+  }
+}

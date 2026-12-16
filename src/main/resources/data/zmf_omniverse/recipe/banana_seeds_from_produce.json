@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:banana"
+  ],
+  "result": {
+    "id": "zmf_omniverse:banana_seeds",
+    "count": 2
+  }
+}

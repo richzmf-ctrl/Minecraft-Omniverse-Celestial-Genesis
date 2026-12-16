@@ -12,3 +12,6 @@ net.minecraft.world.entity.Entity
 net.minecraft.world.item.BlockItem
 net.minecraft.world.item.ItemDisplayContext
 net.minecraft.client.KeyMapping
+net.minecraft.world.entity.player.Inventory
+com.mojang.math.Transformation
+net.minecraft.world.entity.player.Abilities

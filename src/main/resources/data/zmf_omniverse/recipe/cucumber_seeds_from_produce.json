@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:cucumber"
+  ],
+  "result": {
+    "id": "zmf_omniverse:cucumber_seeds",
+    "count": 2
+  }
+}

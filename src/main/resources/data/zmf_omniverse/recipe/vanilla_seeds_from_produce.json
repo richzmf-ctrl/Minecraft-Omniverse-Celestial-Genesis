@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:vanilla"
+  ],
+  "result": {
+    "id": "zmf_omniverse:vanilla_seeds",
+    "count": 2
+  }
+}

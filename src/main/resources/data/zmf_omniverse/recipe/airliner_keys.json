@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_block",
+    "minecraft:iron_block",
+    "minecraft:elytra",
+    "minecraft:redstone_block"
+  ],
+  "result": {
+    "id": "zmf_omniverse:airliner_keys"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PP"
+  ],
+  "key": {
+    "P": "minecraft:oak_planks"
+  },
+  "result": {
+    "id": "zmf_omniverse:cutting_board"
+  }
+}

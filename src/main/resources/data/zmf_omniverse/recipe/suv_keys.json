@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:black_dye",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "zmf_omniverse:suv_keys"
+  }
+}

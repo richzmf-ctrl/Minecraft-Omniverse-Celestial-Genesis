@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:strawberry"
+  ],
+  "result": {
+    "id": "zmf_omniverse:strawberry_seeds",
+    "count": 2
+  }
+}

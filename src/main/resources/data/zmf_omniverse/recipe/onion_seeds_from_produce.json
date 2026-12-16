@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:onion"
+  ],
+  "result": {
+    "id": "zmf_omniverse:onion_seeds",
+    "count": 2
+  }
+}

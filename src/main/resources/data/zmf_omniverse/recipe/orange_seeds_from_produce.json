@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:orange"
+  ],
+  "result": {
+    "id": "zmf_omniverse:orange_seeds",
+    "count": 2
+  }
+}

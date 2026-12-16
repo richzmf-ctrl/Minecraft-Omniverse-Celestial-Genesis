@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:cabbage"
+  ],
+  "result": {
+    "id": "zmf_omniverse:cabbage_seeds",
+    "count": 2
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I",
+    "O",
+    "R"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "O": "minecraft:orange_dye",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "zmf_omniverse:juicer"
+  }
+}

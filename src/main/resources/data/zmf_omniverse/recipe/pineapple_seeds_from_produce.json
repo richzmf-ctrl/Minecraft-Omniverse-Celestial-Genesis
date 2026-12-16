@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:pineapple"
+  ],
+  "result": {
+    "id": "zmf_omniverse:pineapple_seeds",
+    "count": 2
+  }
+}

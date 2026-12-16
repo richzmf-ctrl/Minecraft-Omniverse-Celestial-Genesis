@@ -59,10 +59,10 @@ public final class TravelService {
 			p.sendSystemMessage(Component.literal("[Omniverse] Could not prepare destination: " + err));
 			return;
 		}
-		int y = plan.safeStandY(bx & 15, bz & 15);
+		int y = plan.safeStandY(bx & 15, bz & 15) + VehicleService.arrivalAltitude(playerId);
 		ServerLevel level = server.overworld();
 		p.teleport(new TeleportTransition(level, new Vec3(bx + 0.5, y + 0.05, bz + 0.5), Vec3.ZERO, p.getYRot(), p.getXRot(), TeleportTransition.DO_NOTHING));
-		p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0));
+		if (VehicleService.session(playerId) == null) p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 200, 0));
 		p.sendSystemMessage(Component.literal(String.format(Locale.ROOT, "[Omniverse] Arrived: %s  |  %.5f, %.5f  |  Y %d%s",
 				label, lat, lon, y, plan.approximate ? "  |  APPROXIMATE terrain (no data)" : "")));
 		p.sendSystemMessage(Component.literal("[Omniverse] Address " + GeoAddress.of(lat, lon)));

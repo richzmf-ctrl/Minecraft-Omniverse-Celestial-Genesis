@@ -144,6 +144,11 @@ public class EarthAtlasScreen extends Screen {
 			status = "Travel needs a singleplayer Omniverse Earth world (v0.1).";
 			return;
 		}
+		double[] here = ClientGeo.playerGeo();
+		if (VehicleClient.flying() && here != null) {
+			this.minecraft.gui.setScreen(new FlightScreen(here[0], here[1], selLat, selLon, selLabel));
+			return;
+		}
 		ClientGeo.travel(selLat, selLon, selLabel);
 		onClose();
 	}

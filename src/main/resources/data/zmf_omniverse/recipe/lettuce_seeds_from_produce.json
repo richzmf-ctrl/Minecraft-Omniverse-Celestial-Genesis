@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:lettuce"
+  ],
+  "result": {
+    "id": "zmf_omniverse:lettuce_seeds",
+    "count": 2
+  }
+}

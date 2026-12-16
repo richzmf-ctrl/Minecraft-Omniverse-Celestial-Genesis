@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 
 import com.zmftech.omniverse.core.data.OmniStats;
@@ -36,6 +37,11 @@ public class OmniverseClient implements ClientModInitializer {
 			if (!level.isClientSide()) return InteractionResult.PASS;
 			ItemStack stack = player.getItemInHand(hand);
 			Minecraft mc = Minecraft.getInstance();
+			com.zmftech.omniverse.core.vehicle.VehicleCatalog.Vehicle v = com.zmftech.omniverse.mc.OmniContent.VEHICLE_KEYS.get(stack.getItem());
+			if (v != null) {
+				VehicleClient.toggle(v);
+				return InteractionResult.SUCCESS;
+			}
 			if (stack.is(OmniverseMod.EARTH_ATLAS)) {
 				mc.gui.setScreen(new EarthAtlasScreen());
 				return InteractionResult.SUCCESS;
@@ -50,6 +56,16 @@ public class OmniverseClient implements ClientModInitializer {
 			}
 			return InteractionResult.PASS;
 		});
+
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (!level.isClientSide() || player.isShiftKeyDown()) return InteractionResult.PASS;
+			String appliance = com.zmftech.omniverse.mc.OmniContent.APPLIANCES.get(level.getBlockState(hit.getBlockPos()).getBlock());
+			if (appliance == null) return InteractionResult.PASS;
+			Minecraft.getInstance().gui.setScreen(new ApplianceScreen(appliance));
+			return InteractionResult.SUCCESS;
+		});
+		ClientTickEvents.START_CLIENT_TICK.register(VehicleClient::tick);
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> VehicleClient.active = null);
 
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
 			pendingCinematicCheck = true;
@@ -89,6 +105,11 @@ public class OmniverseClient implements ClientModInitializer {
 		if (!hudEnabled) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
+		String veh = VehicleClient.hud(mc.player);
+		if (veh != null) {
+			g.fill(2, 15, 6 + mc.font.width(veh), 26, 0x80000000);
+			g.text(mc.font, veh, 4, 17, 0xffffe08a);
+		}
 		EarthChunkGenerator gen = ClientGeo.generator();
 		if (gen == null) return;
 		double[] ll = gen.projection().toGeo(mc.player.getX(), mc.player.getZ());

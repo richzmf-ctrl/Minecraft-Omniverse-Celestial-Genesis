@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:garlic"
+  ],
+  "result": {
+    "id": "zmf_omniverse:garlic_seeds",
+    "count": 2
+  }
+}

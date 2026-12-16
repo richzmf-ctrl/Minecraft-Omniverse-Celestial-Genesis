@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:basil"
+  ],
+  "result": {
+    "id": "zmf_omniverse:basil_seeds",
+    "count": 2
+  }
+}

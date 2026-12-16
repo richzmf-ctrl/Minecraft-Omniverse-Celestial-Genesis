@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:gold_ingot",
+    "minecraft:red_dye",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "zmf_omniverse:sports_car_keys"
+  }
+}

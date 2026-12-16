@@ -21,7 +21,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -29,6 +36,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import com.zmftech.omniverse.core.data.OmniStats;
 import com.zmftech.omniverse.core.plan.ChunkPlanner;
+import com.zmftech.omniverse.core.vehicle.VehicleCatalog;
 
 public class OmniverseMod implements ModInitializer {
 	public static final Logger LOG = LoggerFactory.getLogger("ZMF Omniverse");
@@ -77,6 +85,40 @@ public class OmniverseMod implements ModInitializer {
 					entries.accept(DATA_MANAGER);
 				})
 				.build());
+
+		OmniContent.register();
+		UseItemCallback.EVENT.register((player, level, hand) -> {
+			if (level.isClientSide() || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
+			ItemStack stack = player.getItemInHand(hand);
+			VehicleCatalog.Vehicle v = OmniContent.VEHICLE_KEYS.get(stack.getItem());
+			if (v != null) {
+				VehicleService.toggle(sp, v);
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(OmniContent.SEED_POUCH)) {
+				java.util.List<Item> seeds = new java.util.ArrayList<>(OmniContent.SEEDS.values());
+				Item seed = seeds.get(sp.getRandom().nextInt(seeds.size()));
+				stack.shrink(1);
+				ItemStack got = new ItemStack(seed, 3);
+				if (!sp.getInventory().add(got)) sp.drop(got, false);
+				sp.sendSystemMessage(Component.literal("[Kitchen] The pouch held 3x ").append(seed.getName(new ItemStack(seed))));
+				return InteractionResult.SUCCESS;
+			}
+			return InteractionResult.PASS;
+		});
+		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (level.isClientSide() || !(entity instanceof Player)) return InteractionResult.PASS;
+			if (player instanceof ServerPlayer sp && entity instanceof ServerPlayer driver && VehicleService.board(sp, driver)) return InteractionResult.SUCCESS;
+			return InteractionResult.PASS;
+		});
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.isClientSide() || !(player instanceof ServerPlayer sp) || !player.isShiftKeyDown()) return InteractionResult.PASS;
+			String appliance = OmniContent.APPLIANCES.get(level.getBlockState(hit.getBlockPos()).getBlock());
+			if (appliance == null) return InteractionResult.PASS;
+			KitchenService.quickCook(sp, appliance);
+			return InteractionResult.SUCCESS;
+		});
+		ServerTickEvents.END_SERVER_TICK.register(VehicleService::tick);
 
 		ServerTickEvents.START_SERVER_TICK.register(server -> tickStart = System.nanoTime());
 		ServerTickEvents.END_SERVER_TICK.register(server -> {

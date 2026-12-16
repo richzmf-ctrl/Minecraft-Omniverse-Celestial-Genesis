@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "C",
+    "I"
+  ],
+  "key": {
+    "B": "minecraft:iron_bars",
+    "C": "minecraft:campfire",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "zmf_omniverse:grill"
+  }
+}

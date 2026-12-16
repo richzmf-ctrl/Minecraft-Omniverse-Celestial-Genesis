@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SFS",
+    "SGS"
+  ],
+  "key": {
+    "S": "minecraft:smooth_stone",
+    "F": "minecraft:furnace",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "zmf_omniverse:oven"
+  }
+}

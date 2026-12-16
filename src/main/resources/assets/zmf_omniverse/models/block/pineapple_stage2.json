@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "zmf_omniverse:block/pineapple_stage2"
+  }
+}

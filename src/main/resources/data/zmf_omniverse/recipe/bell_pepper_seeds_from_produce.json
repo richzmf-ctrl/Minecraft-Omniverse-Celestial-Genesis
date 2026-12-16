@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "zmf_omniverse:bell_pepper"
+  ],
+  "result": {
+    "id": "zmf_omniverse:bell_pepper_seeds",
+    "count": 2
+  }
+}
