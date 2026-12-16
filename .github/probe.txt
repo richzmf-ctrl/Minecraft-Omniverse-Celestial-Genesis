@@ -1,0 +1,17 @@
+net.minecraft.world.level.levelgen.NoiseColumn
+net.minecraft.world.level.biome.BiomeSource
+net.minecraft.world.level.biome.BiomeResolver
+net.minecraft.world.item.Item$Properties
+net.minecraft.world.food.FoodProperties$Builder
+net.minecraft.world.item.consumables.Consumables
+net.minecraft.world.level.block.CropBlock
+net.minecraft.world.level.block.state.BlockBehaviour$Properties
+net.minecraft.world.entity.Display$ItemDisplay
+net.minecraft.server.level.ServerPlayer
+net.minecraft.world.entity.player.Input
+net.minecraft.client.Options
+net.minecraft.world.entity.ai.attributes.Attributes
+net.minecraft.commands.CommandSourceStack
+net.minecraft.world.item.ItemStackTemplate
+net.minecraft.world.level.block.ColoredBlocks
+net.minecraft.world.item.DyeColor

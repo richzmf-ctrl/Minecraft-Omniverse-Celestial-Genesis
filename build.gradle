@@ -89,3 +89,18 @@ jar {
 		into "META-INF/zmf_omniverse_docs"
 	}
 }
+
+// Prints public signatures of the vanilla classes this mod uses (javap), to diagnose API drift between 26.x releases.
+tasks.register('apiProbe') {
+	doLast {
+		def cp = sourceSets.client.compileClasspath.filter { it.isFile() }.asPath
+		def classes = (project.findProperty('probe') ?: '').split(',')
+		classes.each { c ->
+			if (!c) return
+			def out = new ByteArrayOutputStream()
+			exec { commandLine 'javap', '-cp', cp, c; standardOutput = out; ignoreExitValue = true }
+			println "=== PROBE ${c}"
+			println out.toString()
+		}
+	}
+}
