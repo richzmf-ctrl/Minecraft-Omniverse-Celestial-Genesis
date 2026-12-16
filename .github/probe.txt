@@ -15,3 +15,4 @@ net.minecraft.commands.CommandSourceStack
 net.minecraft.world.item.ItemStackTemplate
 net.minecraft.world.level.block.ColoredBlocks
 net.minecraft.world.item.DyeColor
+net.minecraft.world.level.block.Blocks
