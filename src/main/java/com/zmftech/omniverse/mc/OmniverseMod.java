@@ -1,0 +1,118 @@
+package com.zmftech.omniverse.mc;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.LevelResource;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+
+import com.zmftech.omniverse.core.data.OmniStats;
+import com.zmftech.omniverse.core.plan.ChunkPlanner;
+
+public class OmniverseMod implements ModInitializer {
+	public static final Logger LOG = LoggerFactory.getLogger("ZMF Omniverse");
+
+	public static Item EARTH_ATLAS;
+	public static Item CELESTIAL_CONTROLLER;
+	public static Item DATA_MANAGER;
+	public static Holder<SoundEvent> GENESIS_SCORE;
+
+	/** Measured server tick time (ms), averaged per second. Real measurement, not an estimate. */
+	public static volatile double measuredMspt = 0;
+	private static long tickStart;
+	private static long tickAccum;
+	private static int tickCount;
+
+	public static Identifier id(String path) {
+		return Identifier.fromNamespaceAndPath(Omniverse.MOD_ID, path);
+	}
+
+	private static Item item(String name) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id(name));
+		Item item = new Item(new Item.Properties().setId(key).stacksTo(1));
+		return Registry.register(BuiltInRegistries.ITEM, key, item);
+	}
+
+	@Override
+	public void onInitialize() {
+		Omniverse.init(FabricLoader.getInstance().getConfigDir(), FabricLoader.getInstance().getGameDir());
+
+		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("earth"), EarthChunkGenerator.CODEC);
+		Registry.register(BuiltInRegistries.BIOME_SOURCE, id("earth_latitude"), EarthBiomeSource.CODEC);
+
+		EARTH_ATLAS = item("earth_atlas");
+		CELESTIAL_CONTROLLER = item("celestial_controller");
+		DATA_MANAGER = item("geographic_data_manager");
+
+		Identifier scoreId = id("celestial_genesis_score");
+		GENESIS_SCORE = Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, scoreId, SoundEvent.createVariableRangeEvent(scoreId));
+
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceKey.create(Registries.CREATIVE_MODE_TAB, id("omniverse")), FabricCreativeModeTab.builder()
+				.title(Component.translatable("itemGroup.zmf_omniverse"))
+				.icon(() -> new ItemStack(EARTH_ATLAS))
+				.displayItems((context, entries) -> {
+					entries.accept(EARTH_ATLAS);
+					entries.accept(CELESTIAL_CONTROLLER);
+					entries.accept(DATA_MANAGER);
+				})
+				.build());
+
+		ServerTickEvents.START_SERVER_TICK.register(server -> tickStart = System.nanoTime());
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			tickAccum += System.nanoTime() - tickStart;
+			if (++tickCount >= 20) {
+				measuredMspt = tickAccum / 1e6 / tickCount;
+				tickAccum = 0;
+				tickCount = 0;
+				Omniverse.governor().reportMspt(measuredMspt);
+			}
+		});
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			if (Boolean.getBoolean("zmf.smoketest")) server.execute(() -> SmokeTest.run(server));
+		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(OmniverseMod::writeWorldReport);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> Omniverse.releaseRam());
+
+		LOG.info("ZMF Omniverse: Celestial Genesis {} loaded. Source cache: {}", Omniverse.VERSION, Omniverse.disk().root());
+	}
+
+	/** Writes zmf_omniverse/generation_report.txt into the world folder (approximate chunks, counters). */
+	private static void writeWorldReport(MinecraftServer server) {
+		try {
+			Path dir = server.getWorldPath(LevelResource.ROOT).resolve("zmf_omniverse");
+			Files.createDirectories(dir);
+			StringBuilder b = new StringBuilder("ZMF Omniverse generation report\n");
+			b.append("chunks planned this session: ").append(OmniStats.chunksPlanned.get()).append('\n');
+			b.append("approximate chunks this session: ").append(OmniStats.chunksApproximate.get()).append('\n');
+			b.append("bytes downloaded this session: ").append(OmniStats.bytesDownloaded.get()).append('\n');
+			for (ChunkPlanner p : Omniverse.planners()) {
+				for (long k : p.approximateChunks()) b.append("APPROXIMATE chunk ").append((int) (k >> 32)).append(',').append((int) k).append('\n');
+			}
+			Files.writeString(dir.resolve("generation_report.txt"), b.toString(), StandardCharsets.UTF_8,
+					java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+		} catch (Exception e) {
+			LOG.warn("Could not write Omniverse world report", e);
+		}
+	}
+}

@@ -1,0 +1,43 @@
+{
+  "dimensions": {
+    "minecraft:overworld": {
+      "type": "zmf_omniverse:earth_2026",
+      "generator": {
+        "type": "zmf_omniverse:earth",
+        "origin_latitude": -77.8463,
+        "origin_longitude": 166.6682,
+        "origin_name": "McMurdo, Antarctica",
+        "biome_source": {
+          "type": "zmf_omniverse:earth_latitude",
+          "origin_latitude": -77.8463,
+          "polar": "zmf_omniverse:earth_polar",
+          "boreal": "zmf_omniverse:earth_boreal",
+          "temperate": "zmf_omniverse:earth_temperate",
+          "subtropical": "zmf_omniverse:earth_subtropical",
+          "tropical": "zmf_omniverse:earth_tropical"
+        }
+      }
+    },
+    "minecraft:the_end": {
+      "type": "minecraft:the_end",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:the_end"
+        },
+        "settings": "minecraft:end"
+      }
+    },
+    "minecraft:the_nether": {
+      "type": "minecraft:the_nether",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:nether"
+        },
+        "settings": "minecraft:nether"
+      }
+    }
+  }
+}

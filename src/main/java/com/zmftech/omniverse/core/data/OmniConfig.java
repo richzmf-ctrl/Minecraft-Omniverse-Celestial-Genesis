@@ -1,0 +1,146 @@
+package com.zmftech.omniverse.core.data;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import com.zmftech.omniverse.core.util.Json;
+
+/** config/zmf_omniverse.json — every limit the Geographic Data Manager exposes. */
+public final class OmniConfig {
+	public enum DataMode {
+		/** Only use data already in the local cache / imported packs. Never touches the network. */
+		OFFLINE,
+		/** Fetch only the tiles needed for chunks the game asks for (default). */
+		ON_DEMAND,
+		/** Like ON_DEMAND but with a small disk cache that is aggressively evicted. */
+		LOW_STORAGE
+	}
+
+	public enum FallbackMode {
+		/** Never invent terrain: chunk generation waits until real data is available. */
+		PAUSE,
+		/** After {@code fallbackTimeoutSeconds} of failures, generate a clearly-flagged approximate chunk. */
+		APPROXIMATE_AFTER_TIMEOUT
+	}
+
+	public DataMode dataMode = DataMode.ON_DEMAND;
+	public FallbackMode fallbackMode = FallbackMode.APPROXIMATE_AFTER_TIMEOUT;
+	public int fallbackTimeoutSeconds = 60;
+
+	public String elevationUrl = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+	public int elevationZoom = 13;
+	public String overpassUrl = "https://overpass-api.de/api/interpreter";
+	public String nominatimUrl = "https://nominatim.openstreetmap.org/search";
+	public String userAgent = "ZMF-Omniverse-Celestial-Genesis/0.1.0 (Minecraft Fabric mod; local player)";
+
+	public boolean buildings = true;
+	public boolean roads = true;
+	public boolean water = true;
+	public boolean vegetation = true;
+	public double treeDensity = 1.0;
+	public int crustDepth = 64;
+
+	public int ramElevationTiles = 48;
+	public int ramOsmTiles = 32;
+	public int diskCacheMB = 2048;
+	public int lowStorageDiskCacheMB = 192;
+	public int maxSessionDownloadMB = 4096;
+	public int maxConcurrentRequests = 2;
+	public int maxDownloadKBps = 0; // 0 = unlimited
+	public int regionalPrefetchRadiusTiles = 2;
+
+	public boolean showOpeningCinematic = true;
+	public String graphicsPreset = "LOW";
+
+	public long diskCapBytes() {
+		return (long) (dataMode == DataMode.LOW_STORAGE ? lowStorageDiskCacheMB : diskCacheMB) * 1024L * 1024L;
+	}
+
+	public static OmniConfig load(Path file) {
+		OmniConfig c = new OmniConfig();
+		try {
+			if (Files.exists(file)) {
+				Map<String, Object> m = Json.obj(Json.parse(Files.readString(file, StandardCharsets.UTF_8)));
+				if (m != null) c.apply(m);
+			}
+			c.save(file);
+		} catch (Exception e) {
+			System.err.println("[ZMF Omniverse] Could not read config " + file + ": " + e + " (using defaults)");
+		}
+		return c;
+	}
+
+	void apply(Map<String, Object> m) {
+		dataMode = enumOr(DataMode.class, m.get("dataMode"), dataMode);
+		fallbackMode = enumOr(FallbackMode.class, m.get("fallbackMode"), fallbackMode);
+		fallbackTimeoutSeconds = (int) Json.num(m.get("fallbackTimeoutSeconds"), fallbackTimeoutSeconds);
+		elevationUrl = Json.str(m.get("elevationUrl"), elevationUrl);
+		elevationZoom = Math.max(8, Math.min(15, (int) Json.num(m.get("elevationZoom"), elevationZoom)));
+		overpassUrl = Json.str(m.get("overpassUrl"), overpassUrl);
+		nominatimUrl = Json.str(m.get("nominatimUrl"), nominatimUrl);
+		userAgent = Json.str(m.get("userAgent"), userAgent);
+		buildings = Json.bool(m.get("buildings"), buildings);
+		roads = Json.bool(m.get("roads"), roads);
+		water = Json.bool(m.get("water"), water);
+		vegetation = Json.bool(m.get("vegetation"), vegetation);
+		treeDensity = Math.max(0, Math.min(4, Json.num(m.get("treeDensity"), treeDensity)));
+		crustDepth = Math.max(32, Math.min(256, (int) Json.num(m.get("crustDepth"), crustDepth)));
+		ramElevationTiles = Math.max(4, (int) Json.num(m.get("ramElevationTiles"), ramElevationTiles));
+		ramOsmTiles = Math.max(4, (int) Json.num(m.get("ramOsmTiles"), ramOsmTiles));
+		diskCacheMB = Math.max(16, (int) Json.num(m.get("diskCacheMB"), diskCacheMB));
+		lowStorageDiskCacheMB = Math.max(16, (int) Json.num(m.get("lowStorageDiskCacheMB"), lowStorageDiskCacheMB));
+		maxSessionDownloadMB = Math.max(1, (int) Json.num(m.get("maxSessionDownloadMB"), maxSessionDownloadMB));
+		maxConcurrentRequests = Math.max(1, Math.min(8, (int) Json.num(m.get("maxConcurrentRequests"), maxConcurrentRequests)));
+		maxDownloadKBps = Math.max(0, (int) Json.num(m.get("maxDownloadKBps"), maxDownloadKBps));
+		regionalPrefetchRadiusTiles = Math.max(0, Math.min(8, (int) Json.num(m.get("regionalPrefetchRadiusTiles"), regionalPrefetchRadiusTiles)));
+		showOpeningCinematic = Json.bool(m.get("showOpeningCinematic"), showOpeningCinematic);
+		graphicsPreset = Json.str(m.get("graphicsPreset"), graphicsPreset);
+	}
+
+	public Map<String, Object> toMap() {
+		Map<String, Object> m = new LinkedHashMap<>();
+		m.put("dataMode", dataMode.name());
+		m.put("fallbackMode", fallbackMode.name());
+		m.put("fallbackTimeoutSeconds", fallbackTimeoutSeconds);
+		m.put("elevationUrl", elevationUrl);
+		m.put("elevationZoom", elevationZoom);
+		m.put("overpassUrl", overpassUrl);
+		m.put("nominatimUrl", nominatimUrl);
+		m.put("userAgent", userAgent);
+		m.put("buildings", buildings);
+		m.put("roads", roads);
+		m.put("water", water);
+		m.put("vegetation", vegetation);
+		m.put("treeDensity", treeDensity);
+		m.put("crustDepth", crustDepth);
+		m.put("ramElevationTiles", ramElevationTiles);
+		m.put("ramOsmTiles", ramOsmTiles);
+		m.put("diskCacheMB", diskCacheMB);
+		m.put("lowStorageDiskCacheMB", lowStorageDiskCacheMB);
+		m.put("maxSessionDownloadMB", maxSessionDownloadMB);
+		m.put("maxConcurrentRequests", maxConcurrentRequests);
+		m.put("maxDownloadKBps", maxDownloadKBps);
+		m.put("regionalPrefetchRadiusTiles", regionalPrefetchRadiusTiles);
+		m.put("showOpeningCinematic", showOpeningCinematic);
+		m.put("graphicsPreset", graphicsPreset);
+		return m;
+	}
+
+	public void save(Path file) throws IOException {
+		Files.createDirectories(file.getParent());
+		Files.writeString(file, Json.write(toMap()) + "\n", StandardCharsets.UTF_8);
+	}
+
+	private static <E extends Enum<E>> E enumOr(Class<E> type, Object v, E def) {
+		if (!(v instanceof String s)) return def;
+		try {
+			return Enum.valueOf(type, s.trim().toUpperCase());
+		} catch (IllegalArgumentException e) {
+			return def;
+		}
+	}
+}

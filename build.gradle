@@ -1,0 +1,87 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		"zmf_omniverse" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+
+	runs {
+		// Headless end-to-end test with real geographic data (see SmokeTest.java and the CI workflow).
+		smokeServer {
+			server()
+			name "Omniverse smoke test server"
+			vmArg "-Dzmf.smoketest=true"
+			vmArg "-Djava.awt.headless=true"
+			runDir "run-smoke"
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// EarthDNA core tests: plain Java, no Minecraft needed, no network (OFFLINE fixtures).
+sourceSets {
+	coreTest {
+		java { srcDir 'src/test/java' }
+		compileClasspath += sourceSets.main.output
+		runtimeClasspath += sourceSets.main.output
+	}
+}
+
+tasks.register('coreTest', JavaExec) {
+	group = 'verification'
+	description = 'Runs the EarthDNA core test suite (projection, data parsing, chunk planning).'
+	dependsOn tasks.named('coreTestClasses')
+	classpath = sourceSets.coreTest.runtimeClasspath
+	mainClass = 'com.zmftech.omniverse.core.CoreTests'
+	jvmArgs '-Djava.awt.headless=true'
+}
+tasks.named('check') { dependsOn 'coreTest' }
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+	from("docs") {
+		into "META-INF/zmf_omniverse_docs"
+	}
+}

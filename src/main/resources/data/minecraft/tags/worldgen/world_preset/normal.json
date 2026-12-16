@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "zmf_omniverse:earth_williamson",
+    "zmf_omniverse:earth_rochester",
+    "zmf_omniverse:earth_new_york",
+    "zmf_omniverse:earth_london",
+    "zmf_omniverse:earth_paris",
+    "zmf_omniverse:earth_athens",
+    "zmf_omniverse:earth_giza",
+    "zmf_omniverse:earth_tokyo",
+    "zmf_omniverse:earth_sydney",
+    "zmf_omniverse:earth_rio",
+    "zmf_omniverse:earth_dubai",
+    "zmf_omniverse:earth_mcmurdo"
+  ]
+}

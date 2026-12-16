@@ -1,0 +1,104 @@
+package com.zmftech.omniverse.client;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.LevelResource;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+
+import com.zmftech.omniverse.core.data.OmniStats;
+import com.zmftech.omniverse.core.geo.VerticalScale;
+import com.zmftech.omniverse.core.plan.ChunkPlan;
+import com.zmftech.omniverse.mc.EarthChunkGenerator;
+import com.zmftech.omniverse.mc.Omniverse;
+import com.zmftech.omniverse.mc.OmniverseMod;
+
+public class OmniverseClient implements ClientModInitializer {
+	public static boolean hudEnabled = true;
+	private static boolean pendingCinematicCheck;
+	private static int waitTicks;
+
+	@Override
+	public void onInitializeClient() {
+		UseItemCallback.EVENT.register((player, level, hand) -> {
+			if (!level.isClientSide()) return InteractionResult.PASS;
+			ItemStack stack = player.getItemInHand(hand);
+			Minecraft mc = Minecraft.getInstance();
+			if (stack.is(OmniverseMod.EARTH_ATLAS)) {
+				mc.gui.setScreen(new EarthAtlasScreen());
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(OmniverseMod.CELESTIAL_CONTROLLER)) {
+				mc.gui.setScreen(new CelestialControllerScreen(CelestialControllerScreen.Tab.SPEED));
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(OmniverseMod.DATA_MANAGER)) {
+				mc.gui.setScreen(new CelestialControllerScreen(CelestialControllerScreen.Tab.DATA));
+				return InteractionResult.SUCCESS;
+			}
+			return InteractionResult.PASS;
+		});
+
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+			pendingCinematicCheck = true;
+			waitTicks = 0;
+		});
+
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (!pendingCinematicCheck || client.player == null) return;
+			if (client.gui.screen() != null) {
+				if (++waitTicks < 600) return; // wait for the loading screen to close (max 30 s)
+			}
+			pendingCinematicCheck = false;
+			maybeStartCinematic(client);
+		});
+
+		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, OmniverseMod.id("geo_hud"), OmniverseClient::hud);
+	}
+
+	private static void maybeStartCinematic(Minecraft client) {
+		IntegratedServer server = client.getSingleplayerServer();
+		EarthChunkGenerator gen = ClientGeo.generator();
+		if (server == null || gen == null || !Omniverse.config().showOpeningCinematic) return;
+		Path marker = server.getWorldPath(LevelResource.ROOT).resolve("zmf_omniverse").resolve("cinematic_seen");
+		if (Files.exists(marker)) return;
+		double[] g = ClientGeo.playerGeo();
+		double lat = g == null ? gen.projection().originLat() : g[0], lon = g == null ? gen.projection().originLon() : g[1];
+		client.gui.setScreen(new CelestialCinematicScreen(lat, lon, () -> {
+			try {
+				Files.createDirectories(marker.getParent());
+				Files.writeString(marker, "seen\n");
+			} catch (Exception ignored) {
+			}
+		}));
+	}
+
+	private static void hud(GuiGraphicsExtractor g) {
+		if (!hudEnabled) return;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		EarthChunkGenerator gen = ClientGeo.generator();
+		if (gen == null) return;
+		double[] ll = gen.projection().toGeo(mc.player.getX(), mc.player.getZ());
+		String where = Double.isNaN(ll[0]) ? "beyond the projected Earth" : String.format(Locale.ROOT, "%.5f, %.5f", ll[0], ll[1]);
+		int bx = (int) Math.floor(mc.player.getX()), bz = (int) Math.floor(mc.player.getZ());
+		ChunkPlan p = gen.planner().recentPlan(bx >> 4, bz >> 4);
+		String data = p == null ? "" : p.approximate ? "  |  APPROXIMATE CHUNK" : "  |  source data";
+		String net = OmniStats.activeRequests.get() > 0 ? "  |  downloading " + OmniStats.activeRequests.get() : "";
+		String text = "Earth " + where + String.format(Locale.ROOT, "  |  %.0f m", VerticalScale.toElevation(mc.player.getY())) + data + net;
+		g.fill(2, 2, 6 + mc.font.width(text), 13, 0x80000000);
+		g.text(mc.font, text, 4, 4, p != null && p.approximate ? 0xffffaa55 : 0xffd8ecff);
+	}
+}

@@ -1,0 +1,11 @@
+{
+  "celestial_genesis_score": {
+    "sounds": [
+      {
+        "name": "zmf_omniverse:music/celestial_genesis",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.zmf_omniverse.celestial_genesis_score"
+  }
+}

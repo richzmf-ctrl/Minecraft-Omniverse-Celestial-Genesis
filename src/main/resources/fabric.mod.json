@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "zmf_omniverse",
+	"version": "${version}",
+	"name": "Minecraft Omniverse: Celestial Genesis",
+	"description": "V0.1.0 - The Creation of Earth. A real-world Earth 2026 world type generated on demand from open geographic data (elevation, bathymetry, OpenStreetMap buildings, roads, water, land cover), with an original Celestial opening cinematic, Earth Atlas travel and a Celestial Speed Controller. Map data (c) OpenStreetMap contributors (ODbL).",
+	"authors": ["ZMF Technologies - Zachary Froelicher"],
+	"contact": {
+		"sources": "https://github.com/richzmf-ctrl/Minecraft-Omniverse-Celestial-Genesis"
+	},
+	"license": "All-Rights-Reserved (code); see docs/SOURCE_LICENSES.md for data licenses",
+	"icon": "assets/zmf_omniverse/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.zmftech.omniverse.mc.OmniverseMod"],
+		"client": ["com.zmftech.omniverse.client.OmniverseClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
