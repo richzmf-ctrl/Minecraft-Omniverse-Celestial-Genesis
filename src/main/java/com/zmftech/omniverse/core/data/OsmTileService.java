@@ -99,7 +99,7 @@ public final class OsmTileService {
 			json = CompletableFuture.supplyAsync(() -> gunzip(cached));
 		} else {
 			double[] bb = WebMercator.tileBounds(x, y, Z);
-			json = http.postForm(config.overpassUrl, "data", query(bb[0], bb[1], bb[2], bb[3])).thenApply(bytes -> {
+			json = overpass(query(bb[0], bb[1], bb[2], bb[3]), 0).thenApply(bytes -> {
 				String s = new String(bytes, StandardCharsets.UTF_8);
 				if (!s.trim().startsWith("{")) throw new CompletionException(new IOException("Overpass returned non-JSON (rate limited or error)"));
 				Map<String, Object> root = Json.obj(Json.parse(s));
@@ -129,7 +129,7 @@ public final class OsmTileService {
 			byte[] cached = disk.get(ck);
 			CompletableFuture<String> json = cached != null
 					? CompletableFuture.supplyAsync(() -> gunzip(cached))
-					: http.postForm(config.overpassUrl, "data", "[out:json][timeout:180];relation(" + rid + ");out geom;").thenApply(b -> {
+					: overpass("[out:json][timeout:180];relation(" + rid + ");out geom;", 0).thenApply(b -> {
 						String s = new String(b, StandardCharsets.UTF_8);
 						if (!s.trim().startsWith("{")) throw new CompletionException(new IOException("Overpass relation fetch failed"));
 						disk.put(ck, gzip(s));
@@ -137,6 +137,32 @@ public final class OsmTileService {
 					});
 			return json.thenApply(OsmTileService::parseRelations);
 		});
+	}
+
+	/** POSTs a query to the primary Overpass endpoint, then each mirror, until one returns valid JSON. */
+	private CompletableFuture<byte[]> overpass(String q, int attempt) {
+		java.util.List<String> eps = new java.util.ArrayList<>();
+		eps.add(config.overpassUrl);
+		eps.addAll(config.overpassMirrors);
+		String url = eps.get(attempt % eps.size());
+		return http.postForm(url, "data", q).thenApply(b -> {
+			String head = new String(b, 0, Math.min(b.length, 64), StandardCharsets.UTF_8).trim();
+			if (!head.startsWith("{")) throw new CompletionException(new IOException("non-JSON reply from " + url));
+			return b;
+		}).exceptionallyCompose(err -> {
+			Throwable root = err;
+			while (root.getCause() != null && root.getCause() != root) root = root.getCause();
+			if (root instanceof HttpFetcher.OfflineException) return CompletableFuture.failedFuture(err);
+			System.err.println("[ZMF Omniverse] Overpass request failed at " + url + ": " + root);
+			if (attempt + 1 >= eps.size() * 2) return CompletableFuture.failedFuture(err);
+			return CompletableFuture.supplyAsync(() -> null, CompletableFuture.delayedExecutor(2L + attempt * 3L, java.util.concurrent.TimeUnit.SECONDS))
+					.thenCompose(x -> overpass(q, attempt + 1));
+		});
+	}
+
+	static String rootCause(Throwable t) {
+		while (t.getCause() != null && t.getCause() != t) t = t.getCause();
+		return t.toString();
 	}
 
 	// ---------------------------------------------------------------- parsing

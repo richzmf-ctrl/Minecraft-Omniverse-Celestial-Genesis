@@ -29,11 +29,16 @@ public final class OmniConfig {
 
 	public DataMode dataMode = DataMode.ON_DEMAND;
 	public FallbackMode fallbackMode = FallbackMode.APPROXIMATE_AFTER_TIMEOUT;
-	public int fallbackTimeoutSeconds = 60;
+	public int fallbackTimeoutSeconds = 120;
 
 	public String elevationUrl = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 	public int elevationZoom = 13;
 	public String overpassUrl = "https://overpass-api.de/api/interpreter";
+	/** Tried in order after the primary endpoint fails (public Overpass instances). */
+	public java.util.List<String> overpassMirrors = new java.util.ArrayList<>(java.util.List.of(
+			"https://overpass.kumi.systems/api/interpreter",
+			"https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+			"https://overpass.private.coffee/api/interpreter"));
 	public String nominatimUrl = "https://nominatim.openstreetmap.org/search";
 	public String userAgent = "ZMF-Omniverse-Celestial-Genesis/0.1.0 (Minecraft Fabric mod; local player)";
 
@@ -81,6 +86,11 @@ public final class OmniConfig {
 		elevationUrl = Json.str(m.get("elevationUrl"), elevationUrl);
 		elevationZoom = Math.max(8, Math.min(15, (int) Json.num(m.get("elevationZoom"), elevationZoom)));
 		overpassUrl = Json.str(m.get("overpassUrl"), overpassUrl);
+		java.util.List<Object> mirrors = Json.arr(m.get("overpassMirrors"));
+		if (mirrors != null) {
+			overpassMirrors = new java.util.ArrayList<>();
+			for (Object o : mirrors) if (o instanceof String str) overpassMirrors.add(str);
+		}
 		nominatimUrl = Json.str(m.get("nominatimUrl"), nominatimUrl);
 		userAgent = Json.str(m.get("userAgent"), userAgent);
 		buildings = Json.bool(m.get("buildings"), buildings);
@@ -109,6 +119,7 @@ public final class OmniConfig {
 		m.put("elevationUrl", elevationUrl);
 		m.put("elevationZoom", elevationZoom);
 		m.put("overpassUrl", overpassUrl);
+		m.put("overpassMirrors", new java.util.ArrayList<Object>(overpassMirrors));
 		m.put("nominatimUrl", nominatimUrl);
 		m.put("userAgent", userAgent);
 		m.put("buildings", buildings);

@@ -110,11 +110,12 @@ public final class ChunkPlanner {
 	}
 
 	private CompletableFuture<ChunkPlan> attempt(int cx, int cz, long firstAttempt) {
-		return gather(cx, cz).thenApplyAsync(d -> compute(cx, cz, d), cpu).exceptionallyCompose(err -> {
+		return gather(cx, cz, firstAttempt).thenApplyAsync(d -> compute(cx, cz, d), cpu).exceptionallyCompose(err -> {
 			Throwable root = err;
 			while (root.getCause() != null && root != root.getCause()) root = root.getCause();
 			final Throwable cause = root;
 			OmniStats.lastError = "chunk " + cx + "," + cz + ": " + root;
+			System.err.println("[ZMF Omniverse] data for chunk " + cx + "," + cz + " not available yet: " + root);
 			long waited = System.currentTimeMillis() - firstAttempt;
 			boolean offline = root instanceof HttpFetcher.OfflineException;
 			if (config.fallbackMode == OmniConfig.FallbackMode.APPROXIMATE_AFTER_TIMEOUT
@@ -129,7 +130,7 @@ public final class ChunkPlanner {
 
 	// ------------------------------------------------------------------ data gathering
 
-	record Data(TerrariumElevation.Sampler elev, List<Shape> shapes) {
+	record Data(TerrariumElevation.Sampler elev, List<Shape> shapes, boolean featuresMissing) {
 	}
 
 	/** {south, west, north, east} of an x/z box (samples the box outline because the projection shears). */
@@ -155,18 +156,31 @@ public final class ChunkPlanner {
 	}
 
 	CompletableFuture<Data> gather(int cx, int cz) {
+		return gather(cx, cz, System.currentTimeMillis());
+	}
+
+	CompletableFuture<Data> gather(int cx, int cz, long firstAttempt) {
 		double x0 = cx * 16.0 - MARGIN, z0 = cz * 16.0 - MARGIN, x1 = cx * 16.0 + 16 + MARGIN, z1 = cz * 16.0 + 16 + MARGIN;
 		double[] box = geoBox(x0, z0, x1, z1);
-		if (box == null) return CompletableFuture.completedFuture(new Data(null, List.of()));
+		if (box == null) return CompletableFuture.completedFuture(new Data(null, List.of(), false));
 		boolean wantOsm = config.buildings || config.roads || config.water || config.vegetation;
 		CompletableFuture<List<Shape>> shapesF = wantOsm && Math.abs(box[0]) < 84 && Math.abs(box[2]) < 84 ? osmShapes(box) : CompletableFuture.completedFuture(List.of());
-		return shapesF.thenCompose(shapes -> {
+		// Map features are optional: if OpenStreetMap stays unreachable for half the fallback timeout,
+		// build REAL terrain without features (flagged) instead of waiting or going fully approximate.
+		CompletableFuture<List<Shape>> tolerant = shapesF.handle((l, e) -> {
+			if (e == null) return l;
+			if (System.currentTimeMillis() - firstAttempt > config.fallbackTimeoutSeconds * 500L) return null;
+			throw new java.util.concurrent.CompletionException(e);
+		});
+		return tolerant.thenCompose(shapes0 -> {
+			boolean missing = shapes0 == null;
+			List<Shape> shapes = missing ? List.of() : shapes0;
 			Set<Long> tiles = new HashSet<>(elevation.tilesFor(box[0], box[1], box[2], box[3]));
 			for (double[] ref : referencePoints(shapes, cx, cz)) {
 				double[] g = proj.toGeo(ref[0], ref[1]);
 				if (!Double.isNaN(g[0])) tiles.addAll(elevation.tilesFor(g[0], g[1], g[0], g[1]));
 			}
-			return elevation.sampler(tiles).thenApply(s -> new Data(s, shapes));
+			return elevation.sampler(tiles).thenApply(s -> new Data(s, shapes, missing));
 		});
 	}
 
@@ -285,6 +299,10 @@ public final class ChunkPlanner {
 				}
 			}
 			if (anyMissing) throw new IllegalStateException("elevation tile missing after load");
+			if (d.featuresMissing()) {
+				p.featuresMissing = true;
+				p.note = "Real terrain; map features (buildings/roads) unavailable when generated";
+			}
 			Raster r = new Raster(p, bx, bz, elev, lat, d.shapes(), d.elev());
 			r.run();
 			OmniStats.chunksPlanned.incrementAndGet();

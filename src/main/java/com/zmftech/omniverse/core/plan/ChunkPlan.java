@@ -10,6 +10,7 @@ public final class ChunkPlan {
 	public int[] extras = new int[0];
 	public boolean approximate;
 	public boolean offPlanet;
+	public boolean featuresMissing;
 	public String note = "";
 	public int buildings, roads, waterColumns, trees;
 

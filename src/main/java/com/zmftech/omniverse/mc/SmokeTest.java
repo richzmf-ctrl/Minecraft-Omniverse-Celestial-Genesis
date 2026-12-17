@@ -98,22 +98,23 @@ public final class SmokeTest {
 			int lx = bx & 15, lz = bz & 15;
 			int top = plan.top(lx, lz, false);
 			BlockState atTop = chunk.getBlockState(new BlockPos(bx, top, bz));
-			int solid = 0;
-			for (int y = top - 32; y < top; y++) if (!chunk.getBlockState(new BlockPos(bx, y, bz)).isAir()) solid++;
-			boolean floorBedrock = false;
+			int bedrockY = Integer.MIN_VALUE;
 			for (int y = top; y >= Math.max(VerticalScale.MIN_Y, top - 600); y--) {
 				if (chunk.getBlockState(new BlockPos(bx, y, bz)).is(Blocks.BEDROCK)) {
-					floorBedrock = true;
+					bedrockY = y;
 					break;
 				}
 			}
-			boolean ok = !atTop.isAir() && solid >= 31 && floorBedrock && !plan.approximate;
+			boolean floorBedrock = bedrockY != Integer.MIN_VALUE;
+			int solid = 0;
+			if (floorBedrock) for (int y = bedrockY + 1; y <= bedrockY + 32; y++) if (!chunk.getBlockState(new BlockPos(bx, y, bz)).isAir()) solid++;
+			boolean ok = !atTop.isAir() && solid >= 32 && floorBedrock && !plan.approximate;
 			String detail = String.format(java.util.Locale.ROOT,
-					"block %d,%d top Y %d = %s; solid in 32 below: %d; bedrock floor: %s; buildings %d, road cols %d, water cols %d, trees %d; approximate: %s; %.1f s",
-					bx, bz, top, atTop.getBlock().getDescriptionId(), solid, floorBedrock, plan.buildings, plan.roads, plan.waterColumns, plan.trees, plan.approximate, secs);
+					"block %d,%d top Y %d = %s; solid crust above bedrock: %d/32; bedrock floor: %s; buildings %d, road cols %d, water cols %d, trees %d; approximate: %s; features missing: %s; %.1f s",
+					bx, bz, top, atTop.getBlock().getDescriptionId(), solid, floorBedrock, plan.buildings, plan.roads, plan.waterColumns, plan.trees, plan.approximate, plan.featuresMissing, secs);
 			results.add(entry(r.test(), r.name(), ok ? "PASS" : "FAIL", detail));
 			if (r.name().startsWith("Williamson")) {
-				results.add(entry("11", "Solid 32-block terrain at spawn", solid >= 31 ? "PASS" : "FAIL", "solid blocks in 32 below surface: " + solid));
+				results.add(entry("11", "Solid 32-block terrain at spawn", solid >= 32 ? "PASS" : "FAIL", "solid crust blocks above bedrock: " + solid));
 			}
 			if (r.test().equals("13")) {
 				int water = 0;

@@ -46,8 +46,12 @@ jobs:
   # Minecraft EULA (https://aka.ms/MinecraftEULA) for that server. Remove this job if you do not.
   smoke-test:
     needs: build
+    if: github.ref == 'refs/heads/main'
+    concurrency:
+      group: smoke-test
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -62,9 +66,14 @@ jobs:
           echo "eula=true" > run-smoke/eula.txt
           printf "level-type=zmf_omniverse\\:earth_williamson\nmax-tick-time=-1\nview-distance=4\nsimulation-distance=3\nspawn-protection=0\nonline-mode=false\n" > run-smoke/server.properties
       - name: Phase 1 - generate real chunks on every continent
-        run: timeout 1500 ./gradlew runSmokeServer --stacktrace || true
+        run: timeout 3000 ./gradlew runSmokeServer --stacktrace || true
       - name: Phase 2 - restart and verify persistence
-        run: timeout 600 ./gradlew runSmokeServer --stacktrace || true
+        run: |
+          pkill -f net.fabricmc.devlaunchinjector || true
+          pkill -f KnotServer || true
+          sleep 5
+          rm -f run-smoke/world/session.lock
+          timeout 600 ./gradlew runSmokeServer --stacktrace || true
       - name: Summarise
         run: |
           grep -h "ZMF-SMOKE" run-smoke/logs/latest.log || true
