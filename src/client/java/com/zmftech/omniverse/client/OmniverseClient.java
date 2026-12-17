@@ -42,6 +42,19 @@ public class OmniverseClient implements ClientModInitializer {
 				VehicleClient.toggle(v);
 				return InteractionResult.SUCCESS;
 			}
+			java.util.Map<String, net.minecraft.world.item.Item> I = com.zmftech.omniverse.mc.OmniContent.ITEMS;
+			if (stack.is(I.get("human_creation_crystal"))) {
+				mc.gui.setScreen(new HumanCreatorScreen());
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(I.get("communication_device")) || stack.is(I.get("local_ai_manager"))) {
+				mc.gui.setScreen(new AiManagerScreen());
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(I.get("realityskin_controller"))) {
+				mc.gui.setScreen(new RealitySkinScreen());
+				return InteractionResult.SUCCESS;
+			}
 			if (stack.is(com.zmftech.omniverse.mc.OmniContent.ITEMS.get("observatory_lens"))) {
 				mc.gui.setScreen(new ObservatoryScreen());
 				return InteractionResult.SUCCESS;
@@ -69,6 +82,11 @@ public class OmniverseClient implements ClientModInitializer {
 			return InteractionResult.SUCCESS;
 		});
 		ClientTickEvents.START_CLIENT_TICK.register(VehicleClient::tick);
+		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (!level.isClientSide() || !player.getItemInHand(hand).is(com.zmftech.omniverse.mc.OmniContent.ITEMS.get("human_identity_viewer"))) return InteractionResult.PASS;
+			Minecraft.getInstance().gui.setScreen(new IdentityScreen(entity.getUUID()));
+			return InteractionResult.SUCCESS;
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> VehicleClient.active = null);
 
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {

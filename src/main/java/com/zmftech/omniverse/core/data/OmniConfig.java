@@ -48,6 +48,15 @@ public final class OmniConfig {
 	public TravelRealism travelRealism = TravelRealism.BALANCED;
 	/** Multiplier applied to real flight time in REAL_TIME_1_TO_1 mode (1 = exactly real). Player can speed up in flight. */
 	public boolean realSkyTime = false;
+
+	public enum PopulationMode { MANUAL, SPARSE, NORMAL, DENSE }
+
+	public PopulationMode populationMode = PopulationMode.NORMAL;
+	public int maxActiveHumans = 16;
+	public int talkRange = 12;
+	public String aiEndpoint = "http://127.0.0.1:8080/v1/chat/completions";
+	public String aiModel = "local";
+	public int aiMaxTokens = 120;
 	public FallbackMode fallbackMode = FallbackMode.APPROXIMATE_AFTER_TIMEOUT;
 	public int fallbackTimeoutSeconds = 120;
 
@@ -104,6 +113,12 @@ public final class OmniConfig {
 		featureSource = enumOr(FeatureSource.class, m.get("featureSource"), featureSource);
 		travelRealism = enumOr(TravelRealism.class, m.get("travelRealism"), travelRealism);
 		realSkyTime = Json.bool(m.get("realSkyTime"), realSkyTime);
+		populationMode = enumOr(PopulationMode.class, m.get("populationMode"), populationMode);
+		maxActiveHumans = Math.max(0, Math.min(64, (int) Json.num(m.get("maxActiveHumans"), maxActiveHumans)));
+		talkRange = Math.max(3, Math.min(48, (int) Json.num(m.get("talkRange"), talkRange)));
+		aiEndpoint = Json.str(m.get("aiEndpoint"), aiEndpoint);
+		aiModel = Json.str(m.get("aiModel"), aiModel);
+		aiMaxTokens = Math.max(16, Math.min(512, (int) Json.num(m.get("aiMaxTokens"), aiMaxTokens)));
 		fallbackMode = enumOr(FallbackMode.class, m.get("fallbackMode"), fallbackMode);
 		fallbackTimeoutSeconds = (int) Json.num(m.get("fallbackTimeoutSeconds"), fallbackTimeoutSeconds);
 		elevationUrl = Json.str(m.get("elevationUrl"), elevationUrl);
@@ -140,6 +155,12 @@ public final class OmniConfig {
 		m.put("featureSource", featureSource.name());
 		m.put("travelRealism", travelRealism.name());
 		m.put("realSkyTime", realSkyTime);
+		m.put("populationMode", populationMode.name());
+		m.put("maxActiveHumans", maxActiveHumans);
+		m.put("talkRange", talkRange);
+		m.put("aiEndpoint", aiEndpoint);
+		m.put("aiModel", aiModel);
+		m.put("aiMaxTokens", aiMaxTokens);
 		m.put("fallbackMode", fallbackMode.name());
 		m.put("fallbackTimeoutSeconds", fallbackTimeoutSeconds);
 		m.put("elevationUrl", elevationUrl);

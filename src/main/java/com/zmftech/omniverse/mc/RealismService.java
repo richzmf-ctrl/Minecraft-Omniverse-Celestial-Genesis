@@ -3,7 +3,6 @@ package com.zmftech.omniverse.mc;
 import java.time.ZonedDateTime;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -37,9 +36,10 @@ public final class RealismService {
 			if (real && !driving) speed.addOrUpdateTransientModifier(new AttributeModifier(WALK_ID, REAL_WALK_FACTOR - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 			else speed.removeModifier(WALK_ID);
 		}
-		if (c.realSkyTime) {
-			ServerLevel overworld = server.overworld();
-			overworld.setDayTime(Astronomy.minecraftDayTime(ZonedDateTime.now()));
+		if (c.realSkyTime && ticks % 200 == 0) {
+			// 26.4 moved world time into a clock manager; the vanilla /time command is the stable public route.
+			long t = Astronomy.minecraftDayTime(ZonedDateTime.now()) % 24000L;
+			server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set " + t);
 		}
 	}
 }

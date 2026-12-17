@@ -27,6 +27,9 @@ import net.minecraft.world.entity.player.Player;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
@@ -97,6 +100,10 @@ public class OmniverseMod implements ModInitializer {
 				VehicleService.toggle(sp, v);
 				return InteractionResult.SUCCESS;
 			}
+			if (stack.is(OmniContent.ITEMS.get("population_controller"))) {
+				HumanService.populate(sp, sp.isShiftKeyDown() ? 1 : 6);
+				return InteractionResult.SUCCESS;
+			}
 			if (stack.is(OmniContent.ITEMS.get("celestial_beacon"))) {
 				CelestialService.toggle(sp);
 				return InteractionResult.SUCCESS;
@@ -136,6 +143,14 @@ public class OmniverseMod implements ModInitializer {
 				tickCount = 0;
 				Omniverse.governor().reportMspt(measuredMspt);
 			}
+		});
+		ServerLifecycleEvents.SERVER_STARTED.register(HumanService::start);
+		ServerLifecycleEvents.SERVER_STOPPING.register(HumanService::stop);
+		ServerTickEvents.END_SERVER_TICK.register(HumanService::tick);
+		ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> HumanService.onChat(sender, message.signedContent()));
+		FabricLoader.getInstance().getModContainer(Omniverse.MOD_ID).ifPresent(c -> {
+			ResourceLoader.registerBuiltinPack(id("realityskin_low"), c, Component.literal("ZMF RealitySkin V1 - Low (64px)"), PackActivationType.NORMAL);
+			ResourceLoader.registerBuiltinPack(id("realityskin_high"), c, Component.literal("ZMF RealitySkin V1 - High (128px)"), PackActivationType.NORMAL);
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			if (Boolean.getBoolean("zmf.smoketest")) server.execute(() -> SmokeTest.run(server));
