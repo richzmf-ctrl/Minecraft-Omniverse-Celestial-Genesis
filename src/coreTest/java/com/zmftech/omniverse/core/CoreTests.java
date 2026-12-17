@@ -559,7 +559,7 @@ public final class CoreTests {
 		OsmModel.Tile t = com.zmftech.omniverse.core.data.VectorTileSource.decode(14, 4679, 6006, b);
 		java.util.Map<OsmModel.Kind, Integer> kinds = new java.util.EnumMap<>(OsmModel.Kind.class);
 		for (var f : t.features) kinds.merge(f.kind, 1, Integer::sum);
-		check(kinds.getOrDefault(OsmModel.Kind.BUILDING, 0) == 2, "buildings " + kinds);
+		check(kinds.getOrDefault(OsmModel.Kind.BUILDING, 0) == 4, "buildings " + kinds);
 		check(kinds.getOrDefault(OsmModel.Kind.ROAD, 0) == 1, "road " + kinds);
 		check(kinds.getOrDefault(OsmModel.Kind.RAIL, 0) == 1, "rail " + kinds);
 		check(kinds.getOrDefault(OsmModel.Kind.WATER_AREA, 0) == 1, "ocean " + kinds);
@@ -716,10 +716,14 @@ public final class CoreTests {
 
 	static void architecture() throws Exception {
 		OsmModel.Tile t = fixtureTile();
-		check(t.pois.size() == 3, "3 pois decoded: " + t.pois.size());
-		int school = 0, est = 0;
+		check(t.pois.size() == 4, "4 pois decoded: " + t.pois.size());
+		int school = 0, est = 0, church = 0;
 		for (var f : t.features) {
 			if (f.kind != OsmModel.Kind.BUILDING) continue;
+			if ("church".equals(f.tag("building"))) {
+				church++;
+				continue;
+			}
 			if ("school".equals(f.tag("building"))) {
 				school++;
 				check("Fixture High School".equals(f.tag("name")), "named from POI");
@@ -730,7 +734,7 @@ public final class CoreTests {
 				check(f.tag("building").equals("shed") || f.tag("building").equals("house"), "small footprint -> house/shed: " + f.tag("building"));
 			}
 		}
-		check(school == 1 && est == 1, "one verified school + one estimated");
+		check(school == 1 && est == 2 && church == 1, "one school, one chapel; the chapel's multipolygon neighbour stays estimated: school " + school + " church " + church + " est " + est);
 		var gc = t.pois.stream().filter(p -> "garden_centre".equals(p.subclass())).findFirst().orElse(null);
 		check(gc != null && "Fixture Garden Centre".equals(gc.name()), "garden centre poi");
 		check(com.zmftech.omniverse.core.store.StoreCatalog.typeFor(gc.cls(), gc.subclass()) == com.zmftech.omniverse.core.store.StoreCatalog.Type.GARDEN_CENTER, "garden centre store type");

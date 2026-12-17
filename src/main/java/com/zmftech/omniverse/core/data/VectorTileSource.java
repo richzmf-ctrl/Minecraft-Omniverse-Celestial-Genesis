@@ -405,7 +405,8 @@ public final class VectorTileSource {
 				if (r.length < 8) continue;
 				boolean outer = signedArea(r) > 0;
 				if (outer || cur == null) {
-					cur = OsmTileService.classify(id - (k++) * 7919L, tags, true);
+					// copy: OpenMapTiles groups many buildings into one multipolygon; each part needs its own tags
+					cur = OsmTileService.classify(id - (k++) * 7919L, new java.util.HashMap<>(tags), true);
 					if (cur == null) return;
 					tile.features.add(cur);
 					cur.outer.add(toRing(r, tile, extent));
@@ -414,7 +415,7 @@ public final class VectorTileSource {
 		} else if (type == 2) {
 			int k = 0;
 			for (int[] r : rings) {
-				Feature f = OsmTileService.classify(id - (k++) * 7919L, tags, false);
+				Feature f = OsmTileService.classify(id - (k++) * 7919L, new java.util.HashMap<>(tags), false);
 				if (f == null || f.kind == Kind.BUILDING) continue;
 				f.outer.add(toRing(r, tile, extent));
 				tile.features.add(f);

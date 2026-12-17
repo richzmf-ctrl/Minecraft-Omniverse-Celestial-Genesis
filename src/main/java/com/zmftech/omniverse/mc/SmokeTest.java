@@ -213,6 +213,7 @@ public final class SmokeTest {
 		var oldMode = Omniverse.config().growthMode;
 		Omniverse.config().growthMode = com.zmftech.omniverse.core.data.OmniConfig.GrowthMode.CELESTIAL;
 		var planting = GardenService.plantAt(level, soil.above(), "basil", FAKE_PLAYER);
+		planting.moisture = 1; // watered with the Watering Can
 		planting.lastRealMillis -= 130_000; // as if 130 s passed
 		GardenService.update(level.getServer());
 		Omniverse.config().growthMode = oldMode;
