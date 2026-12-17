@@ -47,6 +47,34 @@ public class OmniverseClient implements ClientModInitializer {
 				mc.gui.setScreen(new HumanCreatorScreen());
 				return InteractionResult.SUCCESS;
 			}
+			if (stack.is(I.get("communication_device")) && !player.isShiftKeyDown()) {
+				VoiceClient.toggle();
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(I.get("virtual_wallet")) || stack.is(I.get("seed_catalog"))) {
+				mc.gui.setScreen(new StoreScreens.Directory());
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(I.get("book_of_shadows"))) {
+				mc.gui.setScreen(new WitchScreens.Book());
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(I.get("ritual_calendar"))) {
+				mc.gui.setScreen(new WitchScreens.Calendar());
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(I.get("storage_performance_manager"))) {
+				mc.gui.setScreen(new PerformanceScreen());
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(I.get("earth_property_deed"))) {
+				mc.gui.setScreen(new DeedScreen());
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(I.get("voice_dna_editor"))) {
+				mc.gui.setScreen(new VoiceEditorScreen(null));
+				return InteractionResult.SUCCESS;
+			}
 			if (stack.is(I.get("communication_device")) || stack.is(I.get("local_ai_manager"))) {
 				mc.gui.setScreen(new AiManagerScreen());
 				return InteractionResult.SUCCESS;
@@ -78,10 +106,14 @@ public class OmniverseClient implements ClientModInitializer {
 			if (!level.isClientSide() || player.isShiftKeyDown()) return InteractionResult.PASS;
 			String appliance = com.zmftech.omniverse.mc.OmniContent.APPLIANCES.get(level.getBlockState(hit.getBlockPos()).getBlock());
 			if (appliance == null) return InteractionResult.PASS;
-			Minecraft.getInstance().gui.setScreen(new ApplianceScreen(appliance));
+			if (appliance.equals("spell_creation_table")) Minecraft.getInstance().gui.setScreen(new WitchScreens.Creator(null));
+			else Minecraft.getInstance().gui.setScreen(new ApplianceScreen(appliance));
 			return InteractionResult.SUCCESS;
 		});
 		ClientTickEvents.START_CLIENT_TICK.register(VehicleClient::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(VoiceClient::tick);
+		com.zmftech.omniverse.mc.HumanService.SPEAKER = VoiceClient::speak;
+		com.zmftech.omniverse.mc.SkinPack.onChanged = () -> Minecraft.getInstance().execute(OmniverseClient::enableHumanSkins);
 		net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (!level.isClientSide() || !player.getItemInHand(hand).is(com.zmftech.omniverse.mc.OmniContent.ITEMS.get("human_identity_viewer"))) return InteractionResult.PASS;
 			Minecraft.getInstance().gui.setScreen(new IdentityScreen(entity.getUUID()));
@@ -123,10 +155,33 @@ public class OmniverseClient implements ClientModInitializer {
 		}));
 	}
 
+	/** Turns on the local generated-skins folder pack and reloads textures (singleplayer HumanCreator skins). */
+	static void enableHumanSkins() {
+		try {
+			Minecraft mc = Minecraft.getInstance();
+			var repo = mc.getResourcePackRepository();
+			repo.reload();
+			String id = "file/" + com.zmftech.omniverse.mc.SkinPack.PACK_DIR;
+			java.util.List<String> sel = new java.util.ArrayList<>(repo.getSelectedIds());
+			if (!sel.contains(id)) sel.add(id);
+			repo.setSelected(sel);
+			mc.options.updateResourcePacks(repo);
+		} catch (Throwable t) {
+			ClientMsg.chat("[HumanCreator] Enable 'ZMF Omniverse Humans' in Options > Resource Packs to see generated skins (" + t.getMessage() + ").");
+		}
+	}
+
 	private static void hud(GuiGraphicsExtractor g) {
+		PerformanceScreen.frame();
 		if (!hudEnabled) return;
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null) return;
+		String vs = VoiceClient.status;
+		if (!vs.isEmpty() && (VoiceClient.recording() || vs.startsWith("Heard") || vs.startsWith("Trans") || vs.startsWith("Didn") || vs.startsWith("Too") || vs.startsWith("No ") || vs.contains("failed") || vs.contains("needs"))) {
+			int y = 30;
+			g.fill(2, y - 2, 6 + mc.font.width(vs), y + 9, 0x80000000);
+			g.text(mc.font, vs, 4, y, VoiceClient.recording() ? 0xffff5555 : 0xffd0ffd0);
+		}
 		String veh = VehicleClient.hud(mc.player);
 		if (veh != null) {
 			g.fill(2, 15, 6 + mc.font.width(veh), 26, 0x80000000);

@@ -156,6 +156,19 @@ public class CelestialControllerScreen extends Screen {
 					rebuildWidgets();
 				}).pos(10, y + 52).size(244, 20).build());
 				addRenderableWidget(Button.builder(Component.literal("Open Observatory (real sky)"), b -> this.minecraft.gui.setScreen(new ObservatoryScreen())).pos(10, y + 78).size(244, 20).build());
+				for (OmniConfig.GrowthMode gm : OmniConfig.GrowthMode.values()) {
+					Button b = addRenderableWidget(Button.builder(Component.literal("Garden: " + pretty(gm.name())), btn -> {
+						c.growthMode = gm;
+						Omniverse.saveConfig();
+						rebuildWidgets();
+					}).pos(10 + gm.ordinal() * 124, y + 104).size(120, 20).build());
+					b.active = c.growthMode != gm;
+				}
+				addRenderableWidget(Button.builder(Component.literal("Accelerated x" + (int) c.growthMultiplier), b -> {
+					c.growthMultiplier = c.growthMultiplier >= 100 ? 2 : c.growthMultiplier >= 50 ? 100 : c.growthMultiplier >= 10 ? 50 : c.growthMultiplier >= 5 ? 10 : 5;
+					Omniverse.saveConfig();
+					rebuildWidgets();
+				}).pos(10, y + 128).size(120, 20).build());
 			}
 		}
 		addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).pos(this.width / 2 - 50, this.height - 26).size(100, 20).build());
@@ -235,7 +248,7 @@ public class CelestialControllerScreen extends Screen {
 				lines.add("Building footprints placed (chunk-parts): " + OmniStats.buildingsPlaced.get());
 				lines.add(String.format(Locale.ROOT, "RAM tiles: elevation %d, OSM %d   active downloads: %d   total downloaded: %.1f MB", OmniStats.ramElevationTiles.get(), OmniStats.ramOsmTiles.get(), OmniStats.activeRequests.get(), OmniStats.bytesDownloaded.get() / 1048576.0));
 				lines.add(String.format(Locale.ROOT, "Source cache on disk: %.1f MB   evictions: %d", OmniStats.diskCacheBytes.get() / 1048576.0, OmniStats.diskEvictions.get()));
-				lines.add("Humans (LivingHumanDNA): not implemented in v0.1 - 0 physical, 0 records.");
+				lines.add("Humans: " + com.zmftech.omniverse.mc.HumanService.activeCount() + " with bodies nearby; see the Storage and Performance Manager for full numbers.");
 				if (!OmniStats.lastError.isEmpty()) lines.add("Last data error: " + OmniStats.lastError);
 			}
 			case REALISM -> {
@@ -243,6 +256,7 @@ public class CelestialControllerScreen extends Screen {
 				lines.add("Balanced: Minecraft walking, real car speeds, flights x60.   Fast: flights take 20 s.");
 				lines.add("Real-time sky: the day/night cycle follows your computer clock and the Moon shows its real phase.");
 				lines.add("Map data: OpenFreeMap vector tiles (fast, default) or live Overpass queries (fallback).");
+				lines.add("Garden growth: Real time (basil ~60 real days), Minecraft (1 MC day = 15 real days), Accelerated (x multiplier), Celestial (~2 min, fictional).");
 			}
 			case GRAPHICS -> {
 				lines.add("Preset: " + pretty(c.graphicsPreset) + " (Low / Ultra low also use the lightweight cinematic)");

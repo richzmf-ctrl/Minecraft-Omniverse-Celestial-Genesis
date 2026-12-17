@@ -79,6 +79,22 @@ public class AiManagerScreen extends Screen {
 			save();
 			rebuildWidgets();
 		}).pos(10, y).size(200, 20).build());
+		y += 24;
+		addRenderableWidget(Button.builder(Component.literal("Speech-to-text: " + c.sttEngine.name().toLowerCase().replace('_', ' ')), b -> {
+			c.sttEngine = OmniConfig.SttEngine.values()[(c.sttEngine.ordinal() + 1) % OmniConfig.SttEngine.values().length];
+			save();
+			rebuildWidgets();
+		}).pos(10, y).size(200, 20).build());
+		addRenderableWidget(Button.builder(Component.literal("Text-to-speech: " + c.ttsEngine.name().toLowerCase().replace('_', ' ')), b -> {
+			c.ttsEngine = OmniConfig.TtsEngine.values()[(c.ttsEngine.ordinal() + 1) % OmniConfig.TtsEngine.values().length];
+			save();
+			rebuildWidgets();
+		}).pos(214, y).size(200, 20).build());
+		addRenderableWidget(Button.builder(Component.literal("Subtitles: " + (c.subtitles ? "ON" : "OFF")), b -> {
+			c.subtitles = !c.subtitles;
+			save();
+			rebuildWidgets();
+		}).pos(418, y).size(100, 20).build());
 		addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).pos(this.width / 2 - 40, this.height - 26).size(80, 20).build());
 	}
 
@@ -108,11 +124,12 @@ public class AiManagerScreen extends Screen {
 		super.extractRenderState(g);
 		OmniConfig c = Omniverse.config();
 		g.centeredText(this.font, "LOCAL AI MANAGER  /  COMMUNICATION DEVICE", this.width / 2, 10, 0xffa0ffc0);
-		int y = 190;
+		int y = 220;
 		String[] lines = {"Endpoint: " + c.aiEndpoint + "   model: " + c.aiModel,
 				"Local model status: " + (HumanService.BRAIN.modelOnline ? "ONLINE (last reply came from the model)" : "not confirmed - offline dialogue fallback in use"),
 				"Talk: type in normal chat near a human. Say their first name to address one in a group.",
-				"Voice chat (microphone / speech): NOT implemented in v0.1.1 - text chat only.",
+				"Voice: hold V (or tap the Proximity Communication Device) to talk. " + (VoiceClient.windows() ? "Windows built-in speech works offline." : "Not Windows: use whisper.cpp + Piper servers."),
+				"whisper.cpp server: " + c.whisperUrl + "   Piper: " + c.piperUrl + "   (paste-free defaults; edit config/zmf_omniverse.json)",
 				"Setup: run llama.cpp 'llama-server -m <model>.gguf --port 8080' (or Ollama / LM Studio). No paid APIs, no cloud."};
 		for (String l : lines) {
 			g.text(this.font, l, 10, y, 0xffe0e0e0);

@@ -49,6 +49,15 @@ public class IdentityScreen extends Screen {
 			if (s != null) s.execute(() -> HumanService.delete(s.overworld(), id));
 			onClose();
 		});
+		btn("VoiceDNA", 10, y - 24, () -> Minecraft.getInstance().gui.setScreen(new VoiceEditorScreen(id)));
+		btn("Duplicate", 134, y - 24, () -> Srv.run(p -> {
+			HumanRecord h = rec();
+			if (h != null) HumanService.create(p, h.duplicate());
+		}));
+		btn("Add to my household", 258, y - 24, () -> Srv.run(p -> {
+			HumanRecord h = rec();
+			if (h != null) com.zmftech.omniverse.mc.HomeService.addToHousehold(p, h);
+		}));
 		addRenderableWidget(Button.builder(Component.literal("Close"), b -> {
 			if (HumanService.store() != null) HumanService.store().save();
 			onClose();
@@ -69,7 +78,8 @@ public class IdentityScreen extends Screen {
 			return;
 		}
 		int y = 10;
-		String[] head = {h.name() + "  (fictional AI simulation, " + h.origin + ")", "Age " + h.age + " | " + h.gender + " | " + h.occupation + " | " + h.personality,
+		String[] head = {h.name() + "  (fictional AI simulation, " + h.origin + ")", "Age " + h.age + " | " + h.gender + " | " + h.occupation + " | " + h.personality + " | now: " + h.activityAt(java.time.LocalTime.now().getHour()),
+				"Looks: " + com.zmftech.omniverse.core.human.Appearance.describe(h) + " | voice: " + h.voice.voice + ", " + h.voice.tone,
 				"Interests: " + h.interests, "Relationship: " + h.relationship + " (score " + h.friendship + ")" + (h.muted ? " | MUTED" : ""),
 				String.format(java.util.Locale.ROOT, "Home: %.0f, %.0f, %.0f  (%.4f, %.4f)  universe: %s", h.homeX, h.homeY, h.homeZ, h.homeLat, h.homeLon, h.universe),
 				"Biography: " + h.biography, "", "Memories (" + h.memories.size() + "):"};
