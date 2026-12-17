@@ -34,7 +34,7 @@ public final class HttpFetcher {
 
 	public HttpFetcher(OmniConfig config) {
 		this.config = config;
-		this.client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(20)).followRedirects(HttpClient.Redirect.NORMAL).build();
+		this.client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(20)).followRedirects(HttpClient.Redirect.NORMAL).build();
 		this.pool = Executors.newFixedThreadPool(8, r -> {
 			Thread t = new Thread(r, "ZMF-Omniverse-Net");
 			t.setDaemon(true);

@@ -27,7 +27,27 @@ public final class OmniConfig {
 		APPROXIMATE_AFTER_TIMEOUT
 	}
 
+	public enum FeatureSource {
+		/** OpenStreetMap as pre-built vector tiles from the OpenFreeMap CDN (default; fast, no query server). */
+		OPENFREEMAP,
+		/** Live OpenStreetMap queries through Overpass (fallback; can time out). */
+		OVERPASS
+	}
+
+	public enum TravelRealism {
+		/** Everything takes real-world time: walking 1.4 m/s, real car speeds, real flight durations. */
+		REAL_TIME_1_TO_1,
+		/** Minecraft walking speed, real vehicle speeds, flights x60 faster. */
+		BALANCED,
+		/** Flights take 20 seconds. */
+		FAST
+	}
+
 	public DataMode dataMode = DataMode.ON_DEMAND;
+	public FeatureSource featureSource = FeatureSource.OPENFREEMAP;
+	public TravelRealism travelRealism = TravelRealism.BALANCED;
+	/** Multiplier applied to real flight time in REAL_TIME_1_TO_1 mode (1 = exactly real). Player can speed up in flight. */
+	public boolean realSkyTime = false;
 	public FallbackMode fallbackMode = FallbackMode.APPROXIMATE_AFTER_TIMEOUT;
 	public int fallbackTimeoutSeconds = 120;
 
@@ -81,6 +101,9 @@ public final class OmniConfig {
 
 	void apply(Map<String, Object> m) {
 		dataMode = enumOr(DataMode.class, m.get("dataMode"), dataMode);
+		featureSource = enumOr(FeatureSource.class, m.get("featureSource"), featureSource);
+		travelRealism = enumOr(TravelRealism.class, m.get("travelRealism"), travelRealism);
+		realSkyTime = Json.bool(m.get("realSkyTime"), realSkyTime);
 		fallbackMode = enumOr(FallbackMode.class, m.get("fallbackMode"), fallbackMode);
 		fallbackTimeoutSeconds = (int) Json.num(m.get("fallbackTimeoutSeconds"), fallbackTimeoutSeconds);
 		elevationUrl = Json.str(m.get("elevationUrl"), elevationUrl);
@@ -114,6 +137,9 @@ public final class OmniConfig {
 	public Map<String, Object> toMap() {
 		Map<String, Object> m = new LinkedHashMap<>();
 		m.put("dataMode", dataMode.name());
+		m.put("featureSource", featureSource.name());
+		m.put("travelRealism", travelRealism.name());
+		m.put("realSkyTime", realSkyTime);
 		m.put("fallbackMode", fallbackMode.name());
 		m.put("fallbackTimeoutSeconds", fallbackTimeoutSeconds);
 		m.put("elevationUrl", elevationUrl);

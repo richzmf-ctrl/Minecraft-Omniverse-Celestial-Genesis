@@ -285,5 +285,8 @@
   "item.zmf_omniverse.private_jet_model": "Private Jet (model)",
   "item.zmf_omniverse.private_jet_keys": "Private Jet Pilot Key",
   "itemGroup.zmf_omniverse.kitchen": "ZMF World Kitchen",
-  "itemGroup.zmf_omniverse.vehicles": "ZMF Vehicles"
+  "itemGroup.zmf_omniverse.vehicles": "ZMF Vehicles",
+  "item.zmf_omniverse.celestial_beacon": "Celestial Beacon",
+  "item.zmf_omniverse.observatory_lens": "Observatory Lens",
+  "item.zmf_omniverse.celestial_model": "Celestial (model)"
 }

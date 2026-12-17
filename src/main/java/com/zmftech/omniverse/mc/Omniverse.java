@@ -16,7 +16,7 @@ import com.zmftech.omniverse.core.plan.Governor;
 /** Process-wide services shared by the chunk generator, travel and the GUIs. */
 public final class Omniverse {
 	public static final String MOD_ID = "zmf_omniverse";
-	public static final String VERSION = "0.1.0";
+	public static final String VERSION = "0.1.1";
 
 	private static OmniConfig config;
 	private static Path configFile;
@@ -24,6 +24,7 @@ public final class Omniverse {
 	private static DiskCache disk;
 	private static TerrariumElevation elevation;
 	private static OsmTileService osm;
+	private static com.zmftech.omniverse.core.data.VectorTileSource vectors;
 	private static Governor governor;
 	private static final Map<String, ChunkPlanner> planners = new ConcurrentHashMap<>();
 
@@ -38,6 +39,7 @@ public final class Omniverse {
 		disk = new DiskCache(gameDir.resolve("zmf_omniverse_cache"), config.diskCapBytes());
 		elevation = new TerrariumElevation(config, http, disk);
 		osm = new OsmTileService(config, http, disk);
+		vectors = new com.zmftech.omniverse.core.data.VectorTileSource(config, http, disk);
 		governor = new Governor(http);
 	}
 
@@ -77,7 +79,11 @@ public final class Omniverse {
 	/** One planner per projection origin (one per Omniverse world type). */
 	public static ChunkPlanner planner(double originLat, double originLon) {
 		String key = originLat + "," + originLon;
-		return planners.computeIfAbsent(key, k -> new ChunkPlanner(new GeoProjection(originLat, originLon), config, elevation, osm, governor));
+		return planners.computeIfAbsent(key, k -> {
+			ChunkPlanner p = new ChunkPlanner(new GeoProjection(originLat, originLon), config, elevation, osm, governor);
+			p.setVectorSource(vectors);
+			return p;
+		});
 	}
 
 	public static Iterable<ChunkPlanner> planners() {
@@ -90,5 +96,6 @@ public final class Omniverse {
 		planners.clear();
 		elevation.clearRam();
 		osm.clearRam();
+		vectors.clearRam();
 	}
 }

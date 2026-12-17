@@ -66,6 +66,9 @@ public final class CoreTests {
 		run("atlas: coordinate parsing (decimal + N/S/E/W) and Nominatim response parsing", CoreTests::geocoder);
 		run("omniverse hierarchy: stable ids, Earth implemented, others flagged not implemented", CoreTests::hierarchy);
 		run("landmarks: every directory entry has id + coordinates or a geocode query", CoreTests::landmarks);
+		run("vector tiles: OpenMapTiles MVT decode -> buildings (height), bridge road, rail, ocean, forest with hole", CoreTests::vectorTiles);
+		run("astronomy: sun, moon, 5 planets vs PyEphem reference (2026-12-17 03:00 UTC)", CoreTests::astronomy);
+		run("astronomy: real Moon phase -> Minecraft phase, local clock -> Minecraft day time", CoreTests::skyTime);
 		run("kitchen: 100 foods, 30 drinks, 27 crops; every ingredient is producible or vanilla", CoreTests::kitchen);
 		run("vehicles: catalogue scales models to real lengths", CoreTests::vehicles);
 
@@ -528,6 +531,58 @@ public final class CoreTests {
 			check(l.needsGeocode() ? l.query() != null : (Math.abs(l.lat()) <= 90 && Math.abs(l.lon()) <= 180), "coords/query " + l.id());
 		}
 		check(ids.size() >= 19, "at least the 19 priority landmarks + NY locations");
+	}
+
+	static void vectorTiles() throws Exception {
+		byte[] b;
+		try (var in = CoreTests.class.getResourceAsStream("/fixtures/openmaptiles_z14.pbf")) {
+			b = in.readAllBytes();
+		}
+		OsmModel.Tile t = com.zmftech.omniverse.core.data.VectorTileSource.decode(14, 4679, 6006, b);
+		java.util.Map<OsmModel.Kind, Integer> kinds = new java.util.EnumMap<>(OsmModel.Kind.class);
+		for (var f : t.features) kinds.merge(f.kind, 1, Integer::sum);
+		check(kinds.getOrDefault(OsmModel.Kind.BUILDING, 0) == 1, "building " + kinds);
+		check(kinds.getOrDefault(OsmModel.Kind.ROAD, 0) == 1, "road " + kinds);
+		check(kinds.getOrDefault(OsmModel.Kind.RAIL, 0) == 1, "rail " + kinds);
+		check(kinds.getOrDefault(OsmModel.Kind.WATER_AREA, 0) == 1, "ocean " + kinds);
+		check(kinds.getOrDefault(OsmModel.Kind.LANDCOVER, 0) == 1, "forest " + kinds);
+		for (var f : t.features) {
+			if (f.kind == OsmModel.Kind.BUILDING) near(ChunkPlanner.buildingHeight(f.tags), 30, 1e-9, "render_height used");
+			if (f.kind == OsmModel.Kind.ROAD) check("yes".equals(f.tag("bridge")) && "primary".equals(f.tag("highway")), "bridge primary");
+			if (f.kind == OsmModel.Kind.WATER_AREA) check("0".equals(f.tag("ele")), "ocean at sea level");
+			if (f.kind == OsmModel.Kind.LANDCOVER) check(f.inner.size() == 1, "forest hole kept");
+			double[] bb = f.bounds();
+			double[] tb = WebMercator.tileBounds(4679, 6006, 14);
+			check(bb[0] >= tb[0] - 1e-3 && bb[2] <= tb[2] + 1e-3 && bb[1] >= tb[1] - 1e-3 && bb[3] <= tb[3] + 1e-3, "geometry inside tile " + f.kind);
+		}
+	}
+
+	static double angDiff(double a, double b) {
+		double d = Math.abs(a - b) % 360;
+		return d > 180 ? 360 - d : d;
+	}
+
+	static void astronomy() {
+		double jd = 2461391.625;
+		Object[][] ref = {{"Mercury", 255.313, -23.114}, {"Venus", 218.175, -11.899}, {"Mars", 159.824, 11.504}, {"Jupiter", 149.515, 13.329}, {"Saturn", 8.31, 0.844}};
+		for (int i = 0; i < 5; i++) {
+			double[] p = com.zmftech.omniverse.core.sky.Astronomy.planet(i, jd);
+			check(angDiff(p[0], (double) ref[i][1]) < 1.0 && Math.abs(p[1] - (double) ref[i][2]) < 1.0, ref[i][0] + " ra/dec " + p[0] + "," + p[1]);
+		}
+		double[] sun = com.zmftech.omniverse.core.sky.Astronomy.sun(jd);
+		check(angDiff(sun[0], 264.741) < 0.1 && Math.abs(sun[1] + 23.349) < 0.1, "sun " + sun[0] + "," + sun[1]);
+		double[] moon = com.zmftech.omniverse.core.sky.Astronomy.moon(jd);
+		check(angDiff(moon[0], 353.297) < 2.5 && Math.abs(moon[1] - 0.03) < 2.5, "moon " + moon[0] + "," + moon[1]);
+		double ill = com.zmftech.omniverse.core.sky.Astronomy.moonIllumination(java.time.Instant.parse("2026-12-17T03:00:00Z"));
+		near(ill, 0.49, 0.06, "moon illumination");
+	}
+
+	static void skyTime() {
+		var t = java.time.ZonedDateTime.parse("2026-12-17T12:00:00-05:00[America/New_York]");
+		long dt = com.zmftech.omniverse.core.sky.Astronomy.minecraftDayTime(t);
+		check(dt % 24000 == 6000, "noon -> 6000, got " + (dt % 24000));
+		check((dt / 24000) % 8 == com.zmftech.omniverse.core.sky.Astronomy.minecraftMoonPhase(t.toInstant()), "phase matches");
+		check(com.zmftech.omniverse.core.sky.Astronomy.minecraftMoonPhase(java.time.Instant.parse("2026-12-24T01:28:00Z")) == 0, "full moon 2026-12-24 -> phase 0");
 	}
 
 	static void kitchen() {

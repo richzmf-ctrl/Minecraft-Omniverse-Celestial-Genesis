@@ -82,6 +82,9 @@ public final class OmniContent {
 			item(a, p -> new BlockItem(b, p), new Item.Properties());
 		}
 		SEED_POUCH = item("world_seed_pouch", Item::new, new Item.Properties().stacksTo(16));
+		item("celestial_beacon", Item::new, new Item.Properties().stacksTo(1));
+		item("observatory_lens", Item::new, new Item.Properties().stacksTo(1));
+		item("celestial_model", Item::new, new Item.Properties().stacksTo(1));
 		for (VehicleCatalog.Vehicle v : VehicleCatalog.ALL) {
 			Item keys = item(v.id() + "_keys", Item::new, new Item.Properties().stacksTo(1));
 			VEHICLE_KEYS.put(keys, v);

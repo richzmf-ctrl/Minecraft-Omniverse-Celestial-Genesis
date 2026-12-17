@@ -83,6 +83,8 @@ public class OmniverseMod implements ModInitializer {
 					entries.accept(EARTH_ATLAS);
 					entries.accept(CELESTIAL_CONTROLLER);
 					entries.accept(DATA_MANAGER);
+					entries.accept(OmniContent.ITEMS.get("celestial_beacon"));
+					entries.accept(OmniContent.ITEMS.get("observatory_lens"));
 				})
 				.build());
 
@@ -93,6 +95,10 @@ public class OmniverseMod implements ModInitializer {
 			VehicleCatalog.Vehicle v = OmniContent.VEHICLE_KEYS.get(stack.getItem());
 			if (v != null) {
 				VehicleService.toggle(sp, v);
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(OmniContent.ITEMS.get("celestial_beacon"))) {
+				CelestialService.toggle(sp);
 				return InteractionResult.SUCCESS;
 			}
 			if (stack.is(OmniContent.SEED_POUCH)) {
@@ -119,6 +125,7 @@ public class OmniverseMod implements ModInitializer {
 			return InteractionResult.SUCCESS;
 		});
 		ServerTickEvents.END_SERVER_TICK.register(VehicleService::tick);
+		ServerTickEvents.END_SERVER_TICK.register(RealismService::tick);
 
 		ServerTickEvents.START_SERVER_TICK.register(server -> tickStart = System.nanoTime());
 		ServerTickEvents.END_SERVER_TICK.register(server -> {

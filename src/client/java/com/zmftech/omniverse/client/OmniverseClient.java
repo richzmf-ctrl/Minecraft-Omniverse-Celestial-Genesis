@@ -42,6 +42,10 @@ public class OmniverseClient implements ClientModInitializer {
 				VehicleClient.toggle(v);
 				return InteractionResult.SUCCESS;
 			}
+			if (stack.is(com.zmftech.omniverse.mc.OmniContent.ITEMS.get("observatory_lens"))) {
+				mc.gui.setScreen(new ObservatoryScreen());
+				return InteractionResult.SUCCESS;
+			}
 			if (stack.is(OmniverseMod.EARTH_ATLAS)) {
 				mc.gui.setScreen(new EarthAtlasScreen());
 				return InteractionResult.SUCCESS;
