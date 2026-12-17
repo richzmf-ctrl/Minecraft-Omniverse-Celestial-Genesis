@@ -15,3 +15,6 @@
 13. Overpass and Nominatim are shared public services: heavy exploration can be rate limited. After the fallback timeout (60 s by default), chunks become **flagged approximate flat chunks**, or generation waits if the fallback is set to Pause. Approximate chunks stay as generated once saved.
 14. Feature toggles affect only newly generated chunks.
 15. FPS and TPS on a GT 1030-class PC have not been measured.
+
+## V0.1.2
+See `docs/V0.1.2_ARCHITECTURE_OF_HUMANITY.md` → "Known limitations".
