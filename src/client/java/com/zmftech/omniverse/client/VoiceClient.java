@@ -212,6 +212,8 @@ public final class VoiceClient {
 		keyWasDown = down;
 	}
 
+	private static java.lang.reflect.Method GLFW_GET_KEY;
+
 	static boolean keyDown(Minecraft mc, int key) {
 		try {
 			Object w = mc.getWindow();
@@ -223,7 +225,9 @@ public final class VoiceClient {
 				} catch (NoSuchMethodException ignored) {
 				}
 			}
-			return handle != 0 && org.lwjgl.glfw.GLFW.glfwGetKey(handle, key) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+			if (handle == 0) return false;
+			if (GLFW_GET_KEY == null) GLFW_GET_KEY = Class.forName("org.lwjgl.glfw.GLFW").getMethod("glfwGetKey", long.class, int.class);
+			return ((Integer) GLFW_GET_KEY.invoke(null, handle, key)) == 1; // GLFW_PRESS
 		} catch (Throwable t) {
 			return false;
 		}
