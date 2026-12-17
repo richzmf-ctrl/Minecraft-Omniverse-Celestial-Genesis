@@ -38,6 +38,14 @@ public final class HumanService {
 	private static final Map<UUID, long[]> BUBBLES = new ConcurrentHashMap<>(); // bubble uuid -> {expireTick}
 	private static long tick;
 	private static final Random RNG = new Random();
+	/** VoiceDNA hook: the client (singleplayer) registers a speaker; dedicated servers have none (text only). */
+	public interface Speaker {
+		void speak(HumanRecord h, String text, double x, double y, double z);
+	}
+
+	public static volatile Speaker SPEAKER = null;
+	private static volatile long speakingUntil;
+	private static final java.util.concurrent.ConcurrentLinkedQueue<Runnable> SAY_QUEUE = new java.util.concurrent.ConcurrentLinkedQueue<>();
 
 	private HumanService() {
 	}
@@ -72,7 +80,7 @@ public final class HumanService {
 		return s.replace("\\", "\\\\").replace("\"", "\\\"");
 	}
 
-	static void run(MinecraftServer server, String cmd) {
+	public static void run(MinecraftServer server, String cmd) {
 		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd);
 	}
 
@@ -92,15 +100,24 @@ public final class HumanService {
 			return;
 		}
 		double y = h.homeY;
+		long now = System.currentTimeMillis();
+		if (h.lastSimulatedMillis > 0 && now - h.lastSimulatedMillis > 6L * 3600 * 1000) {
+			long hours = (now - h.lastSimulatedMillis) / 3600000;
+			h.remember("Over the last " + (hours >= 48 ? hours / 24 + " days" : hours + " hours") + " I was mostly " + h.activityAt(java.time.LocalTime.now().getHour()) + " (life went on while the player was away)");
+		}
+		h.lastSimulatedMillis = now;
 		String name = esc(h.name());
 		String base = String.format(Locale.ROOT, "summon minecraft:mannequin %.2f %.2f %.2f {UUID:%s,CustomName:\"%s\",CustomNameVisible:1b,Invulnerable:1b",
 				h.homeX, y, h.homeZ, uuidNbt(h.id), name);
-		run(level.getServer(), base + ",profile:{texture:\"entity/player/wide/" + h.skin + "\"}}");
+		String tex = "composed".equals(h.traits.get("customSkin")) && SkinPack.exists(h.id) ? "zmf_omniverse:entity/human/" + h.id : "entity/player/wide/" + h.skin;
+		run(level.getServer(), base + ",profile:{texture:\"" + tex + "\"" + (com.zmftech.omniverse.core.human.Appearance.slim(h) ? ",model:\"slim\"" : "") + "}}");
+		if (body(level, h) == null) run(level.getServer(), base + ",profile:{texture:\"" + tex + "\"}}");
 		if (body(level, h) == null) run(level.getServer(), base + "}");
 		if (body(level, h) != null) ACTIVE.add(h.id);
 	}
 
 	static void despawn(ServerLevel level, HumanRecord h) {
+		h.lastSimulatedMillis = System.currentTimeMillis();
 		Entity e = body(level, h);
 		if (e != null) {
 			h.homeX = e.getX();
@@ -147,7 +164,7 @@ public final class HumanService {
 		p.sendSystemMessage(Component.literal("[Population] " + count + " fictional strangers now live here. Talk to them in chat when nearby."));
 	}
 
-	static double[] geo(ServerLevel level, double x, double z) {
+	public static double[] geo(ServerLevel level, double x, double z) {
 		EarthChunkGenerator g = TravelService.generator(level.getServer());
 		if (g == null) return new double[] {40, -75};
 		double[] ll = g.projection().toGeo(x, z);
@@ -163,6 +180,10 @@ public final class HumanService {
 		if (tick % 20 == 0) stream(level, players);
 		if (tick % 1200 == 0) store.save();
 		for (UUID id : ACTIVE) wander(level, store.get(id));
+		if (!SAY_QUEUE.isEmpty() && System.currentTimeMillis() >= speakingUntil) {
+			Runnable r = SAY_QUEUE.poll();
+			if (r != null) r.run();
+		}
 		BUBBLES.entrySet().removeIf(e -> {
 			if (e.getValue()[0] > tick) return false;
 			Entity b = level.getEntity(e.getKey());
@@ -282,13 +303,111 @@ public final class HumanService {
 		String time = java.time.LocalTime.now().withNano(0).withSecond(0).toString();
 		String speaker = sender.getName().getString();
 		MinecraftServer server = level.getServer();
-		BRAIN.reply(h, speaker, text, place, time, weather).thenAccept(r -> server.execute(() -> {
+		String activity = h.activityAt(java.time.LocalTime.now().getHour());
+		BRAIN.reply(h, speaker, text, place, time + " (you were " + activity + ")", weather).thenAccept(r -> server.execute(() -> {
 			HumanBrain.learn(h, speaker, text, r.text(), place);
-			String line = (r.fromModel() ? "" : "[offline dialogue] ") + r.text();
-			Component msg = Component.literal("\u00a7e" + h.name() + "\u00a7r: " + line);
-			for (ServerPlayer p : level.players()) if (body(level, h) == null || p.distanceToSqr(body(level, h)) < (range + 12) * (range + 12)) p.sendSystemMessage(msg);
-			bubble(level, h, r.text());
+			say(level, h, (r.fromModel() ? "" : "[offline dialogue] ") + r.text(), r.text(), range);
 		}));
+	}
+
+	/** One speaker at a time: a reply waits until the previous character has finished talking. */
+	static void say(ServerLevel level, HumanRecord h, String chatLine, String spoken, int range) {
+		Runnable r = () -> {
+			Entity b = body(level, h);
+			Component msg = Component.literal("\u00a7e" + h.name() + "\u00a7r: " + chatLine);
+			if (Omniverse.config().subtitles || SPEAKER == null)
+				for (ServerPlayer p : level.players()) if (b == null || p.distanceToSqr(b) < (range + 12) * (range + 12)) p.sendSystemMessage(msg);
+			bubble(level, h, spoken);
+			speakingUntil = System.currentTimeMillis() + 600 + spoken.split("\\s+").length * 380L;
+			Speaker sp = SPEAKER;
+			if (sp != null && b != null) sp.speak(h, spoken, b.getX(), b.getY() + 1.6, b.getZ());
+		};
+		if (System.currentTimeMillis() >= speakingUntil && SAY_QUEUE.isEmpty()) r.run();
+		else SAY_QUEUE.add(r);
+	}
+
+	/** Friendly AI humans with bodies within r blocks (fictional ritual companions). */
+	public static List<HumanRecord> nearbyFriends(ServerPlayer p, int r) {
+		List<HumanRecord> out = new ArrayList<>();
+		if (store == null) return out;
+		ServerLevel level = (ServerLevel) p.level();
+		for (UUID id : ACTIVE) {
+			HumanRecord h = store.get(id);
+			Entity e = h == null ? null : body(level, h);
+			if (e == null || e.distanceToSqr(p) > r * r) continue;
+			if (h.relationship.contains("friend") || h.relationship.equals("family") || h.origin.equals("created") || h.trait("role", "").equals("coven")) out.add(h);
+		}
+		return out;
+	}
+
+	public static void companionJoined(ServerPlayer p, HumanRecord h, String spell) {
+		h.remember("Joined " + p.getName().getString() + "'s fictional " + spell + " ritual");
+		h.bump(2);
+		String[] lines = {"That was lovely - I'll write it in my journal.", "Count me in next time too!", "The candles were a nice touch.", "Fun ritual! Just a game, but I enjoyed it."};
+		say((ServerLevel) p.level(), h, lines[RNG.nextInt(lines.length)], lines[RNG.nextInt(lines.length)], 16);
+	}
+
+	/** LivingStores: a fictional employee for a store, created once and remembered. */
+	public static HumanRecord employee(ServerLevel level, com.zmftech.omniverse.core.store.StoreLedger.Store s, double x, double z) {
+		for (HumanRecord h : store.all()) if (s.id().equals(h.traits.get("storeId"))) {
+			h.homeX = x;
+			h.homeZ = z;
+			h.homeY = groundY(level, x, z);
+			if (!ACTIVE.contains(h.id)) spawn(level, h);
+			return h;
+		}
+		HumanRecord h = NameBank.stranger(new Random(s.id().hashCode()), s.lat(), s.lon());
+		h.occupation = s.type().label.toLowerCase(Locale.ROOT) + " employee";
+		h.traits.put("storeId", s.id());
+		h.traits.put("role", "employee");
+		h.personality = "helpful and " + h.personality;
+		h.biography = "A fictional employee at " + s.name() + ".";
+		h.homeX = x;
+		h.homeZ = z;
+		h.homeY = groundY(level, x, z);
+		h.homeLat = s.lat();
+		h.homeLon = s.lon();
+		store.put(h);
+		spawn(level, h);
+		store.save();
+		return h;
+	}
+
+	/** Household: several fictional people sharing a surname and the player's home. */
+	public static void household(ServerPlayer p, int n) {
+		ServerLevel level = (ServerLevel) p.level();
+		double[] ll = geo(level, p.getX(), p.getZ());
+		String last = null;
+		for (int i = 0; i < n; i++) {
+			HumanRecord h = NameBank.stranger(RNG, ll[0], ll[1]);
+			if (last == null) last = h.last;
+			h.last = last;
+			h.relationship = "family";
+			h.origin = "created";
+			h.traits.put("household", last + " household");
+			if (i >= 2) {
+				h.age = 6 + RNG.nextInt(12);
+				h.occupation = "student";
+			}
+			h.homeX = p.getX() + RNG.nextInt(7) - 3;
+			h.homeZ = p.getZ() + RNG.nextInt(7) - 3;
+			h.homeY = groundY(level, h.homeX, h.homeZ);
+			h.homeLat = ll[0];
+			h.homeLon = ll[1];
+			store.put(h);
+			spawn(level, h);
+			HomeService.addToHousehold(p, h);
+		}
+		store.save();
+		p.sendSystemMessage(Component.literal("[HumanCreator] The fictional " + last + " household (" + n + " people) now lives here."));
+	}
+
+	public static java.util.Set<UUID> activeIds() {
+		return ACTIVE;
+	}
+
+	public static int activeCount() {
+		return ACTIVE.size();
 	}
 
 	static void bubble(ServerLevel level, HumanRecord h, String text) {

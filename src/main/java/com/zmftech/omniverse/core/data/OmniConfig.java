@@ -69,7 +69,47 @@ public final class OmniConfig {
 			"https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 			"https://overpass.private.coffee/api/interpreter"));
 	public String nominatimUrl = "https://nominatim.openstreetmap.org/search";
-	public String userAgent = "ZMF-Omniverse-Celestial-Genesis/0.1.0 (Minecraft Fabric mod; local player)";
+	public String userAgent = "ZMF-Omniverse-Celestial-Genesis/0.1.2 (Minecraft Fabric mod; local player)";
+
+	// ---- V0.1.2 ----
+	public enum GrowthMode { REAL_TIME, MINECRAFT, ACCELERATED, CELESTIAL }
+
+	public enum StoragePreset {
+		MINIMAL(128), ULTRA_LOW(256), LOW(512), BALANCED(1024), EXTENDED(2048), CUSTOM(-1);
+
+		public final int mb;
+
+		StoragePreset(int mb) {
+			this.mb = mb;
+		}
+	}
+
+	public enum TtsEngine { WINDOWS_BUILTIN, PIPER_HTTP, OFF }
+
+	public enum SttEngine { WINDOWS_BUILTIN, WHISPER_SERVER, OFF }
+
+	public enum PerformanceProfile { BALANCED, GRAPHICS, AI_INTELLIGENCE, POPULATION, WORLD_GENERATION, MAX_LOW_END }
+
+	public boolean interiors = true;
+	public GrowthMode growthMode = GrowthMode.MINECRAFT;
+	public double growthMultiplier = 10;
+	public StoragePreset storagePreset = StoragePreset.EXTENDED;
+	public TtsEngine ttsEngine = TtsEngine.WINDOWS_BUILTIN;
+	public String piperUrl = "http://127.0.0.1:5000/";
+	public SttEngine sttEngine = SttEngine.WINDOWS_BUILTIN;
+	public String whisperUrl = "http://127.0.0.1:8081/inference";
+	public boolean subtitles = true;
+	public boolean moonAffectsSpells = true;
+	public PerformanceProfile performanceProfile = PerformanceProfile.BALANCED;
+	public boolean autoAdapt = true;
+
+	public void applyStoragePreset(StoragePreset p) {
+		storagePreset = p;
+		if (p.mb > 0) {
+			diskCacheMB = p.mb;
+			lowStorageDiskCacheMB = Math.min(p.mb, lowStorageDiskCacheMB);
+		}
+	}
 
 	public boolean buildings = true;
 	public boolean roads = true;
@@ -147,6 +187,18 @@ public final class OmniConfig {
 		regionalPrefetchRadiusTiles = Math.max(0, Math.min(8, (int) Json.num(m.get("regionalPrefetchRadiusTiles"), regionalPrefetchRadiusTiles)));
 		showOpeningCinematic = Json.bool(m.get("showOpeningCinematic"), showOpeningCinematic);
 		graphicsPreset = Json.str(m.get("graphicsPreset"), graphicsPreset);
+		interiors = Json.bool(m.get("interiors"), interiors);
+		growthMode = enumOr(GrowthMode.class, m.get("growthMode"), growthMode);
+		growthMultiplier = Math.max(1, Math.min(10000, Json.num(m.get("growthMultiplier"), growthMultiplier)));
+		storagePreset = enumOr(StoragePreset.class, m.get("storagePreset"), storagePreset);
+		ttsEngine = enumOr(TtsEngine.class, m.get("ttsEngine"), ttsEngine);
+		piperUrl = Json.str(m.get("piperUrl"), piperUrl);
+		sttEngine = enumOr(SttEngine.class, m.get("sttEngine"), sttEngine);
+		whisperUrl = Json.str(m.get("whisperUrl"), whisperUrl);
+		subtitles = Json.bool(m.get("subtitles"), subtitles);
+		moonAffectsSpells = Json.bool(m.get("moonAffectsSpells"), moonAffectsSpells);
+		performanceProfile = enumOr(PerformanceProfile.class, m.get("performanceProfile"), performanceProfile);
+		autoAdapt = Json.bool(m.get("autoAdapt"), autoAdapt);
 	}
 
 	public Map<String, Object> toMap() {
@@ -185,6 +237,18 @@ public final class OmniConfig {
 		m.put("regionalPrefetchRadiusTiles", regionalPrefetchRadiusTiles);
 		m.put("showOpeningCinematic", showOpeningCinematic);
 		m.put("graphicsPreset", graphicsPreset);
+		m.put("interiors", interiors);
+		m.put("growthMode", growthMode.name());
+		m.put("growthMultiplier", growthMultiplier);
+		m.put("storagePreset", storagePreset.name());
+		m.put("ttsEngine", ttsEngine.name());
+		m.put("piperUrl", piperUrl);
+		m.put("sttEngine", sttEngine.name());
+		m.put("whisperUrl", whisperUrl);
+		m.put("subtitles", subtitles);
+		m.put("moonAffectsSpells", moonAffectsSpells);
+		m.put("performanceProfile", performanceProfile.name());
+		m.put("autoAdapt", autoAdapt);
 		return m;
 	}
 

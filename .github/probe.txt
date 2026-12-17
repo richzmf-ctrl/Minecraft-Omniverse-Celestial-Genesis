@@ -5,3 +5,10 @@ net.minecraft.server.level.ServerLevel
 net.minecraft.world.entity.Mob
 net.minecraft.world.entity.PathfinderMob
 net.fabricmc.fabric.api.message.v1.ServerMessageEvents
+net.minecraft.world.level.block.Blocks
+net.minecraft.client.KeyMapping
+com.mojang.blaze3d.platform.Window
+net.minecraft.world.level.Level
+net.minecraft.world.level.block.CropBlock
+net.minecraft.client.Options
+net.minecraft.server.packs.repository.PackRepository

@@ -413,7 +413,7 @@ def main():
         w(f'{A}/blockstates/{aid}.json', {'variants': {'': {'model': f'{NS}:block/{aid}'}}})
         w(f'{A}/items/{aid}.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}:block/{aid}'}})
         w(f'{D}/loot_table/blocks/{aid}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'{NS}:{aid}'}],
-            'conditions': [{'condition': 'minecraft:survives_explosion'}]}], 'random_sequence': f'{NS}:blocks/{aid}'})
+            'condition': {'type': 'minecraft:survives_explosion'}}], 'random_sequence': f'{NS}:blocks/{aid}'})
     APPLIANCE_RECIPES = {
         'cutting_board': (['PP'], {'P': 'minecraft:oak_planks'}),
         'blender': (['G', 'I', 'R'], {'G': 'minecraft:glass', 'I': 'minecraft:iron_ingot', 'R': 'minecraft:redstone'}),

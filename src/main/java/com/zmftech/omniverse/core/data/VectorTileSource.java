@@ -173,6 +173,7 @@ public final class VectorTileSource {
 			if ((tag >>> 3) == 3 && (tag & 7) == 2) decodeLayer(pb.sub(), tile, layerIndex++);
 			else pb.skip((int) (tag & 7));
 		}
+		com.zmftech.omniverse.core.plan.ArchitectureDNA.enrich(tile);
 		return tile;
 	}
 
@@ -267,7 +268,7 @@ public final class VectorTileSource {
 					x += zig(g[i++]);
 					y += zig(g[i++]);
 					if (cmd == 1) {
-						if (cur != null && cur.size() >= 4) out.add(cur.stream().mapToInt(Integer::intValue).toArray());
+						if (cur != null && cur.size() >= 2) out.add(cur.stream().mapToInt(Integer::intValue).toArray());
 						cur = new ArrayList<>();
 					}
 					if (cur == null) cur = new ArrayList<>();
@@ -279,7 +280,7 @@ public final class VectorTileSource {
 				cur.add(cur.get(1));
 			}
 		}
-		if (cur != null && cur.size() >= 4) out.add(cur.stream().mapToInt(Integer::intValue).toArray());
+		if (cur != null && cur.size() >= 2) out.add(cur.stream().mapToInt(Integer::intValue).toArray());
 		return out;
 	}
 
@@ -385,6 +386,15 @@ public final class VectorTileSource {
 	}
 
 	private static void toFeatures(Tile tile, String layer, Map<String, Object> props, int type, List<int[]> rings, int extent, long id) {
+		if (layer.equals("poi") && type == 1) {
+			for (int[] r : rings) {
+				if (r.length < 2) continue;
+				Ring g = toRing(new int[] {r[0], r[1]}, tile, extent);
+				String nm = s(props, "name:latin") != null ? s(props, "name:latin") : s(props, "name");
+				tile.pois.add(new OsmModel.Poi(g.lat()[0], g.lon()[0], String.valueOf(s(props, "class")), String.valueOf(s(props, "subclass")), nm == null ? "" : nm));
+			}
+			return;
+		}
 		Map<String, String> tags = tags(layer, props);
 		if (tags == null || rings.isEmpty()) return;
 		if (type == 3) {

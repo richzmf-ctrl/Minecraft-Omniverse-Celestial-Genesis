@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "PPP"
+  ],
+  "key": {
+    "B": "minecraft:book",
+    "P": "minecraft:dark_oak_planks"
+  },
+  "result": {
+    "id": "zmf_omniverse:spell_creation_table"
+  }
+}

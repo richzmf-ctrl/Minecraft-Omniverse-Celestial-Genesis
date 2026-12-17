@@ -25,6 +25,30 @@ public final class Astronomy {
 		return a < 0 ? a + SYNODIC_MONTH : a;
 	}
 
+	/**
+	 * Moon-Sun elongation in ecliptic longitude, 0..360 (0 new, 180 full), using the main lunar perturbation
+	 * terms (Meeus ch. 47 leading terms) — accurate to well under a degree, i.e. phase times within ~1 hour.
+	 */
+	public static double elongation(double jd) {
+		double T = (jd - 2451545.0) / 36525.0;
+		double Lp = norm(218.3164477 + 481267.88123421 * T);
+		double D = Math.toRadians(norm(297.8501921 + 445267.1114034 * T));
+		double M = Math.toRadians(norm(357.5291092 + 35999.0502909 * T));
+		double Mp = Math.toRadians(norm(134.9633964 + 477198.8675055 * T));
+		double F = Math.toRadians(norm(93.2720950 + 483202.0175233 * T));
+		double lm = Lp + 6.288774 * Math.sin(Mp) + 1.274027 * Math.sin(2 * D - Mp) + 0.658314 * Math.sin(2 * D) + 0.213618 * Math.sin(2 * Mp)
+				- 0.185116 * Math.sin(M) - 0.114332 * Math.sin(2 * F) + 0.058793 * Math.sin(2 * D - 2 * Mp) + 0.057066 * Math.sin(2 * D - M - Mp)
+				+ 0.053322 * Math.sin(2 * D + Mp) + 0.045758 * Math.sin(2 * D - M) - 0.040923 * Math.sin(M - Mp) - 0.034720 * Math.sin(D) - 0.030383 * Math.sin(M + Mp);
+		double L0 = 280.46646 + 36000.76983 * T;
+		double ls = L0 + (1.914602 - 0.004817 * T) * Math.sin(M) + 0.019993 * Math.sin(2 * M);
+		return norm(lm - ls);
+	}
+
+	/** Precise moon age in days from the elongation (0 new .. 29.53). */
+	public static double preciseMoonAge(Instant t) {
+		return elongation(julianDay(t)) / 360.0 * SYNODIC_MONTH;
+	}
+
 	/** Illuminated fraction 0..1. */
 	public static double moonIllumination(Instant t) {
 		return (1 - Math.cos(2 * Math.PI * moonAge(t) / SYNODIC_MONTH)) / 2;

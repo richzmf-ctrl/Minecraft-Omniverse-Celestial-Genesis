@@ -20,6 +20,7 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import com.zmftech.omniverse.core.garden.BotanyCatalog;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
@@ -87,6 +88,27 @@ public final class OmniContent {
 		item("observatory_lens", Item::new, new Item.Properties().stacksTo(1));
 		item("celestial_model", Item::new, new Item.Properties().stacksTo(1));
 		for (String n : HUMAN_ITEMS) item(n, Item::new, new Item.Properties().stacksTo(1));
+		// ---- V0.1.2 BotanicalDNA / WitchcraftDNA / LivingStores ----
+		for (BotanyCatalog.Herb h : BotanyCatalog.HERBS) {
+			if (!h.existingCrop()) {
+				Block crop = block(h.id() + "_crop", CropBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT));
+				SEEDS.put(h.id(), item(h.id() + "_seeds", p -> new BlockItem(crop, p), new Item.Properties().useItemDescriptionPrefix()));
+				Item.Properties hp = new Item.Properties();
+				if (h.culinary()) hp.food(food(1, 0.1f));
+				item(h.id(), Item::new, hp);
+			}
+			item("dried_" + h.id(), Item::new, new Item.Properties());
+		}
+		for (String b : BotanyCatalog.BLENDS) item(b, Item::new, new Item.Properties().stacksTo(16));
+		for (String t : BotanyCatalog.TEAS)
+			item(t, Item::new, new Item.Properties().food(food(2, 0.3f), Consumables.DEFAULT_DRINK).usingConvertsTo(Items.GLASS_BOTTLE).stacksTo(16));
+		for (String s : BotanyCatalog.SUPPLY_ITEMS) item(s, Item::new, new Item.Properties().stacksTo(s.endsWith("deck") || s.equals("wooden_wand") || s.equals("book_of_shadows") || s.equals("pendulum") ? 1 : 64));
+		for (String s : BotanyCatalog.TOOL_ITEMS) item(s, Item::new, new Item.Properties().stacksTo(s.equals("compost") || s.equals("garden_fertilizer") || s.equals("garden_soil") ? 64 : 1));
+		for (String a : BotanyCatalog.APPLIANCES) {
+			Block b = block(a, Block::new, BlockBehaviour.Properties.of().strength(1.5f, 4.0f).noOcclusion());
+			APPLIANCES.put(b, a);
+			item(a, p -> new BlockItem(b, p), new Item.Properties());
+		}
 		for (VehicleCatalog.Vehicle v : VehicleCatalog.ALL) {
 			Item keys = item(v.id() + "_keys", Item::new, new Item.Properties().stacksTo(1));
 			VEHICLE_KEYS.put(keys, v);
@@ -107,6 +129,20 @@ public final class OmniContent {
 					for (KitchenCatalog.Recipe r : KitchenCatalog.RECIPES) {
 						if (!r.kind().equals("PREP")) out.accept(ITEMS.get(r.output().substring(r.output().indexOf(':') + 1)));
 					}
+				})
+				.build());
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceKey.create(Registries.CREATIVE_MODE_TAB, OmniverseMod.id("garden")), FabricCreativeModeTab.builder()
+				.title(Component.translatable("itemGroup.zmf_omniverse.garden"))
+				.icon(() -> new ItemStack(ITEMS.get("lavender")))
+				.displayItems((ctx, out) -> {
+					for (String s : BotanyCatalog.TOOL_ITEMS) out.accept(ITEMS.get(s));
+					for (String a : BotanyCatalog.APPLIANCES) out.accept(ITEMS.get(a));
+					for (BotanyCatalog.Herb h : BotanyCatalog.HERBS) out.accept(ITEMS.get(h.id() + "_seeds"));
+					for (BotanyCatalog.Herb h : BotanyCatalog.HERBS) out.accept(ITEMS.get(h.id()));
+					for (BotanyCatalog.Herb h : BotanyCatalog.HERBS) out.accept(ITEMS.get("dried_" + h.id()));
+					for (String b : BotanyCatalog.BLENDS) out.accept(ITEMS.get(b));
+					for (String t : BotanyCatalog.TEAS) out.accept(ITEMS.get(t));
+					for (String s : BotanyCatalog.SUPPLY_ITEMS) out.accept(ITEMS.get(s));
 				})
 				.build());
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceKey.create(Registries.CREATIVE_MODE_TAB, OmniverseMod.id("humans")), FabricCreativeModeTab.builder()

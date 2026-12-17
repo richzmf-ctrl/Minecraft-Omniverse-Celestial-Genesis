@@ -9,11 +9,9 @@
           "name": "zmf_omniverse:deep_fryer"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ],
   "random_sequence": "zmf_omniverse:blocks/deep_fryer"

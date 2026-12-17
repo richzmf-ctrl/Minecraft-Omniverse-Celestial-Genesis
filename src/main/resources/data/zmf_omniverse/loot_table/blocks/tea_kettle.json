@@ -9,11 +9,9 @@
           "name": "zmf_omniverse:tea_kettle"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ],
   "random_sequence": "zmf_omniverse:blocks/tea_kettle"

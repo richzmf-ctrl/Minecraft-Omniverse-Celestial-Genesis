@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "zmf_omniverse:block/rosemary_stage0"
+    },
+    "age=1": {
+      "model": "zmf_omniverse:block/rosemary_stage0"
+    },
+    "age=2": {
+      "model": "zmf_omniverse:block/rosemary_stage1"
+    },
+    "age=3": {
+      "model": "zmf_omniverse:block/rosemary_stage1"
+    },
+    "age=4": {
+      "model": "zmf_omniverse:block/rosemary_stage2"
+    },
+    "age=5": {
+      "model": "zmf_omniverse:block/rosemary_stage2"
+    },
+    "age=6": {
+      "model": "zmf_omniverse:block/rosemary_stage2"
+    },
+    "age=7": {
+      "model": "zmf_omniverse:block/rosemary_stage3"
+    }
+  }
+}

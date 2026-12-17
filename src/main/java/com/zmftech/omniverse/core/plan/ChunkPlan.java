@@ -12,7 +12,7 @@ public final class ChunkPlan {
 	public boolean offPlanet;
 	public boolean featuresMissing;
 	public String note = "";
-	public int buildings, roads, waterColumns, trees;
+	public int buildings, roads, waterColumns, trees, furniture;
 
 	public ChunkPlan(int cx, int cz) {
 		this.cx = cx;

@@ -38,6 +38,10 @@ public final class HumanBrain {
 	public volatile String model = "local";
 	public volatile int maxTokens = 120;
 	public volatile boolean modelOnline = false;
+	/** Measured local-model latency (ms) of the last successful reply and running average; 0 = none yet. */
+	public volatile long lastMillis, avgMillis, replies;
+	/** Extra true context for a character (store stock for employees etc.), supplied by the game. */
+	public static volatile java.util.function.Function<HumanRecord, String> extraContext = h -> "";
 
 	private static final Pattern NAME = Pattern.compile("(?i)\\b(?:my name is|i am|i'm|call me)\\s+([A-Z][a-zA-Z'-]{1,20})");
 
@@ -54,12 +58,19 @@ public final class HumanBrain {
 			int from = Math.max(0, h.memories.size() - 12);
 			for (int i = from; i < h.memories.size(); i++) b.append(h.memories.get(i)).append("; ");
 		}
+		if (!h.traits.isEmpty()) b.append("You look like: ").append(Appearance.describe(h)).append(". ");
+		if (!h.trait("inspiredBy", "").isBlank()) b.append("You are a fictional character inspired by ").append(h.trait("inspiredBy", "")).append(", not that real person. ");
+		String extra = extraContext.apply(h);
+		if (extra != null && !extra.isBlank()) b.append(extra).append(' ');
+		b.append("Magic and witchcraft in this world are fictional game mechanics: if they come up, separate in-game effects from real history and folklore, ")
+				.append("and never claim real spirit contact, real predictions or real magical results. ");
 		b.append("Reply in character in 1-3 short spoken sentences. Never claim real-world facts about real people as certain.");
 		return b.toString();
 	}
 
 	public CompletableFuture<Reply> reply(HumanRecord h, String speaker, String message, String place, String time, String weather) {
 		return CompletableFuture.supplyAsync(() -> {
+			long t0 = System.nanoTime();
 			try {
 				List<Object> msgs = new ArrayList<>();
 				msgs.add(Map.of("role", "system", "content", systemPrompt(h, place, time, weather, speaker)));
@@ -85,6 +96,10 @@ public final class HumanBrain {
 				text = text.replaceAll("(?s)<think>.*?</think>", "").trim();
 				if (text.isEmpty()) throw new IllegalStateException("empty reply");
 				modelOnline = true;
+				long ms = (System.nanoTime() - t0) / 1_000_000;
+				lastMillis = ms;
+				replies++;
+				avgMillis = avgMillis == 0 ? ms : (avgMillis * 4 + ms) / 5;
 				return new Reply(text, true);
 			} catch (Exception e) {
 				modelOnline = false;
@@ -104,6 +119,14 @@ public final class HumanBrain {
 		if (m.contains("what do you do") || m.contains("job") || m.contains("work")) return "I'm a " + h.occupation + ". It keeps me busy.";
 		if (m.contains("like") || m.contains("hobby") || m.contains("fun")) return "I'm really into " + h.interests + ".";
 		if (m.contains("remember")) return h.memories.isEmpty() ? "I don't think we've met before." : "I remember: " + h.memories.get(h.memories.size() - 1);
+		String extra = extraContext.apply(h);
+		if (extra != null && extra.contains("ONLY items in stock") && (m.contains("have") || m.contains("sell") || m.contains("price") || m.contains("stock") || m.contains("buy") || m.contains("seed"))) {
+			String list = extra.substring(extra.indexOf("are: ") + 5);
+			int cut = list.indexOf(". If asked");
+			list = cut > 0 ? list.substring(0, cut) : list;
+			if (list.length() > 220) list = list.substring(0, 217) + "...";
+			return "Here's what we have right now: " + list + ". Use the store screen to buy.";
+		}
 		if (m.contains("bye") || m.contains("see you")) return pick(r, "See you around, " + speaker + "!", "Take care!");
 		return pick(r, "Interesting. Tell me more.", "Hmm, I'm not sure what you mean.", "Ha, okay " + speaker + ".");
 	}

@@ -68,11 +68,17 @@ public final class OsmModel {
 		public final List<Feature> features = new ArrayList<>();
 		/** Relation ids whose geometry must be fetched/loaded separately (large multipolygons). */
 		public final List<Long> pendingRelations = new ArrayList<>();
+		/** Mapped points of interest (shops, schools, churches ...) — real OSM businesses/places. */
+		public final List<Poi> pois = new ArrayList<>();
 
 		public Tile(int z, int x, int y) {
 			this.z = z;
 			this.x = x;
 			this.y = y;
 		}
+	}
+
+	/** A mapped point of interest. {@code cls}/{@code subclass} follow the OpenMapTiles poi layer (subclass = raw OSM value). */
+	public record Poi(double lat, double lon, String cls, String subclass, String name) {
 	}
 }

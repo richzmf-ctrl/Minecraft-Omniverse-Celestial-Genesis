@@ -75,6 +75,20 @@ public final class CoreTests {
 		run("humans: store round-trips memories, history, relationship to disk", CoreTests::humanStore);
 		run("humans: local AI endpoint (stub OpenAI-compatible server) is used and <think> stripped", CoreTests::humanBrainModel);
 		run("humans: unreachable AI gives labelled fallback, never fake model output", CoreTests::humanBrainFallback);
+		run("architecture: POI inside footprint types the building (verified); others estimated by size", CoreTests::architecture);
+		run("architecture: furnished interiors per building type, deterministic", CoreTests::interiors);
+		run("garden: 30 plants; growth modes real/minecraft/accelerated/celestial; unloaded elapsed time; moisture", CoreTests::garden);
+		run("garden: plantings persist to disk and reload", CoreTests::gardenStore);
+		run("stores: POI -> store type; assortments; atomic purchase; funds/stock/not-sold checks; restock; persistence", CoreTests::stores);
+		run("stores: AI employee prompt lists only items really in stock", CoreTests::storeAi);
+		run("spells: validation, fuzzy incantation match, moon factor, Book of Shadows persistence", CoreTests::spells);
+		run("lunar calendar: phase names and next full moon / solstice", CoreTests::lunar);
+		run("humancreator v2: traits, template round-trip, duplicate gets new identity + empty memory, V0.1.1 migration", CoreTests::creatorV2);
+		run("humancreator v2: local skin composer makes a 64x64 skin; reference photo colour suggestion", CoreTests::skin);
+		run("voicedna: random profiles differ, pronunciation dictionary, prosody", CoreTests::voice);
+		run("homes: claim, household, persistence", CoreTests::homes);
+		run("population tiers: abstract activity by hour", CoreTests::tiers);
+		run("config: storage presets set geographic cache caps", CoreTests::storagePresets);
 
 		System.out.println();
 		for (String r : results) System.out.println(r);
@@ -545,13 +559,13 @@ public final class CoreTests {
 		OsmModel.Tile t = com.zmftech.omniverse.core.data.VectorTileSource.decode(14, 4679, 6006, b);
 		java.util.Map<OsmModel.Kind, Integer> kinds = new java.util.EnumMap<>(OsmModel.Kind.class);
 		for (var f : t.features) kinds.merge(f.kind, 1, Integer::sum);
-		check(kinds.getOrDefault(OsmModel.Kind.BUILDING, 0) == 1, "building " + kinds);
+		check(kinds.getOrDefault(OsmModel.Kind.BUILDING, 0) == 2, "buildings " + kinds);
 		check(kinds.getOrDefault(OsmModel.Kind.ROAD, 0) == 1, "road " + kinds);
 		check(kinds.getOrDefault(OsmModel.Kind.RAIL, 0) == 1, "rail " + kinds);
 		check(kinds.getOrDefault(OsmModel.Kind.WATER_AREA, 0) == 1, "ocean " + kinds);
 		check(kinds.getOrDefault(OsmModel.Kind.LANDCOVER, 0) == 1, "forest " + kinds);
 		for (var f : t.features) {
-			if (f.kind == OsmModel.Kind.BUILDING) near(ChunkPlanner.buildingHeight(f.tags), 30, 1e-9, "render_height used");
+			if (f.kind == OsmModel.Kind.BUILDING && "school".equals(f.tag("building"))) near(ChunkPlanner.buildingHeight(f.tags), 30, 1e-9, "render_height used");
 			if (f.kind == OsmModel.Kind.ROAD) check("yes".equals(f.tag("bridge")) && "primary".equals(f.tag("highway")), "bridge primary");
 			if (f.kind == OsmModel.Kind.WATER_AREA) check("0".equals(f.tag("ele")), "ocean at sea level");
 			if (f.kind == OsmModel.Kind.LANDCOVER) check(f.inner.size() == 1, "forest hole kept");
@@ -692,5 +706,286 @@ public final class CoreTests {
 		check(!rep.fromModel() && !rep.text().isBlank(), "fallback: " + rep);
 		check(!b.modelOnline, "offline flag");
 		b.shutdown();
+	}
+
+	static OsmModel.Tile fixtureTile() throws Exception {
+		try (var in = CoreTests.class.getResourceAsStream("/fixtures/openmaptiles_z14.pbf")) {
+			return com.zmftech.omniverse.core.data.VectorTileSource.decode(14, 4679, 6006, in.readAllBytes());
+		}
+	}
+
+	static void architecture() throws Exception {
+		OsmModel.Tile t = fixtureTile();
+		check(t.pois.size() == 3, "3 pois decoded: " + t.pois.size());
+		int school = 0, est = 0;
+		for (var f : t.features) {
+			if (f.kind != OsmModel.Kind.BUILDING) continue;
+			if ("school".equals(f.tag("building"))) {
+				school++;
+				check("Fixture High School".equals(f.tag("name")), "named from POI");
+				check(f.tag("zmf:estimated") == null, "verified, not estimated");
+			} else {
+				est++;
+				check("yes".equals(f.tag("zmf:estimated")), "estimated flag");
+				check(f.tag("building").equals("shed") || f.tag("building").equals("house"), "small footprint -> house/shed: " + f.tag("building"));
+			}
+		}
+		check(school == 1 && est == 1, "one verified school + one estimated");
+		var gc = t.pois.stream().filter(p -> "garden_centre".equals(p.subclass())).findFirst().orElse(null);
+		check(gc != null && "Fixture Garden Centre".equals(gc.name()), "garden centre poi");
+		check(com.zmftech.omniverse.core.store.StoreCatalog.typeFor(gc.cls(), gc.subclass()) == com.zmftech.omniverse.core.store.StoreCatalog.Type.GARDEN_CENTER, "garden centre store type");
+	}
+
+	static void interiors() {
+		var A = com.zmftech.omniverse.core.plan.ArchitectureDNA.class;
+		var house = com.zmftech.omniverse.core.plan.ArchitectureDNA.roomsFor("house");
+		check(house.contains(com.zmftech.omniverse.core.plan.ArchitectureDNA.Room.BEDROOM) && house.contains(com.zmftech.omniverse.core.plan.ArchitectureDNA.Room.KITCHEN), "house rooms " + house);
+		check(com.zmftech.omniverse.core.plan.ArchitectureDNA.roomsFor("school").contains(com.zmftech.omniverse.core.plan.ArchitectureDNA.Room.CLASSROOM), "classrooms");
+		check(com.zmftech.omniverse.core.plan.ArchitectureDNA.roomsFor("retail").contains(com.zmftech.omniverse.core.plan.ArchitectureDNA.Room.RETAIL), "retail floor");
+		var r1 = com.zmftech.omniverse.core.plan.ArchitectureDNA.room("house", 1, 5, 9, 1234);
+		check(r1 == com.zmftech.omniverse.core.plan.ArchitectureDNA.room("house", 1, 5, 9, 1234), "deterministic");
+		int furniture = 0;
+		for (int x = 0; x < 4; x++) for (int z = 0; z < 4; z++) if (com.zmftech.omniverse.core.plan.ArchitectureDNA.furniture(com.zmftech.omniverse.core.plan.ArchitectureDNA.Room.KITCHEN, x, z, 7) != Mat.AIR) furniture++;
+		check(furniture >= 3 && furniture <= 6, "kitchen has a counter run, walkable: " + furniture);
+	}
+
+	static com.zmftech.omniverse.core.garden.Planting plant(String id) {
+		var p = new com.zmftech.omniverse.core.garden.Planting();
+		p.plant = id;
+		p.moisture = 1;
+		p.lastRealMillis = 1_000_000;
+		p.lastGameTime = 1000;
+		return p;
+	}
+
+	static void garden() {
+		var G = com.zmftech.omniverse.core.garden.GrowthModel.class;
+		var C = com.zmftech.omniverse.core.garden.BotanyCatalog.class;
+		check(com.zmftech.omniverse.core.garden.BotanyCatalog.HERBS.size() == 30, "30 plants");
+		for (String need : new String[] {"basil", "mint", "rosemary", "lavender", "garlic", "sunflower", "echinacea"}) check(com.zmftech.omniverse.core.garden.BotanyCatalog.herb(need) != null, need);
+		var basil = com.zmftech.omniverse.core.garden.BotanyCatalog.herb("basil");
+		var M = com.zmftech.omniverse.core.data.OmniConfig.GrowthMode.class;
+		// REAL_TIME: 30 real days of full sun & water = half of basil's 60 days (moisture topped up by rain)
+		var p = plant("basil");
+		com.zmftech.omniverse.core.garden.GrowthModel.advance(p, basil, com.zmftech.omniverse.core.data.OmniConfig.GrowthMode.REAL_TIME, 1, 1_000_000 + 30L * 86_400_000, 1000, 15, true);
+		near(p.progress, 0.5, 1e-6, "real-time half grown");
+		// unloaded for 40 more days -> mature
+		com.zmftech.omniverse.core.garden.GrowthModel.advance(p, basil, com.zmftech.omniverse.core.data.OmniConfig.GrowthMode.REAL_TIME, 1, 1_000_000 + 70L * 86_400_000, 1000, 15, true);
+		check(p.progress == 1 && p.age() == 7, "mature after elapsed time");
+		// MINECRAFT: basil = 60/15 = 4 Minecraft days
+		var q = plant("basil");
+		com.zmftech.omniverse.core.garden.GrowthModel.advance(q, basil, com.zmftech.omniverse.core.data.OmniConfig.GrowthMode.MINECRAFT, 1, 1_000_000, 1000 + 2 * 24000, 15, true);
+		near(q.progress, 0.5, 1e-6, "2 of 4 mc days");
+		// ACCELERATED x10: 0.4 mc day = full
+		var a = plant("basil");
+		com.zmftech.omniverse.core.garden.GrowthModel.advance(a, basil, com.zmftech.omniverse.core.data.OmniConfig.GrowthMode.ACCELERATED, 10, 1_000_000, 1000 + 4800, 15, true);
+		near(a.progress, 0.5, 1e-6, "accelerated x10");
+		// CELESTIAL: 60 s of 120 s
+		var c = plant("rosemary");
+		com.zmftech.omniverse.core.garden.GrowthModel.advance(c, com.zmftech.omniverse.core.garden.BotanyCatalog.herb("rosemary"), com.zmftech.omniverse.core.data.OmniConfig.GrowthMode.CELESTIAL, 1, 1_000_000 + 60_000, 1000, 15, true);
+		near(c.progress, 0.5, 1e-6, "celestial");
+		// drought slows growth and dries soil
+		var d = plant("basil");
+		d.moisture = 0;
+		com.zmftech.omniverse.core.garden.GrowthModel.advance(d, basil, com.zmftech.omniverse.core.data.OmniConfig.GrowthMode.REAL_TIME, 1, 1_000_000 + 30L * 86_400_000, 1000, 15, false);
+		check(d.progress < 0.2 && d.health < 1, "drought: " + d.progress + " health " + d.health);
+		// shade-loving mint vs sun-loving basil in partial light
+		var mint = plant("mint");
+		var b2 = plant("basil");
+		check(com.zmftech.omniverse.core.garden.GrowthModel.rate(mint, com.zmftech.omniverse.core.garden.BotanyCatalog.herb("mint"), 9) > com.zmftech.omniverse.core.garden.GrowthModel.rate(b2, basil, 9), "mint tolerates part shade better");
+		check(!com.zmftech.omniverse.core.garden.GrowthModel.remaining(plant("basil"), basil, com.zmftech.omniverse.core.data.OmniConfig.GrowthMode.MINECRAFT, 1, 15).isBlank(), "remaining text");
+		check(com.zmftech.omniverse.core.garden.BotanyCatalog.RECIPES.stream().filter(r -> r.appliance().equals("drying_rack")).count() == 30, "30 drying recipes");
+	}
+
+	static void gardenStore() throws Exception {
+		Path dir = Files.createTempDirectory("omni-garden");
+		var st = new com.zmftech.omniverse.core.garden.GardenStore(dir.resolve("gardens.json"));
+		var p = plant("lavender");
+		p.x = -120;
+		p.y = 197;
+		p.z = 33;
+		p.progress = 0.42;
+		st.put(p);
+		st.save();
+		var st2 = new com.zmftech.omniverse.core.garden.GardenStore(dir.resolve("gardens.json"));
+		var g = st2.get(-120, 197, 33);
+		check(g != null && g.plant.equals("lavender") && Math.abs(g.progress - 0.42) < 1e-9, "planting reloaded");
+		check(st2.get(-120, 198, 33) == null, "key is exact");
+	}
+
+	static void stores() throws Exception {
+		var T = com.zmftech.omniverse.core.store.StoreCatalog.Type.class;
+		check(com.zmftech.omniverse.core.store.StoreCatalog.typeFor("shop", "esoteric") == com.zmftech.omniverse.core.store.StoreCatalog.Type.METAPHYSICAL, "esoteric -> metaphysical");
+		check(com.zmftech.omniverse.core.store.StoreCatalog.typeFor("grocery", "supermarket") == com.zmftech.omniverse.core.store.StoreCatalog.Type.GROCERY, "supermarket");
+		check(com.zmftech.omniverse.core.store.StoreCatalog.typeFor("restaurant", "restaurant") == null, "restaurant is not a store");
+		var gc = com.zmftech.omniverse.core.store.StoreCatalog.assortment(com.zmftech.omniverse.core.store.StoreCatalog.Type.GARDEN_CENTER);
+		for (String s : new String[] {"basil_seeds", "mint_seeds", "rosemary_seeds", "lavender_seeds", "watering_can"}) check(gc.stream().anyMatch(l -> l.item().equals("zmf_omniverse:" + s)), "garden center sells " + s);
+		check(com.zmftech.omniverse.core.store.StoreCatalog.assortment(com.zmftech.omniverse.core.store.StoreCatalog.Type.METAPHYSICAL).stream().anyMatch(l -> l.item().endsWith("tarot_deck")), "metaphysical sells tarot");
+		Path dir = Files.createTempDirectory("omni-econ");
+		var L = new com.zmftech.omniverse.core.store.StoreLedger(dir.resolve("economy.json"));
+		var s = L.register(new com.zmftech.omniverse.core.store.StoreLedger.Store("osm:gc1", "Fixture Garden Centre", com.zmftech.omniverse.core.store.StoreCatalog.Type.GARDEN_CENTER, true, 43.2, -77.4));
+		long now = 5_000_000_000L;
+		check(L.balance("zach") == com.zmftech.omniverse.core.store.StoreLedger.STARTING_CENTS, "starting money");
+		var R = com.zmftech.omniverse.core.store.StoreLedger.Result.class;
+		check(L.buy("zach", s.id(), "zmf_omniverse:basil_seeds", 2, now) == com.zmftech.omniverse.core.store.StoreLedger.Result.OK, "buy basil");
+		check(L.balance("zach") == 50_000 - 2 * 299, "charged " + L.balance("zach"));
+		check(L.stock(s.id(), now).get("zmf_omniverse:basil_seeds") == 22, "stock down");
+		check(L.buy("zach", s.id(), "minecraft:diamond", 1, now) == com.zmftech.omniverse.core.store.StoreLedger.Result.NOT_SOLD_HERE, "not sold");
+		check(L.buy("zach", s.id(), "zmf_omniverse:basil_seeds", 0, now) == com.zmftech.omniverse.core.store.StoreLedger.Result.BAD_QUANTITY, "bad qty");
+		check(L.buy("zach", s.id(), "minecraft:composter", 5, now) == com.zmftech.omniverse.core.store.StoreLedger.Result.OUT_OF_STOCK, "only 4 composters");
+		long bal = L.balance("zach");
+		check(L.buy("zach", s.id(), "minecraft:glass", 64, now) == com.zmftech.omniverse.core.store.StoreLedger.Result.OK, "64 glass");
+		check(L.buy("zach", s.id(), "minecraft:glass", 1, now) == com.zmftech.omniverse.core.store.StoreLedger.Result.OUT_OF_STOCK, "glass sold out");
+		check(L.balance("zach") == bal - 64 * 499L, "glass");
+		L.credit("zach", -(L.balance("zach") - 100));
+		var rich = L.buy("zach", s.id(), "minecraft:composter", 4, now);
+		check(rich == com.zmftech.omniverse.core.store.StoreLedger.Result.INSUFFICIENT_FUNDS, "insufficient funds: " + rich + " bal " + L.balance("zach"));
+		check(L.stock(s.id(), now).get("minecraft:composter") == 4, "failed purchase changed nothing");
+		check(L.stock(s.id(), now + com.zmftech.omniverse.core.store.StoreLedger.RESTOCK_MILLIS).get("zmf_omniverse:basil_seeds") == 24, "restocked next day");
+		L.save();
+		var L2 = new com.zmftech.omniverse.core.store.StoreLedger(dir.resolve("economy.json"));
+		check(L2.balance("zach") == L.balance("zach") && L2.store("osm:gc1") != null, "persisted");
+		check(!L2.receipts("zach", 5).isEmpty(), "receipts");
+	}
+
+	static void storeAi() throws Exception {
+		var L = new com.zmftech.omniverse.core.store.StoreLedger(null);
+		var s = L.register(new com.zmftech.omniverse.core.store.StoreLedger.Store("fic:1", "Moon & Mortar (fictional)", com.zmftech.omniverse.core.store.StoreCatalog.Type.METAPHYSICAL, false, 0, 0));
+		String txt = L.inventoryForAi(s.id(), 1);
+		check(txt.contains("Tarot Deck") && txt.contains("not in stock") && txt.contains("fictional store"), "inventory prompt");
+		check(!txt.contains("Watering Can"), "does not list unsold items");
+		while (L.buy("p", s.id(), "zmf_omniverse:tarot_deck", 1, 1) == com.zmftech.omniverse.core.store.StoreLedger.Result.OK) {
+		}
+		check(!L.inventoryForAi(s.id(), 1).contains("Tarot Deck"), "sold-out item removed from AI prompt");
+	}
+
+	static void spells() throws Exception {
+		var sp = new com.zmftech.omniverse.core.witch.Spell();
+		sp.name = "Garden Glow";
+		sp.incantation = "Green leaves, grow strong!";
+		sp.effect = com.zmftech.omniverse.core.witch.Spell.Effect.GARDEN_GROWTH;
+		check(sp.validate().isEmpty(), "valid: " + sp.validate());
+		var bad = new com.zmftech.omniverse.core.witch.Spell();
+		bad.name = "";
+		bad.incantation = "hi";
+		bad.effectSeconds = 99999;
+		check(bad.validate().size() >= 3, "invalid caught: " + bad.validate());
+		check(sp.match("green leaves grow strong") == 1, "exact");
+		check(sp.match("um green leaves grow strong please") == 1, "contained");
+		check(sp.match("green leaf grow strong") >= 0.5, "speech slip tolerated: " + sp.match("green leaf grow strong"));
+		check(sp.match("hello there") < 0.2, "unrelated");
+		sp.moonPhase = 4;
+		near(sp.moonFactor(4, true), 1.5, 1e-9, "full moon bonus");
+		near(sp.moonFactor(0, true), 0.75, 1e-9, "other phase");
+		near(sp.moonFactor(0, false), 1, 1e-9, "disabled");
+		Path dir = Files.createTempDirectory("omni-bos");
+		var book = new com.zmftech.omniverse.core.witch.BookOfShadows(dir.resolve("p.json"));
+		check(book.spells.size() == 5, "starter spells");
+		for (var s : book.spells) check(s.validate().isEmpty(), "starter valid " + s.name + " " + s.validate());
+		book.addSpell(sp);
+		book.journal.add("Planted lavender");
+		book.save();
+		var b2 = new com.zmftech.omniverse.core.witch.BookOfShadows(dir.resolve("p.json"));
+		check(b2.spells.size() == 6 && b2.journal.contains("Planted lavender"), "book persisted");
+		check(b2.matchIncantation("green leaves grow strong", 0.6) != null, "match from book");
+		check(b2.matchIncantation("what time is it", 0.6) == null, "chat does not cast");
+	}
+
+	static void lunar() {
+		java.time.Instant full = java.time.Instant.parse("2026-12-24T01:28:00Z");
+		check(com.zmftech.omniverse.core.witch.LunarCalendar.phase(full).equals("Full Moon"), "full moon named");
+		check(com.zmftech.omniverse.core.witch.LunarCalendar.phase(full.plusSeconds(86400L * 15)).equals("New Moon") || com.zmftech.omniverse.core.witch.LunarCalendar.phase(full.plusSeconds(86400L * 15)).contains("Crescent"), "two weeks later");
+		var next = com.zmftech.omniverse.core.witch.LunarCalendar.nextPrincipalPhases(java.time.Instant.parse("2026-12-17T03:00:00Z"), 4);
+		var f = next.stream().filter(e -> e.name().equals("Full Moon")).findFirst().orElseThrow();
+		check(Math.abs(f.when().getEpochSecond() - full.getEpochSecond()) < 3 * 3600, "next full moon " + f.when());
+		var seasons = com.zmftech.omniverse.core.witch.LunarCalendar.nextSeasons(java.time.Instant.parse("2026-12-17T00:00:00Z"), 2);
+		check(seasons.get(0).name().equals("December Solstice"), "next is solstice " + seasons);
+		// 2026 December solstice: 2026-12-21 20:50 UTC (published almanac value)
+		check(Math.abs(seasons.get(0).when().getEpochSecond() - java.time.Instant.parse("2026-12-21T20:50:00Z").getEpochSecond()) < 6 * 3600, "solstice time " + seasons.get(0).when());
+		check(seasons.get(1).name().equals("March Equinox"), "then equinox");
+	}
+
+	static void creatorV2() throws Exception {
+		var h = com.zmftech.omniverse.core.human.NameBank.stranger(new java.util.Random(3), 43.2, -77.4);
+		check(h.traits.containsKey("skinTone") && h.traits.containsKey("hairColor") && h.traits.containsKey("heightCm"), "appearance randomised");
+		h.traits.put("birthday", "2001-04-09");
+		h.traits.put("inspiredBy", "my friend Sam (with permission)");
+		h.remember("secret");
+		var tpl = h.toTemplate();
+		check(!tpl.containsKey("memories") && !tpl.containsKey("id"), "template excludes identity + memories");
+		var t = com.zmftech.omniverse.core.human.HumanRecord.fromTemplate(com.zmftech.omniverse.core.util.Json.obj(com.zmftech.omniverse.core.util.Json.parse(com.zmftech.omniverse.core.util.Json.write(tpl))));
+		check(!t.id.equals(h.id) && t.memories.isEmpty() && "2001-04-09".equals(t.traits.get("birthday")), "template applied");
+		var d = h.duplicate();
+		check(!d.id.equals(h.id) && d.memories.isEmpty() && d.name().equals(h.name()) && d.voice.pitch == h.voice.pitch, "duplicate");
+		// V0.1.1 record (no traits/voice) migrates
+		java.util.Map<String, Object> old = h.toMap();
+		old.remove("traits");
+		old.remove("voice");
+		old.put("voicePitch", 1.3);
+		var m = com.zmftech.omniverse.core.human.HumanRecord.fromMap(old);
+		check(m.voice.pitch == 1.3 && m.traits.isEmpty() && m.memories.contains("secret"), "V0.1.1 migration keeps memories");
+	}
+
+	static void skin() {
+		var h = com.zmftech.omniverse.core.human.NameBank.stranger(new java.util.Random(9), 43.2, -77.4);
+		h.traits.put("hairColor", "red");
+		h.traits.put("hairstyle", "long straight");
+		h.traits.put("hairLength", "long");
+		h.traits.put("skinTone", "tan");
+		var img = com.zmftech.omniverse.core.human.Appearance.composeSkin(h);
+		check(img.getWidth() == 64 && img.getHeight() == 64, "64x64");
+		check((img.getRGB(10, 2) & 0xFFFFFF) == 0xb0441f, "hair colour on top of head");
+		check((img.getRGB(10, 13) & 0xFFFFFF) == 0xa96f47 || (img.getRGB(9, 15) & 0xFFFFFF) == 0xa96f47, "skin tone on face");
+		var ref = new java.awt.image.BufferedImage(40, 40, java.awt.image.BufferedImage.TYPE_INT_RGB);
+		for (int y = 0; y < 40; y++) for (int x = 0; x < 40; x++) ref.setRGB(x, y, y < 5 ? 0xd9b56a : 0xe0ac88);
+		String[] sug = com.zmftech.omniverse.core.human.Appearance.suggestFromReference(ref);
+		check(sug[0].equals("blonde") && sug[1].equals("light"), "suggest " + java.util.Arrays.toString(sug));
+	}
+
+	static void voice() {
+		var r = new java.util.Random(1);
+		java.util.Set<String> seen = new java.util.HashSet<>();
+		for (int i = 0; i < 30; i++) {
+			var v = com.zmftech.omniverse.core.human.VoiceProfile.random(r, "unspecified");
+			seen.add(v.voice + v.pitch + v.rate + v.tone);
+		}
+		check(seen.size() > 20, "strangers get different voices: " + seen.size());
+		var v = new com.zmftech.omniverse.core.human.VoiceProfile();
+		v.pronunciations.put("Froelicher", "Frail-icker");
+		check(v.pronounce("Hi Zachary Froelicher!").equals("Hi Zachary Frail-icker!"), "pronounce");
+		v.tone = "cheerful";
+		v.pitch = 1.1;
+		check(v.pitchPercent() == 18, "prosody " + v.pitchPercent());
+		var back = com.zmftech.omniverse.core.human.VoiceProfile.fromMap(v.toMap());
+		check(back.pronunciations.size() == 1 && back.tone.equals("cheerful"), "voice round trip");
+	}
+
+	static void homes() throws Exception {
+		Path dir = Files.createTempDirectory("omni-home");
+		var reg = new com.zmftech.omniverse.core.home.HomeRegistry(dir.resolve("homes.json"));
+		var h = reg.claim("zach", "minecraft:overworld", 10, 198, -4, 43.24, -77.19, "Williamson, NY", 1);
+		h.household.add("abc");
+		h.rooms.add("Witchcraft room @ 12,199,-2");
+		reg.save();
+		var r2 = new com.zmftech.omniverse.core.home.HomeRegistry(dir.resolve("homes.json"));
+		check(r2.get("zach") != null && r2.get("zach").household.contains("abc") && r2.get("zach").rooms.size() == 1, "home persisted");
+		check(r2.near("zach", 40, 20, 48) && !r2.near("zach", 400, 20, 48), "near home");
+	}
+
+	static void tiers() {
+		var h = new com.zmftech.omniverse.core.human.HumanRecord();
+		h.occupation = "nurse";
+		check(h.activityAt(3).contains("sleeping"), "night");
+		check(h.activityAt(10).contains("nurse"), "work");
+		h.occupation = "student";
+		check(h.activityAt(9).contains("school"), "school");
+	}
+
+	static void storagePresets() {
+		var c = new com.zmftech.omniverse.core.data.OmniConfig();
+		c.applyStoragePreset(com.zmftech.omniverse.core.data.OmniConfig.StoragePreset.MINIMAL);
+		check(c.diskCapBytes() == 128L * 1024 * 1024, "minimal 128 MB");
+		c.applyStoragePreset(com.zmftech.omniverse.core.data.OmniConfig.StoragePreset.BALANCED);
+		check(c.diskCacheMB == 1024, "balanced 1 GB");
 	}
 }

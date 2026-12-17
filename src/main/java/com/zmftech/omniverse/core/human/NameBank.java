@@ -54,6 +54,9 @@ public final class NameBank {
 		h.voicePitch = 0.8 + r.nextDouble() * 0.4;
 		h.origin = "generated";
 		h.biography = "A fictional " + h.age + "-year-old " + h.occupation + " living nearby.";
+		h.voice = VoiceProfile.random(r, h.gender);
+		h.voice.pitch = Math.round(h.voicePitch * 100) / 100.0;
+		Appearance.randomize(h, r);
 		return h;
 	}
 }

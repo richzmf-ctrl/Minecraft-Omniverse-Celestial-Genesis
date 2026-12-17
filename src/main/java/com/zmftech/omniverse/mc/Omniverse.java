@@ -16,7 +16,7 @@ import com.zmftech.omniverse.core.plan.Governor;
 /** Process-wide services shared by the chunk generator, travel and the GUIs. */
 public final class Omniverse {
 	public static final String MOD_ID = "zmf_omniverse";
-	public static final String VERSION = "0.1.1";
+	public static final String VERSION = "0.1.2";
 
 	private static OmniConfig config;
 	private static Path configFile;
@@ -70,6 +70,14 @@ public final class Omniverse {
 
 	public static OsmTileService osm() {
 		return osm;
+	}
+
+	public static com.zmftech.omniverse.core.data.VectorTileSource vectors() {
+		return vectors;
+	}
+
+	public static Path configFile() {
+		return configFile;
 	}
 
 	public static Governor governor() {

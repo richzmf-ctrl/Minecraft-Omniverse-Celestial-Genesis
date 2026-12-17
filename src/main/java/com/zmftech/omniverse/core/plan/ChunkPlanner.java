@@ -940,11 +940,20 @@ public final class ChunkPlanner {
 					rb.add(y, y, m);
 				}
 			} else {
+				String btype = t.getOrDefault("building", "yes");
+				double[] ent = s.entrance();
+				boolean nearDoor = Math.hypot(wx + 0.5 - ent[0], wz + 0.5 - ent[1]) < 3.0;
+				boolean lightCell = Math.floorMod(wx, 6) == 3 && Math.floorMod(wz, 6) == 3;
 				for (int y = base + 1; y < topY; y++) {
 					int rel = (y - base) % storey;
 					if (rel == 0) {
-						boolean light = Math.floorMod(wx, 6) == 3 && Math.floorMod(wz, 6) == 3;
-						rb.add(y, y, light ? Mat.LIGHT : st[3]);
+						rb.add(y, y, lightCell ? Mat.LIGHT : st[3]);
+					} else if (rel == 1 && config.interiors && !nearDoor && !lightCell && y + 1 < topY) {
+						int floor = (y - base) / storey;
+						ArchitectureDNA.Room room = ArchitectureDNA.room(btype, floor, wx >> 2, wz >> 2, s.src.id);
+						int f = ArchitectureDNA.furniture(room, wx & 3, wz & 3, s.src.id ^ ((long) wx << 32) ^ wz ^ ((long) y << 20));
+						rb.add(y, y, f);
+						if (f != Mat.AIR) p.furniture++;
 					} else rb.add(y, y, Mat.AIR);
 				}
 				// ground-floor light so interiors never spawn hostile mobs

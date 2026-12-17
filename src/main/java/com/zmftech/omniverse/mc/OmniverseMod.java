@@ -100,6 +100,19 @@ public class OmniverseMod implements ModInitializer {
 				VehicleService.toggle(sp, v);
 				return InteractionResult.SUCCESS;
 			}
+			if (stack.is(OmniContent.ITEMS.get("gardening_journal"))) {
+				GardenService.report(sp);
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(OmniContent.ITEMS.get("tarot_deck")) || stack.is(OmniContent.ITEMS.get("oracle_deck")) || stack.is(OmniContent.ITEMS.get("pendulum"))) {
+				String kind = stack.is(OmniContent.ITEMS.get("tarot_deck")) ? "tarot" : stack.is(OmniContent.ITEMS.get("oracle_deck")) ? "oracle" : "pendulum";
+				sp.sendSystemMessage(Component.literal("\u00a75[" + kind + "]\u00a7r " + WitchcraftService.draw(kind)));
+				return InteractionResult.SUCCESS;
+			}
+			if (stack.is(OmniContent.ITEMS.get("crystal_collection"))) {
+				for (String[] c : com.zmftech.omniverse.core.witch.Divination.CRYSTALS) sp.sendSystemMessage(Component.literal(" " + c[0] + ": " + c[1] + " (folklore, not a physical property)"));
+				return InteractionResult.SUCCESS;
+			}
 			if (stack.is(OmniContent.ITEMS.get("population_controller"))) {
 				HumanService.populate(sp, sp.isShiftKeyDown() ? 1 : 6);
 				return InteractionResult.SUCCESS;
@@ -125,6 +138,13 @@ public class OmniverseMod implements ModInitializer {
 			return InteractionResult.PASS;
 		});
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			if (level.isClientSide() || !(player instanceof ServerPlayer sp) || GardenService.store() == null) return InteractionResult.PASS;
+			ItemStack held = player.getItemInHand(hand);
+			InteractionResult r = GardenService.useSeeds(sp, held, hit.getBlockPos());
+			if (r != InteractionResult.PASS) return r;
+			return GardenService.useTool(sp, held, hit.getBlockPos());
+		});
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level.isClientSide() || !(player instanceof ServerPlayer sp) || !player.isShiftKeyDown()) return InteractionResult.PASS;
 			String appliance = OmniContent.APPLIANCES.get(level.getBlockState(hit.getBlockPos()).getBlock());
 			if (appliance == null) return InteractionResult.PASS;
@@ -147,7 +167,23 @@ public class OmniverseMod implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTED.register(HumanService::start);
 		ServerLifecycleEvents.SERVER_STOPPING.register(HumanService::stop);
 		ServerTickEvents.END_SERVER_TICK.register(HumanService::tick);
-		ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> HumanService.onChat(sender, message.signedContent()));
+		ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {
+			if (!WitchcraftService.onChat(sender, message.signedContent())) HumanService.onChat(sender, message.signedContent());
+		});
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			GardenService.start(server);
+			WitchcraftService.start(server);
+			HomeService.start(server);
+			StoreService.start(server);
+		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			GardenService.stop(server);
+			WitchcraftService.stop(server);
+			HomeService.stop(server);
+			StoreService.stop(server);
+		});
+		ServerTickEvents.END_SERVER_TICK.register(GardenService::tick);
+		ServerTickEvents.END_SERVER_TICK.register(WitchcraftService::tick);
 		FabricLoader.getInstance().getModContainer(Omniverse.MOD_ID).ifPresent(c -> {
 			ResourceLoader.registerBuiltinPack(id("realityskin_low"), c, Component.literal("ZMF RealitySkin V1 - Low (64px)"), PackActivationType.NORMAL);
 			ResourceLoader.registerBuiltinPack(id("realityskin_high"), c, Component.literal("ZMF RealitySkin V1 - High (128px)"), PackActivationType.NORMAL);

@@ -97,6 +97,23 @@ public final class BlockPalette {
 		s[Mat.TUFF] = Blocks.TUFF.defaultBlockState();
 		s[Mat.ROAD_LINE] = Blocks.CONCRETE.pick(DyeColor.YELLOW).defaultBlockState();
 		s[Mat.POLISHED_ANDESITE] = Blocks.POLISHED_ANDESITE.defaultBlockState();
+		// ArchitectureDNA V2 interiors (single-block furniture; beds use a red/white wool mattress block)
+		s[Mat.BOOKSHELF] = Blocks.BOOKSHELF.defaultBlockState();
+		s[Mat.TABLE] = Blocks.CRAFTING_TABLE.defaultBlockState();
+		s[Mat.CUPBOARD] = Blocks.BARREL.defaultBlockState();
+		s[Mat.STOVE] = Blocks.SMOKER.defaultBlockState();
+		s[Mat.WHITE_CARPET] = Blocks.CARPET.pick(DyeColor.WHITE).defaultBlockState();
+		s[Mat.RED_CARPET] = Blocks.CARPET.pick(DyeColor.RED).defaultBlockState();
+		s[Mat.FLOWER_POT] = Blocks.POTTED_FERN.defaultBlockState();
+		s[Mat.BATHTUB] = Blocks.WATER_CAULDRON.defaultBlockState();
+		s[Mat.CHAIR] = Blocks.OAK_STAIRS.defaultBlockState();
+		s[Mat.COUNTER] = Blocks.SMOOTH_STONE_SLAB.defaultBlockState();
+		s[Mat.SHELF] = Blocks.CHISELED_BOOKSHELF.defaultBlockState();
+		s[Mat.RED_BED_BLOCK] = Blocks.WOOL.pick(DyeColor.RED).defaultBlockState();
+		s[Mat.WHITE_BED_BLOCK] = Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState();
+		s[Mat.HEDGE] = leaves(Blocks.OAK_LEAVES);
+		s[Mat.FENCE] = Blocks.OAK_FENCE.defaultBlockState();
+		s[Mat.GARDEN_SOIL] = Blocks.FARMLAND.defaultBlockState();
 		for (int i = 0; i < s.length; i++) if (s[i] == null) s[i] = Blocks.STONE.defaultBlockState();
 		states = s;
 		return s;

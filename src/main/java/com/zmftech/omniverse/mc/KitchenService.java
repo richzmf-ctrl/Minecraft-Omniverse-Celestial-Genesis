@@ -23,6 +23,7 @@ public final class KitchenService {
 	public static List<KitchenCatalog.Recipe> recipesFor(String appliance) {
 		List<KitchenCatalog.Recipe> out = new ArrayList<>();
 		for (KitchenCatalog.Recipe r : KitchenCatalog.RECIPES) if (r.appliance().equals(appliance)) out.add(r);
+		for (KitchenCatalog.Recipe r : com.zmftech.omniverse.core.garden.BotanyCatalog.RECIPES) if (r.appliance().equals(appliance)) out.add(r);
 		return out;
 	}
 
@@ -99,6 +100,7 @@ public final class KitchenService {
 
 	public static KitchenCatalog.Recipe byOutput(String output) {
 		for (KitchenCatalog.Recipe r : KitchenCatalog.RECIPES) if (r.output().equals(output)) return r;
+		for (KitchenCatalog.Recipe r : com.zmftech.omniverse.core.garden.BotanyCatalog.RECIPES) if (r.output().equals(output)) return r;
 		return null;
 	}
 }

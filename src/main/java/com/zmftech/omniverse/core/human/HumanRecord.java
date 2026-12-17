@@ -32,6 +32,59 @@ public final class HumanRecord {
 	public boolean muted;
 	public long createdMillis = System.currentTimeMillis();
 	public long lastSpokeMillis;
+	// ---- V0.1.2 HumanCreator V2 / VoiceDNA / population tiers ----
+	/** Appearance and life details: birthday, heightCm, bodyType, faceShape, eyeColor, hairColor, hairstyle, hairLength,
+	 * skinTone, clothing, accessories, hobbies, homeAddress, household, storeId, role, inspiredBy, customSkin. */
+	public final Map<String, String> traits = new LinkedHashMap<>();
+	public VoiceProfile voice = new VoiceProfile();
+	public long lastSimulatedMillis;
+
+	public String trait(String k, String def) {
+		String v = traits.get(k);
+		return v == null || v.isBlank() ? def : v;
+	}
+
+	/** Tier 3/4 abstract simulation: what this person is doing at a local hour (no entity needed). */
+	public String activityAt(int hour) {
+		boolean night = hour < 6 || hour >= 23;
+		if (night) return "sleeping at home";
+		String job = occupation.isBlank() ? "errands" : occupation;
+		if (job.contains("retired")) return hour < 12 ? "gardening" : "relaxing at home";
+		if (job.contains("student")) return hour >= 8 && hour < 15 ? "at school" : "hanging out with friends";
+		if (hour >= 9 && hour < 17) return "working as a " + job;
+		if (hour >= 17 && hour < 19) return "having dinner";
+		return "spending the evening at home";
+	}
+
+	/** An independent copy: same appearance/personality/voice, new identity and empty memories. */
+	public HumanRecord duplicate() {
+		HumanRecord c = fromMap(toMap());
+		c.id = UUID.randomUUID();
+		c.memories.clear();
+		c.history.clear();
+		c.friendship = 0;
+		c.origin = "created";
+		c.createdMillis = System.currentTimeMillis();
+		return c;
+	}
+
+	/** Template = everything except identity, memories and location. */
+	public Map<String, Object> toTemplate() {
+		Map<String, Object> m = toMap();
+		for (String k : new String[] {"id", "memories", "history", "home", "homeGeo", "cell", "created", "friendship"}) m.remove(k);
+		m.put("template", 1);
+		return m;
+	}
+
+	public static HumanRecord fromTemplate(Map<String, Object> m) {
+		HumanRecord h = fromMap(m);
+		h.id = UUID.randomUUID();
+		h.memories.clear();
+		h.history.clear();
+		h.friendship = 0;
+		h.origin = "created";
+		return h;
+	}
 
 	public String name() {
 		return first + " " + last;
@@ -78,6 +131,9 @@ public final class HumanRecord {
 		m.put("history", new ArrayList<Object>(history));
 		m.put("muted", muted);
 		m.put("created", createdMillis);
+		m.put("traits", new LinkedHashMap<String, Object>(traits));
+		m.put("voice", voice.toMap());
+		m.put("lastSimulated", lastSimulatedMillis);
 		return m;
 	}
 
@@ -116,6 +172,11 @@ public final class HumanRecord {
 		if (his != null) for (Object o : his) h.history.add(String.valueOf(o));
 		h.muted = Json.bool(m.get("muted"), false);
 		h.createdMillis = (long) Json.num(m.get("created"), System.currentTimeMillis());
+		Map<String, Object> tr = Json.obj(m.get("traits"));
+		if (tr != null) tr.forEach((k, v) -> h.traits.put(k, String.valueOf(v)));
+		h.voice = VoiceProfile.fromMap(Json.obj(m.get("voice")));
+		if (Json.obj(m.get("voice")) == null) h.voice.pitch = Math.max(0.5, Math.min(1.5, h.voicePitch)); // V0.1.1 migration
+		h.lastSimulatedMillis = (long) Json.num(m.get("lastSimulated"), 0);
 		return h;
 	}
 }
