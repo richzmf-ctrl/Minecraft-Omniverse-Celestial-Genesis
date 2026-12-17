@@ -27,7 +27,7 @@ import com.zmftech.omniverse.mc.OmniverseMod;
  * Every number on the dashboard is a live measurement from the running game.
  */
 public class CelestialControllerScreen extends Screen {
-	public enum Tab { SPEED, DATA, PERFORMANCE, GRAPHICS }
+	public enum Tab { SPEED, REALISM, DATA, PERFORMANCE, GRAPHICS }
 
 	private Tab tab;
 	private String status = "";
@@ -140,6 +140,23 @@ public class CelestialControllerScreen extends Screen {
 			}
 			case PERFORMANCE -> {
 			}
+			case REALISM -> {
+				for (OmniConfig.TravelRealism m : OmniConfig.TravelRealism.values()) {
+					Button b = addRenderableWidget(Button.builder(Component.literal(m == OmniConfig.TravelRealism.REAL_TIME_1_TO_1 ? "1:1 Real time" : pretty(m.name())), btn -> {
+						c.travelRealism = m;
+						Omniverse.saveConfig();
+						rebuildWidgets();
+					}).pos(10 + m.ordinal() * 124, y).size(120, 20).build());
+					b.active = c.travelRealism != m;
+				}
+				toggle("Real-time sky & Moon phase", c.realSkyTime, v -> c.realSkyTime = v, 10, y + 26);
+				addRenderableWidget(Button.builder(Component.literal("Map data: " + pretty(c.featureSource.name())), b -> {
+					c.featureSource = c.featureSource == OmniConfig.FeatureSource.OPENFREEMAP ? OmniConfig.FeatureSource.OVERPASS : OmniConfig.FeatureSource.OPENFREEMAP;
+					Omniverse.saveConfig();
+					rebuildWidgets();
+				}).pos(10, y + 52).size(244, 20).build());
+				addRenderableWidget(Button.builder(Component.literal("Open Observatory (real sky)"), b -> this.minecraft.gui.setScreen(new ObservatoryScreen())).pos(10, y + 78).size(244, 20).build());
+			}
 		}
 		addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose()).pos(this.width / 2 - 50, this.height - 26).size(100, 20).build());
 	}
@@ -220,6 +237,12 @@ public class CelestialControllerScreen extends Screen {
 				lines.add(String.format(Locale.ROOT, "Source cache on disk: %.1f MB   evictions: %d", OmniStats.diskCacheBytes.get() / 1048576.0, OmniStats.diskEvictions.get()));
 				lines.add("Humans (LivingHumanDNA): not implemented in v0.1 - 0 physical, 0 records.");
 				if (!OmniStats.lastError.isEmpty()) lines.add("Last data error: " + OmniStats.lastError);
+			}
+			case REALISM -> {
+				lines.add("1:1 Real time: walking 1.4 m/s, real car speeds, flights last as long as real flights (speed up any time in flight).");
+				lines.add("Balanced: Minecraft walking, real car speeds, flights x60.   Fast: flights take 20 s.");
+				lines.add("Real-time sky: the day/night cycle follows your computer clock and the Moon shows its real phase.");
+				lines.add("Map data: OpenFreeMap vector tiles (fast, default) or live Overpass queries (fallback).");
 			}
 			case GRAPHICS -> {
 				lines.add("Preset: " + pretty(c.graphicsPreset) + " (Low / Ultra low also use the lightweight cinematic)");

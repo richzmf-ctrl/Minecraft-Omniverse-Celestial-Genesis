@@ -72,6 +72,13 @@ public final class ChunkPlanner {
 		});
 	}
 
+	private volatile com.zmftech.omniverse.core.data.VectorTileSource vectors;
+
+	/** Enables the OpenFreeMap vector-tile feature source (falls back to Overpass per tile on failure). */
+	public void setVectorSource(com.zmftech.omniverse.core.data.VectorTileSource v) {
+		this.vectors = v;
+	}
+
 	public GeoProjection projection() {
 		return proj;
 	}
@@ -185,6 +192,51 @@ public final class ChunkPlanner {
 	}
 
 	private CompletableFuture<List<Shape>> osmShapes(double[] box) {
+		com.zmftech.omniverse.core.data.VectorTileSource v = vectors;
+		if (v != null && config.featureSource == OmniConfig.FeatureSource.OPENFREEMAP) {
+			return vectorShapes(v, box).exceptionallyCompose(e -> {
+				System.err.println("[ZMF Omniverse] vector tiles failed, trying Overpass: " + e);
+				return overpassShapes(box);
+			});
+		}
+		return overpassShapes(box);
+	}
+
+	private CompletableFuture<List<Shape>> vectorShapes(com.zmftech.omniverse.core.data.VectorTileSource v, double[] box) {
+		int z = com.zmftech.omniverse.core.data.VectorTileSource.Z;
+		int x0 = WebMercator.tileX(box[1], z), x1 = WebMercator.tileX(box[3], z);
+		int y0 = WebMercator.tileY(box[2], z), y1 = WebMercator.tileY(box[0], z);
+		List<CompletableFuture<List<Shape>>> parts = new ArrayList<>();
+		for (int x = x0; x <= x1; x++) {
+			for (int y = y0; y <= y1; y++) {
+				final int tx = x, ty = y;
+				long key = WebMercator.key(z, tx, ty) ^ 0x4000000000000000L;
+				List<Shape> have;
+				synchronized (projected) {
+					have = projected.get(key);
+				}
+				if (have != null) {
+					parts.add(CompletableFuture.completedFuture(have));
+					continue;
+				}
+				parts.add(v.tile(tx, ty).thenApplyAsync(t -> {
+					List<Shape> l = new ArrayList<>(t.features.size());
+					for (OsmModel.Feature f : t.features) if (!f.outer.isEmpty() && f.outer.get(0).size() >= 2) l.add(new Shape(f, proj));
+					synchronized (projected) {
+						projected.put(key, l);
+					}
+					return l;
+				}, cpu));
+			}
+		}
+		return CompletableFuture.allOf(parts.toArray(new CompletableFuture[0])).thenApply(x -> {
+			Map<Long, Shape> dedup = new HashMap<>();
+			for (CompletableFuture<List<Shape>> p : parts) for (Shape s : p.join()) dedup.putIfAbsent(s.src.id, s);
+			return new ArrayList<>(dedup.values());
+		});
+	}
+
+	private CompletableFuture<List<Shape>> overpassShapes(double[] box) {
 		int x0 = WebMercator.tileX(box[1], OsmTileService.Z), x1 = WebMercator.tileX(box[3], OsmTileService.Z);
 		int y0 = WebMercator.tileY(box[2], OsmTileService.Z), y1 = WebMercator.tileY(box[0], OsmTileService.Z);
 		List<CompletableFuture<List<Shape>>> parts = new ArrayList<>();

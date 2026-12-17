@@ -47,6 +47,14 @@ public final class DiskCache {
 		return root.resolve(key.replace('/', java.io.File.separatorChar));
 	}
 
+	public long lastModified(String key) {
+		try {
+			return Files.getLastModifiedTime(path(key)).toMillis();
+		} catch (IOException e) {
+			return 0;
+		}
+	}
+
 	public boolean has(String key) {
 		return Files.isRegularFile(path(key));
 	}

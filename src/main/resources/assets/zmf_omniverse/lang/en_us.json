@@ -285,5 +285,15 @@
   "item.zmf_omniverse.private_jet_model": "Private Jet (model)",
   "item.zmf_omniverse.private_jet_keys": "Private Jet Pilot Key",
   "itemGroup.zmf_omniverse.kitchen": "ZMF World Kitchen",
-  "itemGroup.zmf_omniverse.vehicles": "ZMF Vehicles"
+  "itemGroup.zmf_omniverse.vehicles": "ZMF Vehicles",
+  "item.zmf_omniverse.celestial_beacon": "Celestial Beacon",
+  "item.zmf_omniverse.observatory_lens": "Observatory Lens",
+  "item.zmf_omniverse.celestial_model": "Celestial (model)",
+  "item.zmf_omniverse.human_creation_crystal": "Human Creation Crystal",
+  "item.zmf_omniverse.population_controller": "Population Controller",
+  "item.zmf_omniverse.communication_device": "Communication Device",
+  "item.zmf_omniverse.human_identity_viewer": "Human Identity Viewer",
+  "item.zmf_omniverse.local_ai_manager": "Local AI Manager",
+  "item.zmf_omniverse.realityskin_controller": "RealitySkin Controller",
+  "itemGroup.zmf_omniverse.humans": "ZMF Living Earth"
 }

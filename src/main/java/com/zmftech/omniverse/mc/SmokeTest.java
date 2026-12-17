@@ -98,8 +98,10 @@ public final class SmokeTest {
 			int lx = bx & 15, lz = bz & 15;
 			int top = plan.top(lx, lz, false);
 			BlockState atTop = chunk.getBlockState(new BlockPos(bx, top, bz));
+			int seabed = top;
+			while (seabed > VerticalScale.MIN_Y && chunk.getBlockState(new BlockPos(bx, seabed, bz)).is(Blocks.WATER)) seabed--;
 			int bedrockY = Integer.MIN_VALUE;
-			for (int y = top; y >= Math.max(VerticalScale.MIN_Y, top - 600); y--) {
+			for (int y = seabed; y >= VerticalScale.MIN_Y; y--) {
 				if (chunk.getBlockState(new BlockPos(bx, y, bz)).is(Blocks.BEDROCK)) {
 					bedrockY = y;
 					break;
@@ -118,8 +120,8 @@ public final class SmokeTest {
 			}
 			if (r.test().equals("13")) {
 				int water = 0;
-				for (int y = VerticalScale.SEA_LEVEL_Y; y > top; y--) if (chunk.getBlockState(new BlockPos(bx, y, bz)).is(Blocks.WATER)) water++;
-				results.add(entry("12", "Ocean water column present", water > 10 ? "PASS" : "FAIL", water + " water blocks above seabed at Y " + top));
+				for (int y = top; y > seabed; y--) if (chunk.getBlockState(new BlockPos(bx, y, bz)).is(Blocks.WATER)) water++;
+				results.add(entry("12", "Ocean water column present", water > 10 ? "PASS" : "FAIL", water + " water blocks from sea surface Y " + top + " down to seabed Y " + seabed + " (" + chunk.getBlockState(new BlockPos(bx, seabed, bz)).getBlock().getDescriptionId() + ")"));
 			}
 		}
 		// Persistence: mark the spawn column and let vanilla save on shutdown.
@@ -132,6 +134,20 @@ public final class SmokeTest {
 		m.put("y", p.getY());
 		m.put("z", 0);
 		Files.writeString(marker, Json.write(m), StandardCharsets.UTF_8);
+		// LivingHuman: create a fictional human record + body near spawn.
+		var h = com.zmftech.omniverse.core.human.NameBank.stranger(new java.util.Random(42), 43.2, -77.4);
+		h.origin = "created";
+		h.remember("smoke-test memory");
+		h.homeX = 3.5;
+		h.homeZ = 3.5;
+		h.homeY = top + 1;
+		HumanService.store().put(h);
+		HumanService.spawn(level, h);
+		boolean body = level.getEntity(h.id) != null;
+		results.add(entry("H1", "AI human body spawns (Mannequin)", body ? "PASS" : "FAIL", h.name() + (body ? " spawned as " + level.getEntity(h.id).getType() : " - summon failed")));
+		HumanService.store().save();
+		m.put("human", h.id.toString());
+		Files.writeString(marker, Json.write(m), StandardCharsets.UTF_8);
 		results.add(entry("39", "Save and restart persistence", "NOT RUN", "phase 1 placed a diamond block at " + p.toShortString() + "; phase 2 (second server start) verifies it"));
 	}
 
@@ -140,6 +156,12 @@ public final class SmokeTest {
 		BlockPos p = new BlockPos((int) Json.num(m.get("x"), 0), (int) Json.num(m.get("y"), 0), (int) Json.num(m.get("z"), 0));
 		boolean kept = level.getChunk(p.getX() >> 4, p.getZ() >> 4).getBlockState(p).is(Blocks.DIAMOND_BLOCK);
 		results.add(entry("39", "Save and restart persistence", kept ? "PASS" : "FAIL", "diamond block at " + p.toShortString() + (kept ? " survived restart" : " missing after restart")));
+		if (m.get("human") != null) {
+			java.util.UUID hid = java.util.UUID.fromString((String) m.get("human"));
+			var h = HumanService.store().get(hid);
+			boolean ok = h != null && h.memories.contains("smoke-test memory");
+			results.add(entry("H2", "AI human identity + memory persist across restart", ok ? "PASS" : "FAIL", ok ? h.name() + " reloaded with memory" : "record missing"));
+		}
 		results.add(entry("32", "Preservation of modified chunks", kept ? "PASS" : "FAIL", "player-modified spawn chunk reloaded from save, not regenerated"));
 	}
 

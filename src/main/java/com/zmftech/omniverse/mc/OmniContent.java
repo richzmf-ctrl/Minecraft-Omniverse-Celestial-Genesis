@@ -35,6 +35,7 @@ public final class OmniContent {
 	public static final Map<Item, VehicleCatalog.Vehicle> VEHICLE_KEYS = new LinkedHashMap<>();
 	public static final Map<String, Item> VEHICLE_MODELS = new LinkedHashMap<>();
 	public static Item SEED_POUCH;
+	public static final String[] HUMAN_ITEMS = {"human_creation_crystal", "population_controller", "communication_device", "human_identity_viewer", "local_ai_manager", "realityskin_controller"};
 
 	private OmniContent() {
 	}
@@ -82,6 +83,10 @@ public final class OmniContent {
 			item(a, p -> new BlockItem(b, p), new Item.Properties());
 		}
 		SEED_POUCH = item("world_seed_pouch", Item::new, new Item.Properties().stacksTo(16));
+		item("celestial_beacon", Item::new, new Item.Properties().stacksTo(1));
+		item("observatory_lens", Item::new, new Item.Properties().stacksTo(1));
+		item("celestial_model", Item::new, new Item.Properties().stacksTo(1));
+		for (String n : HUMAN_ITEMS) item(n, Item::new, new Item.Properties().stacksTo(1));
 		for (VehicleCatalog.Vehicle v : VehicleCatalog.ALL) {
 			Item keys = item(v.id() + "_keys", Item::new, new Item.Properties().stacksTo(1));
 			VEHICLE_KEYS.put(keys, v);
@@ -102,6 +107,15 @@ public final class OmniContent {
 					for (KitchenCatalog.Recipe r : KitchenCatalog.RECIPES) {
 						if (!r.kind().equals("PREP")) out.accept(ITEMS.get(r.output().substring(r.output().indexOf(':') + 1)));
 					}
+				})
+				.build());
+		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceKey.create(Registries.CREATIVE_MODE_TAB, OmniverseMod.id("humans")), FabricCreativeModeTab.builder()
+				.title(Component.translatable("itemGroup.zmf_omniverse.humans"))
+				.icon(() -> new ItemStack(ITEMS.get("human_creation_crystal")))
+				.displayItems((ctx, out) -> {
+					for (String n : HUMAN_ITEMS) out.accept(ITEMS.get(n));
+					out.accept(ITEMS.get("celestial_beacon"));
+					out.accept(ITEMS.get("observatory_lens"));
 				})
 				.build());
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceKey.create(Registries.CREATIVE_MODE_TAB, OmniverseMod.id("vehicles")), FabricCreativeModeTab.builder()
