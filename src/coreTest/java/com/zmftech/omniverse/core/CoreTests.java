@@ -71,6 +71,10 @@ public final class CoreTests {
 		run("astronomy: real Moon phase -> Minecraft phase, local clock -> Minecraft day time", CoreTests::skyTime);
 		run("kitchen: 100 foods, 30 drinks, 27 crops; every ingredient is producible or vanilla", CoreTests::kitchen);
 		run("vehicles: catalogue scales models to real lengths", CoreTests::vehicles);
+		run("humans: generated strangers are complete fictional records", CoreTests::humanGen);
+		run("humans: store round-trips memories, history, relationship to disk", CoreTests::humanStore);
+		run("humans: local AI endpoint (stub OpenAI-compatible server) is used and <think> stripped", CoreTests::humanBrainModel);
+		run("humans: unreachable AI gives labelled fallback, never fake model output", CoreTests::humanBrainFallback);
 
 		System.out.println();
 		for (String r : results) System.out.println(r);
@@ -619,5 +623,74 @@ public final class CoreTests {
 		check(c.scanSize() <= 50_000, "size under cap: " + c.scanSize());
 		check(c.has("t/19"), "newest kept");
 		check(!c.has("t/0"), "oldest evicted");
+	}
+
+	static com.zmftech.omniverse.core.human.HumanRecord sampleHuman() {
+		return com.zmftech.omniverse.core.human.NameBank.stranger(new java.util.Random(7), 43.2, -77.4);
+	}
+
+	static void humanGen() {
+		var r = new java.util.Random(1);
+		java.util.Set<String> names = new java.util.HashSet<>();
+		for (int i = 0; i < 200; i++) {
+			var h = com.zmftech.omniverse.core.human.NameBank.stranger(r, 43.2, -77.4);
+			check(!h.first.isBlank() && !h.last.isBlank() && h.age > 0 && !h.occupation.isBlank() && !h.personality.isBlank(), "complete record");
+			names.add(h.name());
+		}
+		check(names.size() > 120, "names vary: " + names.size());
+	}
+
+	static void humanStore() throws Exception {
+		Path dir = Files.createTempDirectory("omni-humans");
+		var st = new com.zmftech.omniverse.core.human.HumanStore(dir.resolve("humans.json"));
+		var h = sampleHuman();
+		h.remember("Met Zach at the Eiffel Tower");
+		h.addHistory("Zach: hello");
+		h.bump(20);
+		h.muted = true;
+		st.put(h);
+		st.save();
+		var st2 = new com.zmftech.omniverse.core.human.HumanStore(dir.resolve("humans.json"));
+		st2.load();
+		var g = st2.get(h.id);
+		check(g != null, "reloaded");
+		check(g.name().equals(h.name()) && g.memories.equals(h.memories) && g.history.equals(h.history), "same content");
+		check(g.relationship.equals("friend") && g.friendship == 20 && g.muted, "relationship persisted: " + g.relationship);
+	}
+
+	static void humanBrainModel() throws Exception {
+		var srv = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+		String[] seen = new String[1];
+		srv.createContext("/v1/chat/completions", ex -> {
+			seen[0] = new String(ex.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+			byte[] out = "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"<think>plan</think>Nice to meet you!\"}}]}".getBytes();
+			ex.sendResponseHeaders(200, out.length);
+			ex.getResponseBody().write(out);
+			ex.close();
+		});
+		srv.start();
+		try {
+			var b = new com.zmftech.omniverse.core.human.HumanBrain();
+			b.endpoint = "http://127.0.0.1:" + srv.getAddress().getPort() + "/v1/chat/completions";
+			var h = sampleHuman();
+			var rep = b.reply(h, "Zach", "Hi, my name is Zach", "Williamson", "noon", "clear").get(20, java.util.concurrent.TimeUnit.SECONDS);
+			check(rep.fromModel() && rep.text().equals("Nice to meet you!"), "model reply: " + rep);
+			check(b.modelOnline, "online flag");
+			check(seen[0] != null && seen[0].contains("fictional"), "system prompt sent and states fiction");
+			com.zmftech.omniverse.core.human.HumanBrain.learn(h, "Zach", "Hi, my name is Zach", rep.text(), "Williamson");
+			check(h.memories.stream().anyMatch(m -> m.contains("Zach")), "learned name: " + h.memories);
+			b.shutdown();
+		} finally {
+			srv.stop(0);
+		}
+	}
+
+	static void humanBrainFallback() throws Exception {
+		var b = new com.zmftech.omniverse.core.human.HumanBrain();
+		b.endpoint = "http://127.0.0.1:9/v1/chat/completions";
+		var rep = b.reply(sampleHuman(), "Zach", "hello there", "Paris", "noon", "clear").get(30, java.util.concurrent.TimeUnit.SECONDS);
+		check(!rep.fromModel() && !rep.text().isBlank(), "fallback: " + rep);
+		check(!b.modelOnline, "offline flag");
+		b.shutdown();
 	}
 }

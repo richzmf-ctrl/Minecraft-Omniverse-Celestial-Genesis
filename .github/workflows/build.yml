@@ -46,7 +46,7 @@ jobs:
   # Minecraft EULA (https://aka.ms/MinecraftEULA) for that server. Remove this job if you do not.
   smoke-test:
     needs: build
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev/0.1.1'
     concurrency:
       group: smoke-test
       cancel-in-progress: true

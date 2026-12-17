@@ -86,7 +86,7 @@ public final class HumanService {
 		return level.getEntity(h.id);
 	}
 
-	static void spawn(ServerLevel level, HumanRecord h) {
+	public static void spawn(ServerLevel level, HumanRecord h) {
 		if (body(level, h) != null) {
 			ACTIVE.add(h.id);
 			return;
