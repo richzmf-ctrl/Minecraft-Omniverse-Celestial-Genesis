@@ -18,6 +18,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import com.zmftech.omniverse.core.data.OmniStats;
 import com.zmftech.omniverse.core.geo.VerticalScale;
 import com.zmftech.omniverse.core.plan.ChunkPlan;
+import com.zmftech.omniverse.core.plan.ChunkPlanner;
 import com.zmftech.omniverse.core.util.Json;
 
 /**
@@ -147,6 +148,7 @@ public final class SmokeTest {
 		results.add(entry("H1", "AI human body spawns (Mannequin)", body ? "PASS" : "FAIL", h.name() + (body ? " spawned as " + level.getEntity(h.id).getType() : " - summon failed")));
 		HumanService.store().save();
 		m.put("human", h.id.toString());
+		v012phase1(level, gen, top, m, results);
 		Files.writeString(marker, Json.write(m), StandardCharsets.UTF_8);
 		results.add(entry("39", "Save and restart persistence", "NOT RUN", "phase 1 placed a diamond block at " + p.toShortString() + "; phase 2 (second server start) verifies it"));
 	}
@@ -162,7 +164,120 @@ public final class SmokeTest {
 			boolean ok = h != null && h.memories.contains("smoke-test memory");
 			results.add(entry("H2", "AI human identity + memory persist across restart", ok ? "PASS" : "FAIL", ok ? h.name() + " reloaded with memory" : "record missing"));
 		}
+		v012phase2(level, m, results);
 		results.add(entry("32", "Preservation of modified chunks", kept ? "PASS" : "FAIL", "player-modified spawn chunk reloaded from save, not regenerated"));
+	}
+
+	static final String FAKE_PLAYER = "00000000-0000-0000-0000-00000000ca5e";
+
+	/** V0.1.2 systems on a real dedicated server: real building types + interiors, gardens, stores, spells, homes. */
+	private static void v012phase1(ServerLevel level, EarthChunkGenerator gen, int top, Map<String, Object> m, List<Object> results) {
+		// ArchitectureDNA on real data: building types around Williamson + Webster from mapped POIs
+		try {
+			int verified = 0, estimated = 0, stores = 0, pois = 0;
+			java.util.Map<String, Integer> types = new java.util.TreeMap<>();
+			for (double[] ll : new double[][] {{43.2384, -77.1873}, {43.2123, -77.4300}}) {
+				int z = com.zmftech.omniverse.core.data.VectorTileSource.Z;
+				int tx = com.zmftech.omniverse.core.geo.WebMercator.tileX(ll[1], z), ty = com.zmftech.omniverse.core.geo.WebMercator.tileY(ll[0], z);
+				for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) {
+					var t = Omniverse.vectors().tile(tx + dx, ty + dy).get(60, java.util.concurrent.TimeUnit.SECONDS);
+					pois += t.pois.size();
+					for (var poi : t.pois) if (com.zmftech.omniverse.core.store.StoreCatalog.typeFor(poi.cls(), poi.subclass()) != null) stores++;
+					for (var f : t.features) if (f.kind == com.zmftech.omniverse.core.data.OsmModel.Kind.BUILDING) {
+						if ("yes".equals(f.tag("zmf:estimated"))) estimated++;
+						else verified++;
+						types.merge(f.tag("building"), 1, Integer::sum);
+					}
+				}
+			}
+			results.add(entry("A1", "Real building typing (Williamson + Webster, 18 map tiles)", verified + estimated > 0 ? "PASS" : "FAIL",
+					(verified + estimated) + " buildings: " + verified + " typed from mapped places, " + estimated + " size-estimated; types " + types + "; " + pois + " mapped places, " + stores + " of them stores"));
+			results.add(entry("S0", "Mapped stores found near Williamson/Webster", stores > 0 ? "PASS" : "FAIL", stores + " real shops (OpenStreetMap) usable as LivingStores locations"));
+		} catch (Exception e) {
+			results.add(entry("A1", "Real building typing", "FAIL", e.toString()));
+		}
+		int furniture = 0, buildings = 0;
+		for (ChunkPlanner pl : Omniverse.planners()) for (int cx = -4; cx <= 4; cx++) for (int cz = -4; cz <= 4; cz++) {
+			level.getChunk(cx, cz);
+			ChunkPlan plan = pl.recentPlan(cx, cz);
+			if (plan != null) {
+				furniture += plan.furniture;
+				buildings += plan.buildings;
+			}
+		}
+		results.add(entry("A2", "Furnished interiors generated (spawn area 9x9 chunks)", furniture > 0 ? "PASS" : buildings == 0 ? "NOT RUN" : "FAIL", furniture + " furniture blocks in " + buildings + " building parts"));
+		// BotanicalDNA: farmland + basil, Celestial growth, persistence
+		BlockPos soil = new BlockPos(6, top, 6);
+		level.setBlock(soil, Blocks.FARMLAND.defaultBlockState(), 3);
+		level.setBlock(soil.above(), Blocks.AIR.defaultBlockState(), 3);
+		var oldMode = Omniverse.config().growthMode;
+		Omniverse.config().growthMode = com.zmftech.omniverse.core.data.OmniConfig.GrowthMode.CELESTIAL;
+		var planting = GardenService.plantAt(level, soil.above(), "basil", FAKE_PLAYER);
+		planting.lastRealMillis -= 130_000; // as if 130 s passed
+		GardenService.update(level.getServer());
+		Omniverse.config().growthMode = oldMode;
+		BlockState crop = level.getBlockState(soil.above());
+		int age = crop.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7) ? crop.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7) : -1;
+		results.add(entry("G1", "Plant basil, grow (Celestial mode, 130 s elapsed) to harvest", age == 7 ? "PASS" : "FAIL", crop.getBlock().getDescriptionId() + " age " + age));
+		var lav = GardenService.plantAt(level, soil.above().east(2), "lavender", FAKE_PLAYER);
+		level.setBlock(soil.east(2), Blocks.FARMLAND.defaultBlockState(), 3);
+		lav.progress = 0.3;
+		GardenService.store().save();
+		m.put("garden", List.of(soil.getX(), soil.getY() + 1, soil.getZ()));
+		// LivingStores: ledger purchase + persistence
+		var L = StoreService.ledger();
+		var st = L.register(new com.zmftech.omniverse.core.store.StoreLedger.Store("fic:smoke", "Smoke Test Garden Center (fictional)", com.zmftech.omniverse.core.store.StoreCatalog.Type.GARDEN_CENTER, false, 43.2384, -77.1873));
+		long now = System.currentTimeMillis();
+		boolean ok = true;
+		for (String seed : new String[] {"basil_seeds", "mint_seeds", "rosemary_seeds", "lavender_seeds"})
+			ok &= L.buy(FAKE_PLAYER, st.id(), "zmf_omniverse:" + seed, 1, now) == com.zmftech.omniverse.core.store.StoreLedger.Result.OK && OmniContent.byId("zmf_omniverse:" + seed) != net.minecraft.world.item.Items.AIR;
+		L.save();
+		results.add(entry("S1", "Buy basil, mint, rosemary, lavender seeds with virtual money", ok ? "PASS" : "FAIL", "balance now " + com.zmftech.omniverse.core.store.StoreCatalog.money(L.balance(FAKE_PLAYER))));
+		m.put("balance", (double) L.balance(FAKE_PLAYER));
+		// WitchcraftDNA: custom spell saved to a Book of Shadows
+		var book = WitchcraftService.book(java.util.UUID.fromString(FAKE_PLAYER));
+		var sp = new com.zmftech.omniverse.core.witch.Spell();
+		sp.name = "Smoke Garden Song";
+		sp.incantation = "basil and mint grow green";
+		sp.effect = com.zmftech.omniverse.core.witch.Spell.Effect.GARDEN_GROWTH;
+		book.addSpell(sp);
+		book.save();
+		results.add(entry("W1", "Custom spell saved to Book of Shadows", sp.validate().isEmpty() ? "PASS" : "FAIL", book.spells.size() + " spells"));
+		// Homes
+		HomeService.registry().claim(FAKE_PLAYER, "minecraft:overworld", 0, top + 1, 0, 43.2384, -77.1873, "Williamson, NY", now).rooms.add("Witchcraft room @ 1 " + (top + 1) + " 1");
+		HomeService.registry().save();
+		// item registry sanity
+		int missing = 0;
+		for (var herb : com.zmftech.omniverse.core.garden.BotanyCatalog.HERBS) {
+			if (OmniContent.byId("zmf_omniverse:" + herb.id() + "_seeds") == net.minecraft.world.item.Items.AIR) missing++;
+			if (OmniContent.byId("zmf_omniverse:dried_" + herb.id()) == net.minecraft.world.item.Items.AIR) missing++;
+		}
+		for (String t : List.of("human_creation_crystal", "voice_dna_editor", "communication_device", "realityskin_controller", "storage_performance_manager", "earth_property_deed",
+				"gardening_journal", "seed_catalog", "watering_can", "gardening_trowel", "herb_basket", "drying_rack", "mortar_and_pestle", "book_of_shadows", "witchcraft_workstation",
+				"spell_creation_table", "ritual_calendar", "crystal_collection", "tarot_deck", "virtual_wallet"))
+			if (OmniContent.byId("zmf_omniverse:" + t) == net.minecraft.world.item.Items.AIR) missing++;
+		results.add(entry("I1", "All V0.1.2 items registered (20 spec items + 30 seeds + 30 dried herbs)", missing == 0 ? "PASS" : "FAIL", missing + " missing"));
+	}
+
+	private static void v012phase2(ServerLevel level, Map<String, Object> m, List<Object> results) {
+		List<Object> g = Json.arr(m.get("garden"));
+		if (g != null) {
+			BlockPos at = new BlockPos((int) Json.num(g.get(0), 0), (int) Json.num(g.get(1), 0), (int) Json.num(g.get(2), 0));
+			var pl = GardenService.store().get(at.getX(), at.getY(), at.getZ());
+			BlockState s = level.getChunk(at.getX() >> 4, at.getZ() >> 4).getBlockState(at);
+			boolean ok = pl != null && pl.progress >= 1 && s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_7);
+			var lav = GardenService.store().get(at.getX() + 2, at.getY(), at.getZ());
+			results.add(entry("G2", "Garden records + crops persist across restart", ok && lav != null ? "PASS" : "FAIL", "basil " + (pl == null ? "missing" : pl.progress * 100 + "%") + ", lavender " + (lav == null ? "missing" : Math.round(lav.progress * 100) + "%") + ", block " + s.getBlock().getDescriptionId()));
+		}
+		if (m.get("balance") != null) {
+			long want = (long) Json.num(m.get("balance"), -1), have = StoreService.ledger().balance(FAKE_PLAYER);
+			results.add(entry("S2", "Wallet balance + store persist across restart", want == have && StoreService.ledger().store("fic:smoke") != null ? "PASS" : "FAIL", "expected " + want + " cents, got " + have));
+		}
+		var book = WitchcraftService.book(java.util.UUID.fromString(FAKE_PLAYER));
+		boolean spell = book.matchIncantation("basil and mint grow green", 0.9) != null;
+		results.add(entry("W2", "Book of Shadows + custom spell persist; incantation matches", spell ? "PASS" : "FAIL", book.spells.size() + " spells"));
+		var home = HomeService.registry().get(FAKE_PLAYER);
+		results.add(entry("P1", "Home + named rooms persist", home != null && !home.rooms.isEmpty() ? "PASS" : "FAIL", home == null ? "missing" : home.address + ", " + home.rooms));
 	}
 
 	private static Map<String, Object> entry(String id, String name, String status, String detail) {

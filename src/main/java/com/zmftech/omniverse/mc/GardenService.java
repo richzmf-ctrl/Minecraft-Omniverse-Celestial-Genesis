@@ -74,25 +74,32 @@ public final class GardenService {
 			p.sendSystemMessage(Component.literal("Plant seeds on farmland (use a hoe or Garden Soil on dirt/grass first)."));
 			return InteractionResult.FAIL;
 		}
-		level.setBlock(at, crop.defaultBlockState(), 3);
-		Planting pl = new Planting();
-		pl.dim = level.dimension().identifier().toString();
-		pl.x = at.getX();
-		pl.y = at.getY();
-		pl.z = at.getZ();
-		pl.plant = plant;
-		pl.owner = p.getUUID().toString();
-		pl.plantedMillis = System.currentTimeMillis();
-		pl.lastRealMillis = pl.plantedMillis;
-		pl.lastGameTime = level.getGameTime();
-		pl.moisture = soil.hasProperty(BlockStateProperties.MOISTURE) && soil.getValue(BlockStateProperties.MOISTURE) > 0 ? 0.8 : 0.5;
-		store.put(pl);
+		Planting pl = plantAt(level, at, plant, p.getUUID().toString());
 		if (!p.getAbilities().instabuild) stack.shrink(1);
 		BotanyCatalog.Herb h = BotanyCatalog.herb(plant);
 		p.sendSystemMessage(Component.literal("Planted " + (h != null ? h.name() : plant) + ". " + GrowthModel.remaining(pl, h, Omniverse.config().growthMode, Omniverse.config().growthMultiplier, 15)
 				+ " (" + Omniverse.config().growthMode.name().toLowerCase(Locale.ROOT).replace('_', ' ') + " growth)."));
 		WitchcraftService.discoverHerb(p, plant);
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Places the crop block and creates its persistent planting record. */
+	public static Planting plantAt(ServerLevel level, BlockPos at, String plant, String owner) {
+		BlockState soil = level.getBlockState(at.below());
+		level.setBlock(at, cropBlock(plant).defaultBlockState(), 3);
+		Planting pl = new Planting();
+		pl.dim = level.dimension().identifier().toString();
+		pl.x = at.getX();
+		pl.y = at.getY();
+		pl.z = at.getZ();
+		pl.plant = plant;
+		pl.owner = owner;
+		pl.plantedMillis = System.currentTimeMillis();
+		pl.lastRealMillis = pl.plantedMillis;
+		pl.lastGameTime = level.getGameTime();
+		pl.moisture = soil.hasProperty(BlockStateProperties.MOISTURE) && soil.getValue(BlockStateProperties.MOISTURE) > 0 ? 0.8 : 0.5;
+		store.put(pl);
+		return pl;
 	}
 
 	/** Garden tools used on a block. Returns PASS if not a garden tool. */
@@ -161,6 +168,11 @@ public final class GardenService {
 	/** Advances every planting whose block is loaded; removes records whose crop was broken. */
 	public static void tick(MinecraftServer server) {
 		if (store == null || ++ticks % 40 != 0) return;
+		update(server);
+		if (ticks % 6000 == 0) store.save();
+	}
+
+	public static void update(MinecraftServer server) {
 		OmniConfig c = Omniverse.config();
 		long now = System.currentTimeMillis();
 		List<long[]> gone = new ArrayList<>();
@@ -183,7 +195,6 @@ public final class GardenService {
 			}
 		}
 		for (long[] g : gone) store.remove((int) g[0], (int) g[1], (int) g[2]);
-		if (ticks % 6000 == 0) store.save();
 	}
 
 	/** Fictional spell effect: pushes gardens within {@code r} blocks of the player toward harvest. */
