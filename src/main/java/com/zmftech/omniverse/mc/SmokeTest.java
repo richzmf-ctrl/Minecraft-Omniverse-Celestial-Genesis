@@ -98,8 +98,10 @@ public final class SmokeTest {
 			int lx = bx & 15, lz = bz & 15;
 			int top = plan.top(lx, lz, false);
 			BlockState atTop = chunk.getBlockState(new BlockPos(bx, top, bz));
+			int seabed = top;
+			while (seabed > VerticalScale.MIN_Y && chunk.getBlockState(new BlockPos(bx, seabed, bz)).is(Blocks.WATER)) seabed--;
 			int bedrockY = Integer.MIN_VALUE;
-			for (int y = top; y >= Math.max(VerticalScale.MIN_Y, top - 600); y--) {
+			for (int y = seabed; y >= VerticalScale.MIN_Y; y--) {
 				if (chunk.getBlockState(new BlockPos(bx, y, bz)).is(Blocks.BEDROCK)) {
 					bedrockY = y;
 					break;
@@ -118,8 +120,8 @@ public final class SmokeTest {
 			}
 			if (r.test().equals("13")) {
 				int water = 0;
-				for (int y = VerticalScale.SEA_LEVEL_Y; y > top; y--) if (chunk.getBlockState(new BlockPos(bx, y, bz)).is(Blocks.WATER)) water++;
-				results.add(entry("12", "Ocean water column present", water > 10 ? "PASS" : "FAIL", water + " water blocks above seabed at Y " + top));
+				for (int y = top; y > seabed; y--) if (chunk.getBlockState(new BlockPos(bx, y, bz)).is(Blocks.WATER)) water++;
+				results.add(entry("12", "Ocean water column present", water > 10 ? "PASS" : "FAIL", water + " water blocks from sea surface Y " + top + " down to seabed Y " + seabed + " (" + chunk.getBlockState(new BlockPos(bx, seabed, bz)).getBlock().getDescriptionId() + ")"));
 			}
 		}
 		// Persistence: mark the spawn column and let vanilla save on shutdown.
