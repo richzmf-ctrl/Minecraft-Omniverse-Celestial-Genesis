@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/giant_gold_bauble"},"facing=east":{"model":"realitycraft:block/giant_gold_bauble","y":90},"facing=south":{"model":"realitycraft:block/giant_gold_bauble","y":180},"facing=west":{"model":"realitycraft:block/giant_gold_bauble","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/warm_string_lights"},"facing=east":{"model":"realitycraft:block/warm_string_lights","y":90},"facing=south":{"model":"realitycraft:block/warm_string_lights","y":180},"facing=west":{"model":"realitycraft:block/warm_string_lights","y":270}}}

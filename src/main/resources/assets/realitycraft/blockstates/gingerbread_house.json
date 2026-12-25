@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/gingerbread_house"},"facing=east":{"model":"realitycraft:block/gingerbread_house","y":90},"facing=south":{"model":"realitycraft:block/gingerbread_house","y":180},"facing=west":{"model":"realitycraft:block/gingerbread_house","y":270}}}

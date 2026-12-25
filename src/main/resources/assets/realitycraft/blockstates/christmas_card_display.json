@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/christmas_card_display"},"facing=east":{"model":"realitycraft:block/christmas_card_display","y":90},"facing=south":{"model":"realitycraft:block/christmas_card_display","y":180},"facing=west":{"model":"realitycraft:block/christmas_card_display","y":270}}}

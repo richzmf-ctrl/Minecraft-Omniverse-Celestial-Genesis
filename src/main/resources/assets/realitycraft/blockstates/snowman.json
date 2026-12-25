@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/snowman"},"facing=east":{"model":"realitycraft:block/snowman","y":90},"facing=south":{"model":"realitycraft:block/snowman","y":180},"facing=west":{"model":"realitycraft:block/snowman","y":270}}}

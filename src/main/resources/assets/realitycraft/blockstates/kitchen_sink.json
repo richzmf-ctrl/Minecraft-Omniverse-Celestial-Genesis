@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/kitchen_sink"},"facing=east":{"model":"realitycraft:block/kitchen_sink","y":90},"facing=south":{"model":"realitycraft:block/kitchen_sink","y":180},"facing=west":{"model":"realitycraft:block/kitchen_sink","y":270}}}

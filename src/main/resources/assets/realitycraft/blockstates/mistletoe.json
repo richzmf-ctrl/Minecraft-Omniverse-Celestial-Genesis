@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/mistletoe"},"facing=east":{"model":"realitycraft:block/mistletoe","y":90},"facing=south":{"model":"realitycraft:block/mistletoe","y":180},"facing=west":{"model":"realitycraft:block/mistletoe","y":270}}}

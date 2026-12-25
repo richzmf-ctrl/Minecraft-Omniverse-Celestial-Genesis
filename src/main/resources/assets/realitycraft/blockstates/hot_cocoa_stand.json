@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/hot_cocoa_stand"},"facing=east":{"model":"realitycraft:block/hot_cocoa_stand","y":90},"facing=south":{"model":"realitycraft:block/hot_cocoa_stand","y":180},"facing=west":{"model":"realitycraft:block/hot_cocoa_stand","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/grey_sofa"},"facing=east":{"model":"realitycraft:block/grey_sofa","y":90},"facing=south":{"model":"realitycraft:block/grey_sofa","y":180},"facing=west":{"model":"realitycraft:block/grey_sofa","y":270}}}

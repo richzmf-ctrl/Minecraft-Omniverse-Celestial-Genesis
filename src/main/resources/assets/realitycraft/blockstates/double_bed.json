@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/double_bed"},"facing=east":{"model":"realitycraft:block/double_bed","y":90},"facing=south":{"model":"realitycraft:block/double_bed","y":180},"facing=west":{"model":"realitycraft:block/double_bed","y":270}}}

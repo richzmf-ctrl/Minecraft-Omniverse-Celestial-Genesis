@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/refrigerator"},"facing=east":{"model":"realitycraft:block/refrigerator","y":90},"facing=south":{"model":"realitycraft:block/refrigerator","y":180},"facing=west":{"model":"realitycraft:block/refrigerator","y":270}}}

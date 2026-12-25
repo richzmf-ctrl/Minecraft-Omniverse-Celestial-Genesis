@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/santa_sack"},"facing=east":{"model":"realitycraft:block/santa_sack","y":90},"facing=south":{"model":"realitycraft:block/santa_sack","y":180},"facing=west":{"model":"realitycraft:block/santa_sack","y":270}}}

@@ -1,0 +1,1 @@
+{"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"realitycraft:ornament_crafting_station"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]}

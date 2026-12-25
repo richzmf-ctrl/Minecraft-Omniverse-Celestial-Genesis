@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/glazed_ham"},"facing=east":{"model":"realitycraft:block/glazed_ham","y":90},"facing=south":{"model":"realitycraft:block/glazed_ham","y":180},"facing=west":{"model":"realitycraft:block/glazed_ham","y":270}}}

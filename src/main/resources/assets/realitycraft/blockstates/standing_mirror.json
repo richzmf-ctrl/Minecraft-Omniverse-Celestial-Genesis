@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/standing_mirror"},"facing=east":{"model":"realitycraft:block/standing_mirror","y":90},"facing=south":{"model":"realitycraft:block/standing_mirror","y":180},"facing=west":{"model":"realitycraft:block/standing_mirror","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/utensil_set"},"facing=east":{"model":"realitycraft:block/utensil_set","y":90},"facing=south":{"model":"realitycraft:block/utensil_set","y":180},"facing=west":{"model":"realitycraft:block/utensil_set","y":270}}}

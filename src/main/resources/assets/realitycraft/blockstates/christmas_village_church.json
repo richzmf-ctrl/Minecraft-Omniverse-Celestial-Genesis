@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/christmas_village_church"},"facing=east":{"model":"realitycraft:block/christmas_village_church","y":90},"facing=south":{"model":"realitycraft:block/christmas_village_church","y":180},"facing=west":{"model":"realitycraft:block/christmas_village_church","y":270}}}

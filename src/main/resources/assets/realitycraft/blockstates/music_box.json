@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/music_box"},"facing=east":{"model":"realitycraft:block/music_box","y":90},"facing=south":{"model":"realitycraft:block/music_box","y":180},"facing=west":{"model":"realitycraft:block/music_box","y":270}}}

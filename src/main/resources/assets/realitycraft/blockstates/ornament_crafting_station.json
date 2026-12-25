@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/ornament_crafting_station"},"facing=east":{"model":"realitycraft:block/ornament_crafting_station","y":90},"facing=south":{"model":"realitycraft:block/ornament_crafting_station","y":180},"facing=west":{"model":"realitycraft:block/ornament_crafting_station","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/pillow"},"facing=east":{"model":"realitycraft:block/pillow","y":90},"facing=south":{"model":"realitycraft:block/pillow","y":180},"facing=west":{"model":"realitycraft:block/pillow","y":270}}}

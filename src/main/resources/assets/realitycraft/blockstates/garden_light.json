@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/garden_light"},"facing=east":{"model":"realitycraft:block/garden_light","y":90},"facing=south":{"model":"realitycraft:block/garden_light","y":180},"facing=west":{"model":"realitycraft:block/garden_light","y":270}}}

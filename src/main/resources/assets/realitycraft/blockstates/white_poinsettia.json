@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/white_poinsettia"},"facing=east":{"model":"realitycraft:block/white_poinsettia","y":90},"facing=south":{"model":"realitycraft:block/white_poinsettia","y":180},"facing=west":{"model":"realitycraft:block/white_poinsettia","y":270}}}

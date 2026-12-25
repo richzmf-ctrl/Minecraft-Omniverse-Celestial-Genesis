@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/mantel_garland"},"facing=east":{"model":"realitycraft:block/mantel_garland","y":90},"facing=south":{"model":"realitycraft:block/mantel_garland","y":180},"facing=west":{"model":"realitycraft:block/mantel_garland","y":270}}}

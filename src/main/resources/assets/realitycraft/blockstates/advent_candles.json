@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/advent_candles"},"facing=east":{"model":"realitycraft:block/advent_candles","y":90},"facing=south":{"model":"realitycraft:block/advent_candles","y":180},"facing=west":{"model":"realitycraft:block/advent_candles","y":270}}}

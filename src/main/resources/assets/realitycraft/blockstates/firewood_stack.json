@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/firewood_stack"},"facing=east":{"model":"realitycraft:block/firewood_stack","y":90},"facing=south":{"model":"realitycraft:block/firewood_stack","y":180},"facing=west":{"model":"realitycraft:block/firewood_stack","y":270}}}

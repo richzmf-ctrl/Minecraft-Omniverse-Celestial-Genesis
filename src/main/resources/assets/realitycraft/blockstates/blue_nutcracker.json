@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/blue_nutcracker"},"facing=east":{"model":"realitycraft:block/blue_nutcracker","y":90},"facing=south":{"model":"realitycraft:block/blue_nutcracker","y":180},"facing=west":{"model":"realitycraft:block/blue_nutcracker","y":270}}}

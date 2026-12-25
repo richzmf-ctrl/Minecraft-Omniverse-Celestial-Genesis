@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/cookie_plate"},"facing=east":{"model":"realitycraft:block/cookie_plate","y":90},"facing=south":{"model":"realitycraft:block/cookie_plate","y":180},"facing=west":{"model":"realitycraft:block/cookie_plate","y":270}}}

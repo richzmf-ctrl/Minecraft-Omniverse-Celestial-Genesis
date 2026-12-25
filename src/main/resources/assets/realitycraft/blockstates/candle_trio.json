@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/candle_trio"},"facing=east":{"model":"realitycraft:block/candle_trio","y":90},"facing=south":{"model":"realitycraft:block/candle_trio","y":180},"facing=west":{"model":"realitycraft:block/candle_trio","y":270}}}

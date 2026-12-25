@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "realitycraft",
+	"version": "${version}",
+	"name": "RealityCraft",
+	"description": "Christmas Edition. Realistic materials, human avatars made from Minecraft skins, decoratable Christmas trees, presents, furniture and a photo mode, tuned for low-end PCs.",
+	"authors": ["ZMF Technologies"],
+	"contact": { "sources": "https://github.com/richzmf-ctrl/Minecraft-Omniverse-Celestial-Genesis/tree/realitycraft" },
+	"license": "All-Rights-Reserved",
+	"icon": "assets/realitycraft/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.zmftech.realitycraft.RealityCraft"]
+	},
+	"depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4.1", "java": ">=25", "fabric-api": "*" }
+}

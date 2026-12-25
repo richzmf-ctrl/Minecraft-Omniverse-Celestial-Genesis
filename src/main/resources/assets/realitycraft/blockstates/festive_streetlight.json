@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/festive_streetlight"},"facing=east":{"model":"realitycraft:block/festive_streetlight","y":90},"facing=south":{"model":"realitycraft:block/festive_streetlight","y":180},"facing=west":{"model":"realitycraft:block/festive_streetlight","y":270}}}

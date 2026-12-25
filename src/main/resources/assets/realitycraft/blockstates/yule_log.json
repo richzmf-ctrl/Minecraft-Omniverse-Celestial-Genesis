@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/yule_log"},"facing=east":{"model":"realitycraft:block/yule_log","y":90},"facing=south":{"model":"realitycraft:block/yule_log","y":180},"facing=west":{"model":"realitycraft:block/yule_log","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/roast_turkey"},"facing=east":{"model":"realitycraft:block/roast_turkey","y":90},"facing=south":{"model":"realitycraft:block/roast_turkey","y":180},"facing=west":{"model":"realitycraft:block/roast_turkey","y":270}}}

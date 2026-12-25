@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/bathtub"},"facing=east":{"model":"realitycraft:block/bathtub","y":90},"facing=south":{"model":"realitycraft:block/bathtub","y":180},"facing=west":{"model":"realitycraft:block/bathtub","y":270}}}

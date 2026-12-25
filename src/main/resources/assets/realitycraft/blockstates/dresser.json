@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/dresser"},"facing=east":{"model":"realitycraft:block/dresser","y":90},"facing=south":{"model":"realitycraft:block/dresser","y":180},"facing=west":{"model":"realitycraft:block/dresser","y":270}}}

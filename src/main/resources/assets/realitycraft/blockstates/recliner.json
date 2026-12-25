@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/recliner"},"facing=east":{"model":"realitycraft:block/recliner","y":90},"facing=south":{"model":"realitycraft:block/recliner","y":180},"facing=west":{"model":"realitycraft:block/recliner","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/mailbox"},"facing=east":{"model":"realitycraft:block/mailbox","y":90},"facing=south":{"model":"realitycraft:block/mailbox","y":180},"facing=west":{"model":"realitycraft:block/mailbox","y":270}}}

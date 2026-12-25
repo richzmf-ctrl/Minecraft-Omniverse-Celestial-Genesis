@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/toy_stall"},"facing=east":{"model":"realitycraft:block/toy_stall","y":90},"facing=south":{"model":"realitycraft:block/toy_stall","y":180},"facing=west":{"model":"realitycraft:block/toy_stall","y":270}}}

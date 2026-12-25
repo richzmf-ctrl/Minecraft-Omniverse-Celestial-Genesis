@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/bell_cluster"},"facing=east":{"model":"realitycraft:block/bell_cluster","y":90},"facing=south":{"model":"realitycraft:block/bell_cluster","y":180},"facing=west":{"model":"realitycraft:block/bell_cluster","y":270}}}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/pinecone_basket"},"facing=east":{"model":"realitycraft:block/pinecone_basket","y":90},"facing=south":{"model":"realitycraft:block/pinecone_basket","y":180},"facing=west":{"model":"realitycraft:block/pinecone_basket","y":270}}}

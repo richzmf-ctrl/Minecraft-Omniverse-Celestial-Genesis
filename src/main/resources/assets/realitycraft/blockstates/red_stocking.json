@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/red_stocking"},"facing=east":{"model":"realitycraft:block/red_stocking","y":90},"facing=south":{"model":"realitycraft:block/red_stocking","y":180},"facing=west":{"model":"realitycraft:block/red_stocking","y":270}}}
