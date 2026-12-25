@@ -132,6 +132,7 @@ public class ClientScenes implements FabricClientGameTest {
 			materials();
 			outdoor();
 			room();
+			references();
 			people();
 			screens();
 		}
@@ -227,6 +228,125 @@ public class ClientScenes implements FabricClientGameTest {
 		set(kx + 2, 3, 2, "minecraft:lantern[hanging=true]");
 		stand(kx + 5.5, 1.2, 9.4, 180, 16);
 		shot("furniture");
+	}
+
+	/** Scenes laid out after the art direction photos: decorated rooms, a snowy city park, a shop front and a lagoon. */
+	private void references() {
+		int x = 60, z = 0;
+		cmd("time set 18000");
+		fill(x, -1, z, x + 16, 6, z + 10, "minecraft:dark_oak_planks");
+		fill(x + 1, 0, z + 1, x + 15, 5, z + 9, "minecraft:air");
+		fill(x + 1, 0, z, x + 15, 5, z, "minecraft:white_terracotta");
+		fill(x + 1, 5, z + 1, x + 15, 5, z + 9, "minecraft:birch_planks");
+		for (int i = 0; i < 3; i++) fill(x + 2 + i * 5, 1, z, x + 4 + i * 5, 3, z, "minecraft:glass");
+		TreeDecor.Preset[] p = {TreeDecor.Preset.HOME, TreeDecor.Preset.TINSEL, TreeDecor.Preset.VELVET_BOWS};
+		String[] v = {"balsam_fir", "fraser_fir", "norway_spruce"};
+		for (int i = 0; i < 3; i++) tree(x + 3 + i * 5, 0, z + 3, v[i], 2, p[i]);
+		set(x + 2, 0, z + 5, "realitycraft:gift_box[facing=north,wrapped=true,paper=0,ribbon=0]");
+		set(x + 4, 0, z + 5, "realitycraft:gift_box[facing=north,wrapped=true,paper=1,ribbon=1]");
+		stand(x + 8.5, 0, z + 9.3, 180, -2);
+		c.waitTicks(20);
+		photo("natural_realism", 74, "ref_three_trees");
+		for (int i = 0; i < 3; i++) {
+			stand(x + 3.5 + i * 5, 0, z + 7.6, 180, 0);
+			photo(i == 0 ? "nostalgic_christmas" : "natural_realism", 52, "ref_tree_" + p[i].id());
+		}
+		// snowy city park at night
+		x = 60;
+		z = 40;
+		fill(x - 14, -1, z - 4, x + 14, -1, z + 24, "minecraft:snow_block");
+		fill(x + 3, -1, z - 4, x + 6, -1, z + 24, "minecraft:stone_bricks");
+		for (int i = 0; i < 7; i++) {
+			int h = 10 + (i * 7 % 5) * 3, bx = x - 14 + i * 4;
+			fill(bx, 0, z + 22, bx + 3, h, z + 24, i % 2 == 0 ? "minecraft:bricks" : "minecraft:brown_terracotta");
+			for (int f = 1; f < h - 1; f += 3) for (int k = 1; k < 3; k++) if ((i * 3 + f + k * 5) % 4 != 0) set(bx + k, f, z + 22, "minecraft:shroomlight");
+		}
+		int[][] t = {{-8, 12}, {-3, 16}, {9, 13}, {11, 5}, {-11, 5}};
+		for (int[] q : t) {
+			fill(x + q[0], 0, z + q[1], x + q[0], 5, z + q[1], "minecraft:dark_oak_log");
+			fill(x + q[0] - 2, 5, z + q[1] - 2, x + q[0] + 2, 6, z + q[1] + 2, "realitycraft:frosted_branches keep");
+			fill(x + q[0] - 1, 7, z + q[1] - 2, x + q[0] + 1, 8, z + q[1] + 1, "realitycraft:frosted_branches keep");
+			set(x + q[0] + 3, 6, z + q[1], "realitycraft:frosted_branches");
+			set(x + q[0] - 1, 4, z + q[1], "realitycraft:frosted_branches");
+		}
+		for (int i = 0; i < 12; i++) rc(x + 2, 0, z + i, "snowy_iron_fence", "east");
+		for (int[] q : new int[][]{{0, 1}, {-1, 3}, {-3, 2}, {0, 5}, {-2, 6}, {-5, 4}, {0, 8}, {-4, 8}}) rc(x + q[0], 0, z + q[1], "snowy_shrub", "north");
+		rc(x - 5, 0, z + 10, "snowy_stone_urn", "north");
+		for (int i = 0; i < 3; i++) rc(x + 7, 0, z + 4 + i * 6, "globe_street_lamp", "north");
+		tree(x - 1, 0, z + 11, "snowy", 2, null);
+		for (int i = 0; i < 3; i++) rc(x + 7, 0, z + 6 + i * 6, "snowy_bench", "west");
+		stand(x + 1.5, 1, z - 3.5, 0, -4);
+		c.waitTicks(25);
+		photo("snowfall_night", 66, "ref_city_park");
+		// shop front at dusk
+		cmd("time set 12600");
+		x = 60;
+		z = 80;
+		fill(x - 8, -1, z - 10, x + 8, -1, z, "minecraft:stone_bricks");
+		fill(x - 8, 0, z + 1, x + 8, 8, z + 1, "minecraft:red_terracotta");
+		for (int i = -1; i <= 1; i++) {
+			fill(x + i * 5 - 1, 1, z + 1, x + i * 5 + 1, 3, z + 1, "minecraft:glass");
+			fill(x + i * 5 - 1, 1, z + 3, x + i * 5 + 1, 3, z + 3, "minecraft:birch_planks");
+			fill(x + i * 5 - 1, 0, z + 2, x + i * 5 + 1, 0, z + 2, "minecraft:birch_planks");
+			set(x + i * 5, 3, z + 2, "minecraft:lantern[hanging=true]");
+			rc(x + i * 5, 1, z + 2, i == 0 ? "toy_train" : "nutcracker", "north");
+			for (int k = -2; k <= 2; k++) rc(x + i * 5 + k, 4, z, "storefront_garland", "north");
+			for (int k = 0; k < 4; k++) rc(x + i * 5 + 2, k, z, "storefront_garland", "north");
+			rc(x + i * 5, 6, z, "velvet_wall_bow", "north");
+		}
+		for (int k = 0; k < 6; k++) rc(x - 8, k, z, "storefront_garland", "north");
+		rc(x - 5, 0, z - 4, "globe_street_lamp", "north");
+		stand(x + 5.5, 0, z - 7, 30, -8);
+		c.waitTicks(20);
+		photo("natural_realism", 72, "ref_storefront");
+		avatar(s -> {
+			s.fromSkin = false;
+			s.hairStyle = AvatarSpec.Hair.LONG;
+			s.hair = 0xC9A468;
+			s.skin = 0xDDA17C;
+			s.eyes = 0x5C8FB0;
+			s.hat = AvatarSpec.Hat.CAP;
+			s.topStyle = AvatarSpec.Top.LEATHER_JACKET;
+			s.top = 0x4A2A22;
+			s.neck = AvatarSpec.Neck.LONG_RED_SCARF;
+		});
+		stand(x + 1.5, 0, z - 3.2, 165, 0);
+		camera(CameraType.THIRD_PERSON_FRONT);
+		c.waitTicks(20);
+		photo("natural_realism", 36, "ref_storefront_portrait");
+		// lagoon at noon
+		cmd("time set 5000");
+		x = 60;
+		z = 120;
+		fill(x - 12, -4, z - 12, x + 12, -4, z + 12, "minecraft:sand");
+		fill(x - 12, -3, z - 12, x + 12, -1, z + 12, "minecraft:water");
+		fill(x - 1, -3, z - 1, x + 1, -2, z + 1, "minecraft:sand");
+		fill(x - 5, 0, z + 9, x + 5, 9, z + 11, "minecraft:mossy_cobblestone");
+		fill(x - 12, 0, z + 11, x + 12, 9, z + 12, "minecraft:mossy_cobblestone");
+		set(x - 4, 9, z + 8, "minecraft:water");
+		set(x - 3, 9, z + 8, "minecraft:water");
+		fill(x + 6, -1, z - 12, x + 12, -1, z + 6, "minecraft:spruce_planks");
+		c.waitTicks(60);
+		avatar(s -> {
+			s.fromSkin = false;
+			s.hairStyle = AvatarSpec.Hair.TOUSLED;
+			s.hair = 0x4B3221;
+			s.streaks = AvatarSpec.Streaks.HIGHLIGHTS;
+			s.skin = 0xD79C74;
+			s.eyes = 0x6B7F8A;
+			s.topStyle = AvatarSpec.Top.BARE;
+			s.bottomStyle = AvatarSpec.Bottom.SWIM_SHORTS;
+			s.bottom = 0xE9DFA8;
+			s.shoeStyle = AvatarSpec.Shoes.BAREFOOT;
+			s.neck = AvatarSpec.Neck.SILVER_CHAIN;
+		});
+		stand(x + .5, -1, z + .5, 170, 0);
+		c.waitTicks(20);
+		photo("summer_vacation", 46, "ref_lagoon");
+		photo("summer_vacation", 15, "ref_lagoon_portrait");
+		camera(CameraType.FIRST_PERSON);
+		stand(x + 7.5, 0, z - 2, 110, 38);
+		photo("summer_vacation", 70, "ref_water_from_deck");
 	}
 
 	private void people() {

@@ -172,12 +172,12 @@ def liquids():
     yy, xx = np.mgrid[0:n, 0:n] / n
     for f in range(fr):
         h = sum(np.sin(2 * math.pi * (a * xx + b * yy + s * f / fr) + p) / (1 + .35 * math.hypot(a, b)) for a, b, p, s in W if (a or b)); h /= 3.2; g = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * .8 + (np.roll(h, -1, 0) - np.roll(h, 1, 0)); ca = np.exp(-(h / .16) ** 2)
-        F[f * n:(f + 1) * n] = np.clip(.86 + .2 * g + .05 * ca + .12 * sm(.35, .6, g), 0, 1)[..., None]; A[f * n:(f + 1) * n] = np.clip(.56 + .07 * ca + .28 * sm(.3, .6, g), 0, 1)
+        F[f * n:(f + 1) * n] = np.clip(.86 + .2 * g + .05 * ca + .12 * sm(.35, .6, g), 0, 1)[..., None]; F[f * n:(f + 1) * n] *= lerp(rgb(0x72FFA6), np.ones(3), sm(.28, .6, g)[..., None] * .8); F[f * n:(f + 1) * n] += (.16 * sm(.55, 1, ca))[..., None] * rgb(0xBFFFE0); A[f * n:(f + 1) * n] = np.clip(.60 + .06 * ca + .3 * sm(.3, .6, g), 0, 1)
     G['water_still'] = out(F, A); KIND['water_still'] = 'custom'; MCMETA['water_still'] = {'animation': {'frametime': 2, 'interpolate': True}}
     m = 128; F = np.zeros((m * fr, m, 3), np.float32); A = np.zeros((m * fr, m), np.float32); base = noise(m, 'wf', 2, 40, .7, 1, 4); foam = noise(m, 'wf2', 4, 50, .5, 1, 5)
-    for f in range(fr): s = f * m // fr; b = np.roll(base, s, 0); q = np.roll(foam, s, 0); F[f * m:(f + 1) * m] = np.clip(.84 + .06 * b + .3 * sm(1.2, 2.2, q), 0, 1)[..., None]; A[f * m:(f + 1) * m] = np.clip(.64 + .06 * b + .3 * sm(1.2, 2.2, q), 0, 1)
+    for f in range(fr): s = f * m // fr; b = np.roll(base, s, 0); q = np.roll(foam, s, 0); F[f * m:(f + 1) * m] = np.clip(.84 + .06 * b + .3 * sm(1.2, 2.2, q), 0, 1)[..., None]; F[f * m:(f + 1) * m] *= lerp(rgb(0x7CFFB0), np.ones(3), sm(1.2, 2.2, q)[..., None]); A[f * m:(f + 1) * m] = np.clip(.64 + .06 * b + .3 * sm(1.2, 2.2, q), 0, 1)
     G['water_flow'] = out(F, A); KIND['water_flow'] = 'custom'; MCMETA['water_flow'] = {'animation': {'frametime': 1}}
-    put('water_overlay', np.ones((N, N, 3), np.float32) * .7, np.full((N, N), .55), kind='shared')
+    put('water_overlay', np.ones((N, N, 3), np.float32) * .75 * rgb(0x72FFA6), np.full((N, N), .55), kind='shared')
     fr = 24; F = np.zeros((n * fr, n, 3), np.float32); f1, f2, i = cells(n, 26, 'lava'); e = (f2 - f1) / n; w1, w2 = noise(n, 'lv', 1, 12, 1), noise(n, 'lv2', 1, 12, 1)
     for f in range(fr): t = 2 * math.pi * f / fr; v = 1 - sm(0, .13 + .03 * (math.cos(t) * w1 + math.sin(t) * w2), e); heat = np.clip(.26 + .7 * v + .12 * (math.cos(t) * w2 - math.sin(t) * w1), 0, 1); F[f * n:(f + 1) * n] = ramp(heat, 0x4A0E03, 0xB53207, 0xF0780F, 0xFFD25A)
     G['lava_still'] = out(F); KIND['lava_still'] = 'custom'; MCMETA['lava_still'] = {'animation': {'frametime': 4, 'interpolate': True}}

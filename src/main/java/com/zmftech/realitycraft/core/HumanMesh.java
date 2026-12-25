@@ -42,7 +42,8 @@ public final class HumanMesh {
 		neck();
 		head(lod);
 		if (lod < 2) for (int s = -1; s <= 1; s += 2) ear(s);
-		if (spec.neck == AvatarSpec.Neck.RED_SCARF || spec.neck == AvatarSpec.Neck.WINTER_SCARF) scarf(lod);
+		if (spec.neck == AvatarSpec.Neck.RED_SCARF || spec.neck == AvatarSpec.Neck.WINTER_SCARF || spec.neck == AvatarSpec.Neck.LONG_RED_SCARF) scarf(lod);
+		if (spec.topStyle == AvatarSpec.Top.LEATHER_JACKET) collar(lod);
 		if (spec.topStyle == AvatarSpec.Top.HOODIE) hood(lod);
 		hairFirst = mesh.quadCount;
 		hair(lod);
@@ -135,11 +136,12 @@ public final class HumanMesh {
 	private void torso(int lod) {
 		boolean puffy = spec.topStyle == AvatarSpec.Top.WINTER_JACKET;
 		boolean loose = puffy || spec.topStyle == AvatarSpec.Top.HOODIE || spec.topStyle == AvatarSpec.Top.SWEATER || spec.topStyle == AvatarSpec.Top.CHRISTMAS_SWEATER;
-		float grow = puffy ? 0.38f : loose ? 0.2f : 0.08f;
+		boolean leather = spec.topStyle == AvatarSpec.Top.LEATHER_JACKET, bare = spec.topStyle == AvatarSpec.Top.BARE;
+		float grow = puffy ? 0.38f : leather ? .3f : loose ? 0.2f : bare ? 0f : 0.08f;
 		loft((t, a, o) -> {
 			float y = mix(-2.35f, 10.1f, t);
 			float w = table(TORSO, y, 1) * bodyW, fd = table(TORSO, y, 2), bd = table(TORSO, y, 3);
-			float g = grow * smooth(-2.1f, -.6f, y);
+			float g = grow * smooth(-2.1f, -.6f, y) + (bare ? .36f * smooth(8.1f, 8.3f, y) : 0);
 			if (puffy) g += 0.16f * Math.abs((float) Math.sin(y * 1.9f)) * smooth(-.5f, .8f, y);
 			if (loose) g += 0.16f * bump(y - 9.0f, .45f) - 0.1f * smooth(9.3f, 10.1f, y);
 			float bl = belly * bump(y - 5.6f, 2f);
@@ -169,9 +171,9 @@ public final class HumanMesh {
 	private void arm(int side, int lod) {
 		float jx = side * 3.5f * (0.55f + 0.45f * bodyW), jy = -1.2f;
 		int up = side < 0 ? R_ARM : L_ARM, lo = side < 0 ? R_FORE : L_FORE;
-		boolean bareLook = spec.topStyle == AvatarSpec.Top.TSHIRT;
+		boolean noSleeve = spec.topStyle == AvatarSpec.Top.BARE, bareLook = noSleeve || spec.topStyle == AvatarSpec.Top.TSHIRT;
 		boolean puffy = spec.topStyle == AvatarSpec.Top.WINTER_JACKET;
-		float cloth = puffy ? 0.32f : bareLook ? 0f : 0.14f;
+		float cloth = puffy ? 0.32f : bareLook ? 0f : spec.topStyle == AvatarSpec.Top.LEATHER_JACKET ? .25f : 0.14f;
 		Skin sk = (x, y, o) -> {
 			o[0] = up;
 			o[1] = lo;
@@ -180,7 +182,7 @@ public final class HumanMesh {
 		float len = 10.1f;
 		loft((t, a, o) -> {
 			float d = t * len;
-			float g = cloth * smooth(0.2f, 1f, d) + (bareLook ? 0.16f * (1 - smooth(4.0f, 4.15f, d)) * smooth(.3f, 1.2f, d) : 0);
+			float g = cloth * smooth(0.2f, 1f, d) + (bareLook && !noSleeve ? 0.16f * (1 - smooth(4.0f, 4.15f, d)) * smooth(.3f, 1.2f, d) : 0);
 			if (!bareLook) g += (puffy ? .12f : .1f) * bump(d - 9.2f, .3f) - g * smooth(9.55f, 9.85f, d);
 			if (puffy) g += 0.12f * Math.abs((float) Math.sin(d * 2.1f)) * (1 - smooth(8.8f, 9.4f, d));
 			float s = (float) Math.sin(a), c = (float) Math.cos(a);
@@ -238,7 +240,7 @@ public final class HumanMesh {
 
 	private void leg(int side, int lod) {
 		int up = side < 0 ? R_LEG : L_LEG, lo = side < 0 ? R_SHIN : L_SHIN;
-		boolean shorts = spec.bottomStyle == AvatarSpec.Bottom.SHORTS;
+		boolean shorts = spec.bottomStyle == AvatarSpec.Bottom.SHORTS || spec.bottomStyle == AvatarSpec.Bottom.SWIM_SHORTS;
 		boolean wide = spec.bottomStyle == AvatarSpec.Bottom.CARGO || spec.bottomStyle == AvatarSpec.Bottom.PAJAMAS;
 		loft((t, a, o) -> {
 			float y = mix(8.3f, 22.6f, t);
@@ -310,7 +312,7 @@ public final class HumanMesh {
 	// t (0 = crown, 1 = under the chin), half width, front depth, back depth
 	private static final float[][] HEAD_T = {
 			{0f, .05f, .05f, .05f}, {.03f, .62f, .66f, .72f}, {.09f, 1.1f, 1.2f, 1.36f}, {.18f, 1.5f, 1.66f, 1.95f}, {.3f, 1.76f, 1.94f, 2.3f}, {.42f, 1.84f, 2.02f, 2.36f}, {.54f, 1.8f, 1.95f, 2.2f},
-			{.66f, 1.62f, 1.9f, 1.82f}, {.77f, 1.38f, 1.86f, 1.35f}, {.87f, 1.05f, 1.72f, .95f}, {.95f, .72f, 1.48f, .75f}, {1f, .42f, 1.02f, .55f}};
+			{.66f, 1.62f, 1.9f, 1.82f}, {.77f, 1.36f, 1.84f, 1.35f}, {.87f, 1.03f, 1.72f, .95f}, {.94f, .74f, 1.55f, .75f}, {.98f, .48f, 1.25f, .6f}, {1f, .3f, .85f, .5f}};
 
 	/** Surface point of the bare head; also used to place hair, ears and eyelids. */
 	void headPoint(float t, float a, float[] o) {
@@ -326,14 +328,14 @@ public final class HumanMesh {
 			z -= .14f * bump(ax - .7f, .6f) * bump(t - .425f, .03f);               // brow ridge
 			z += .10f * bump(x, .22f) * bump(t - .47f, .03f);                      // bridge of the nose
 			float n = smooth(.45f, .635f, t) * (1 - smooth(.645f, .69f, t));
-			z -= (.16f + .66f * n) * bump(x, .15f + .10f * smooth(.55f, .65f, t)) * smooth(.44f, .5f, t) * (1 - smooth(.655f, .7f, t));
-			z -= .16f * bump(ax - .32f, .12f) * bump(t - .645f, .02f);             // nostril wings
+			z -= (.17f + .58f * n) * bump(x, .125f + .075f * smooth(.55f, .65f, t)) * smooth(.44f, .5f, t) * (1 - smooth(.655f, .7f, t));
+			z -= .15f * bump(ax - .24f, .085f) * bump(t - .645f, .02f);             // nostril wings
 			z -= .10f * bump(ax - 1.12f, .34f) * bump(t - .6f, .06f);              // cheekbones
-			z -= .17f * bump(x, .46f) * bump(t - .752f, .018f);                    // upper lip
-			z -= .19f * bump(x, .4f) * bump(t - .795f, .02f);                      // lower lip
-			z += .12f * bump(x, .55f) * bump(t - .772f, .007f);                    // mouth line
-			z += .09f * bump(x, .5f) * bump(t - .84f, .022f);                      // below the lip
-			z -= .20f * bump(x, .5f) * bump(t - .92f, .045f);                      // chin
+			z -= .15f * bump(x, .34f) * bump(t - .75f, .02f);                    // upper lip
+			z -= .17f * bump(x, .3f) * bump(t - .797f, .021f);                      // lower lip
+			z += .08f * bump(x, .45f) * bump(t - .772f, .007f);                    // mouth line
+			z += .06f * bump(x, .32f) * bump(t - .84f, .024f);                      // below the lip
+			z -= .15f * bump(x, .42f) * bump(t - .915f, .05f);                      // chin
 		}
 		o[0] = x;
 		o[1] = y;
@@ -420,7 +422,7 @@ public final class HumanMesh {
 	private void hair(int lod) {
 		AvatarSpec.Hair h = spec.hairStyle;
 		if (h == AvatarSpec.Hair.BALD) return;
-		float cap = h == AvatarSpec.Hair.BUZZ ? .05f : h == AvatarSpec.Hair.CURLY ? .34f : .16f;
+		float cap = h == AvatarSpec.Hair.BUZZ ? .05f : h == AvatarSpec.Hair.TOUSLED ? .26f : h == AvatarSpec.Hair.CURLY ? .34f : .16f;
 		int rings = lod == 0 ? 12 : 7, around = lod == 0 ? 32 : lod == 1 ? 20 : 12, v0 = mesh.verts, q0 = mesh.quadCount;
 		float[] p = new float[3];
 		for (int r = 0; r <= rings; r++) for (int i = 0; i <= around; i++) {
@@ -438,14 +440,20 @@ public final class HumanMesh {
 		mesh.smoothNormals(v0, mesh.verts, q0);
 		if (h == AvatarSpec.Hair.BUZZ) return;
 		int count = lod == 0 ? 190 : lod == 1 ? 80 : 30;
-		if (h == AvatarSpec.Hair.CURLY) count = count * 3 / 2;
+		if (h == AvatarSpec.Hair.CURLY || h == AvatarSpec.Hair.TOUSLED) count = count * 3 / 2;
 		Random rnd = new Random(1337);
 		boolean tied = h == AvatarSpec.Hair.PONYTAIL || h == AvatarSpec.Hair.BRAID;
 		for (int i = 0; i < count; i++) {
 			// even spread over the scalp from crown to hairline
 			float a = (float) (i * 2.39996323 % (2 * Math.PI) - Math.PI) + (rnd.nextFloat() - .5f) * .2f;
 			float s = (float) Math.sqrt((i + .5f) / count);
-			strand(h, a, hairline(a) * s * .97f, s, rnd, lod, tied);
+			float t = hairline(a) * s * .97f;
+			if (spec.hat != AvatarSpec.Hat.NONE) {
+				// hair under a hat only shows below its rim
+				if (hairline(a) < .3f) continue;
+				t = Math.max(t, .31f);
+			}
+			strand(h, a, t, s, rnd, lod, tied);
 		}
 		if (tied) tail(h, lod);
 	}
@@ -481,7 +489,7 @@ public final class HumanMesh {
 			dz = front > .2f ? -.12f : front < -.3f ? .5f : .1f;
 			len = h == AvatarSpec.Hair.LONG ? 4.6f + r3 * 1.4f : h == AvatarSpec.Hair.WAVY ? 2.9f + r3 * .8f : 2.0f + r3 * .7f;
 			if (front < -.2f) len *= h == AvatarSpec.Hair.MIDDLE_PART ? .75f : 1f;
-			lift = .22f;
+			lift = spec.hat != AvatarSpec.Hat.NONE ? 0 : .13f;
 			wave = h == AvatarSpec.Hair.WAVY ? .2f : .05f;
 		}
 		case CURLY -> {
@@ -498,6 +506,15 @@ public final class HumanMesh {
 			dz = 2.6f - p[2];
 			len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz) * .8f;
 			lift = .16f;
+		}
+		case TOUSLED -> {
+			// damp, wavy strands: volume on top, a loose fringe swept to one side
+			dx = sideX * .55f + r1 * 1.3f + (front > .1f ? .55f : .1f);
+			dy = .15f + s * .8f + r2 * .4f;
+			dz = (front > 0 ? -.85f : .6f) + r1 * .4f;
+			len = front > .1f ? 1.45f + r3 * .33f - .25f * s : 1.75f + r3 * .8f - .5f * s;
+			lift = .62f * (1 - s * .6f);
+			wave = .15f;
 		}
 		case MESSY -> {
 			dx = sideX * .5f + r1 * 1.7f + .25f;
@@ -519,7 +536,7 @@ public final class HumanMesh {
 		dx /= l;
 		dy /= l;
 		dz /= l;
-		int n = lod == 0 ? (len > 2.5f ? 9 : 5) : lod == 1 ? 4 : 3;
+		int n = lod == 0 ? (len > 2.5f ? 9 : h == AvatarSpec.Hair.TOUSLED ? 7 : 5) : lod == 1 ? 4 : 3;
 		float x = p[0], y = p[1], z = p[2], step = len / n;
 		int first = mesh.verts;
 		float column = .25f + .0625f * (rnd.nextInt(12));
@@ -536,11 +553,12 @@ public final class HumanMesh {
 			tz /= tl;
 			float ww = wide * (f < .15f ? .8f : 1 - .55f * f * f);
 			float wv = wave * (float) Math.sin(f * len * 2.4f + column * 20) * smooth(0, .3f, f);
+			float side = h == AvatarSpec.Hair.TOUSLED || h == AvatarSpec.Hair.WAVY ? wv * 1.1f : 0;
 			int bone = freeEnd && z > .6f && f > .3f && !tied ? HAIR_TAIL : HEAD;
 			float bw = bone == HAIR_TAIL ? 1 - smooth(-4.2f, -1.6f, y) : 1;
 			float u0 = mix(UV_HAIR[0], UV_HAIR[2], column), u1 = u0 + (UV_HAIR[2] - UV_HAIR[0]) * .0605f, v = mix(UV_HAIR[1], UV_HAIR[3], .02f + .96f * f);
 			for (int e = -1; e <= 1; e += 2) {
-				int id = mesh.vertex(x + tx * ww * e * .5f + nx * wv, y + ty * ww * e * .5f, z + tz * ww * e * .5f + nz * wv, e < 0 ? u0 : u1, v, HEAD, bone, bw);
+				int id = mesh.vertex(x + tx * (ww * e * .5f + side) + nx * wv, y + ty * (ww * e * .5f + side), z + tz * (ww * e * .5f + side) + nz * wv, e < 0 ? u0 : u1, v, HEAD, bone, bw);
 				mesh.nrm[id * 3] = nx * .9f + tx * e * .35f;
 				mesh.nrm[id * 3 + 1] = ny * .9f + ty * e * .35f;
 				mesh.nrm[id * 3 + 2] = nz * .9f + tz * e * .35f;
@@ -605,7 +623,19 @@ public final class HumanMesh {
 
 	// ---- accessories ----
 
+	/** Stand-and-fall jacket collar with points at the front. */
+	private void collar(int lod) {
+		loft((t, a, o) -> {
+			float front = Math.max(0, (float) Math.cos(a)), open = bump(a, .3f), fall = smooth(.35f, 1f, t);
+			float r = 1.28f + .75f * fall + .22f * front * fall;
+			o[0] = (float) Math.sin(a) * r * 1.12f + Math.signum((float) Math.sin(a)) * .3f * open;
+			o[1] = -2.75f + .75f * front - .25f * (float) Math.sin(t * 3.14f) + fall * (.85f + .9f * bump(Math.abs(a) - .55f, .28f));
+			o[2] = .4f - (float) Math.cos(a) * r * 1.02f;
+		}, fixed(BODY), lod == 0 ? 8 : 4, seg, new float[]{UV_TORSO[0], mix(UV_TORSO[1], UV_TORSO[3], .8f), mix(UV_TORSO[0], UV_TORSO[2], .4f), mix(UV_TORSO[1], UV_TORSO[3], .9f)});
+	}
+
 	private void scarf(int lod) {
+		boolean big = spec.neck == AvatarSpec.Neck.LONG_RED_SCARF;
 		Skin sk = (x, y, o) -> {
 			o[0] = BODY;
 			o[1] = HEAD;
@@ -613,18 +643,18 @@ public final class HumanMesh {
 		};
 		loft((t, a, o) -> {
 			// a torus lying on the shoulders
-			float th = t * 2 * (float) Math.PI, r = .52f + .05f * (float) Math.sin(a * 5);
+			float th = t * 2 * (float) Math.PI, r = (big ? .74f : .52f) + (big ? .1f : .05f) * (float) Math.sin(a * 5 + (big ? th : 0));
 			o[0] = (float) Math.sin(a) * (1.52f + r * (float) Math.cos(th));
 			o[1] = -2.2f + .62f * (float) Math.sin(th) + .3f * (float) Math.cos(a) * .6f;
 			o[2] = .35f - (float) Math.cos(a) * (1.42f + r * (float) Math.cos(th));
-		}, sk, lod == 0 ? 10 : 6, seg, new float[]{UV_HAT[0], UV_HAT[1], UV_HAT[2], mix(UV_HAT[1], UV_HAT[3], .5f)});
+		}, sk, lod == 0 ? 10 : 6, seg, new float[]{UV_HAT[0], UV_HAT[1], UV_HAT[2], mix(UV_HAT[1], UV_HAT[3], big ? .43f : .5f)});
 		for (int k = 0; k < 2; k++) {
-			float ox = k == 0 ? -.75f : -.1f, len = k == 0 ? 5.2f : 4.1f;
+			float ox = big ? (k == 0 ? -.95f : .5f) : k == 0 ? -.75f : -.1f, len = big ? (k == 0 ? 11.6f : 9.8f) : k == 0 ? 5.2f : 4.1f, wd = big ? .82f : .62f, off = big ? .42f : 0;
 			loft((t, a, o) -> {
-				o[0] = ox - .25f * t + (float) Math.sin(a) * .62f;
+				o[0] = ox - (big ? 0 : .25f) * t + (float) Math.sin(a) * wd;
 				o[1] = -1.95f + t * len;
-				o[2] = -1.55f - .75f * smooth(0, .45f, t) - (k2(ox) * .14f) - (float) Math.cos(a) * .17f;
-			}, fixed(BODY), lod == 0 ? 10 : 4, 8, new float[]{UV_HAT[0], UV_HAT[1], mix(UV_HAT[0], UV_HAT[2], .4f), mix(UV_HAT[1], UV_HAT[3], .5f)});
+				o[2] = -1.55f - .75f * smooth(0, big ? .22f : .45f, t) - off * (1 - .4f * smooth(.4f, .8f, t)) - (k2(ox) * .14f) - (float) Math.cos(a) * .17f;
+			}, fixed(BODY), lod == 0 ? (big ? 18 : 10) : 5, 8, new float[]{UV_HAT[0], UV_HAT[1], mix(UV_HAT[0], UV_HAT[2], .4f), mix(UV_HAT[1], UV_HAT[3], .5f)});
 		}
 	}
 

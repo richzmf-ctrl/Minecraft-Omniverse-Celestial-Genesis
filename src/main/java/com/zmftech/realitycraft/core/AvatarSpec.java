@@ -7,12 +7,12 @@ import java.util.Locale;
  * and sent over the network. It describes presentation only: no identity or gender is stored or inferred.
  */
 public final class AvatarSpec {
-	public enum Hair { SHORT, WAVY, CURLY, MESSY, MIDDLE_PART, SIDE_PART, LONG, BRAID, PONYTAIL, BUZZ, BALD }
-	public enum Top { AUTO, SWEATER, CHRISTMAS_SWEATER, TSHIRT, HOODIE, WINTER_JACKET, LEATHER_JACKET, PAJAMAS }
-	public enum Bottom { AUTO, JEANS, CARGO, PAJAMAS, SHORTS }
+	public enum Hair { SHORT, WAVY, CURLY, MESSY, MIDDLE_PART, SIDE_PART, LONG, BRAID, PONYTAIL, BUZZ, BALD, TOUSLED }
+	public enum Top { AUTO, SWEATER, CHRISTMAS_SWEATER, TSHIRT, HOODIE, WINTER_JACKET, LEATHER_JACKET, PAJAMAS, BARE }
+	public enum Bottom { AUTO, JEANS, CARGO, PAJAMAS, SHORTS, SWIM_SHORTS }
 	public enum Shoes { AUTO, SNEAKERS, WINTER_BOOTS, BAREFOOT }
 	public enum Hat { NONE, SANTA, BEANIE, CAP }
-	public enum Neck { NONE, RED_SCARF, WINTER_SCARF, NECKLACE }
+	public enum Neck { NONE, RED_SCARF, WINTER_SCARF, NECKLACE, LONG_RED_SCARF, SILVER_CHAIN }
 	public enum FacialHair { NONE, STUBBLE, MOUSTACHE, BEARD }
 	public enum Body { SLIM, AVERAGE, BROAD, SOFT }
 	public enum Face { OVAL, ROUND, SQUARE, LONG }

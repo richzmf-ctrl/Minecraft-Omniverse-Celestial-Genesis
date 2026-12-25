@@ -56,6 +56,22 @@ def textures():
         garl(p, r)
         for k in range(9): x, y = .05 + k * .112, .45 + .13 * math.sin(k * 2.2); p.col(0xFFE9B8).oval(x, y, .024, .024); p.col(0xFFFFFF).oval(x, y, .012, .012)
     card('garland_lit', garl_lit)
+    def shopfront(p, r):
+        for k in range(46): needles(p, r, r.uniform(-.02, 1.02), r.uniform(.12, .88), r.uniform(0, 6.28), .3, PINE, .009, .09, 26)
+        for k in range(17): x, y, q = (k * .381966) % 1, .12 + .76 * ((k * .57) % 1), r.uniform(.05, .105); x = min(1 - q, max(q, x)); c = rgb([0xB4121E, 0xC61F28, 0x8E0E18][k % 3]); p.col(c * .5).oval(x, y, q, q); p.col(c).oval(x - q * .06, y - q * .08, q * .9, q * .9); p.col(np.minimum(1, c * 1.5 + .08)).oval(x - q * .25, y - q * .3, q * .42, q * .38); p.col(0xFFF4E4).oval(x - q * .32, y - q * .38, q * .14, q * .11)
+        for k in range(40): x, y = r.uniform(.02, .98), r.uniform(.06, .94); p.col(0xFFD98C).oval(x, y, .015, .015); p.col(0xFFFBEA).oval(x, y, .008, .008)
+    card('garland_shopfront', shopfront, 192)
+    def frosted(p, r):
+        for k in range(30):
+            x, y, q = r.uniform(0, 1), r.uniform(0, 1), r.uniform(0, 6.28)
+            for j in range(4):
+                x2, y2 = x + math.cos(q) * .13, y + math.sin(q) * .13; p.col(0x4A3F3A).line([(x, y + .012), (x2, y2 + .012)], .02 - j * .003); p.col([0xF2F5F9, 0xDFE6EE, 0xFFFFFF][k % 3]).line([(x, y - .006), (x2, y2 - .006)], .03 - j * .004)
+                if j: a = q + r.choice([-1, 1]) * r.uniform(.6, 1); p.col(0xE9EEF4).line([(x, y), (x + math.cos(a) * .1, y + math.sin(a) * .1)], .017)
+                x, y, q = x2, y2, q + r.uniform(-.5, .5)
+    card('frosted_branches', frosted)
+    def shrub(p, r):
+        for k in range(230): x, y = r.uniform(-.02, 1.02), r.uniform(0, 1); s_ = r.random() < .62 * (1 - y) + .12; c = rgb([0xF4F7FA, 0xE4EBF2][k % 2]) if s_ else rgb([0x2A4A2C, 0x1D3A22, 0x3C5E38][k % 3]); p.leaf(x, y, r.uniform(.07, .12), .034, r.uniform(0, 6.28), c)
+    card('snowy_foliage', shrub)
     def wreath(bow, dots):
         def f(p, r):
             for k in range(70): a = k * 2 * math.pi / 70; needles(p, r, .5 + math.cos(a) * .33, .5 + math.sin(a) * .33, a + 1.57 + r.uniform(-.8, .8), .15, PINE, .009, .07, 20)
@@ -63,10 +79,16 @@ def textures():
             bowdraw(p, .5, .84, .17, bow)
         return f
     def bowdraw(p, x, y, s, h):
-        c = rgb(h)
-        for sg in (-1, 1): p.col(c * .72).poly([(x, y), (x + sg * s * .55, y + s * 1.0), (x + sg * s * .25, y + s * .95)]); p.col(c).poly([(x, y), (x + sg * s, y - s * .55), (x + sg * s * 1.1, y + s * .1), (x + sg * s, y + s * .5)]); p.col(c * .62).poly([(x, y), (x + sg * s * .8, y - s * .15), (x + sg * s * .8, y + s * .2)])
-        p.col(c * 1.18).oval(x, y, s * .2, s * .2)
+        """Velvet bow: long notched tails, two puffed loops with a lit upper edge, wrapped knot."""
+        c = rgb(h); hi = np.minimum(1, c * 1.35 + .05)
+        for sg in (-1, 1):
+            p.col(c * .78).poly([(x, y), (x + sg * s * .12, y + s * .1), (x + sg * s * .86, y + s * 1.3), (x + sg * s * .56, y + s * 1.24), (x + sg * s * .36, y + s * 1.5), (x - sg * s * .04, y + s * .15)]); p.col(c * 1.05).line([(x + sg * s * .1, y + s * .2), (x + sg * s * .66, y + s * 1.2)], s * .09)
+            p.col(c * .5).poly([(x, y), (x + sg * s * .55, y - s * .52), (x + sg * s * 1.02, y - s * .5), (x + sg * s * 1.12, y + s * .02), (x + sg * s * .95, y + s * .42), (x + sg * s * .5, y + s * .36)])
+            p.col(c).poly([(x, y), (x + sg * s * .5, y - s * .46), (x + sg * s * .98, y - s * .44), (x + sg * s * 1.06, y + s * .0), (x + sg * s * .9, y + s * .3), (x + sg * s * .5, y + s * .2)])
+            p.col(c * .55).poly([(x + sg * s * .2, y - s * .04), (x + sg * s * .78, y - s * .2), (x + sg * s * .86, y + s * .06), (x + sg * s * .5, y + s * .12)]); p.col(hi).line([(x + sg * s * .2, y - s * .22), (x + sg * s * .55, y - s * .39), (x + sg * s * .92, y - s * .36)], s * .06)
+        p.col(c * .6).oval(x, y, s * .24, s * .25); p.col(c * 1.1).oval(x, y - s * .02, s * .18, s * .2); p.col(hi).line([(x - s * .06, y - s * .14), (x - s * .06, y + s * .1)], s * .04)
     globals()['bowdraw'] = bowdraw
+    card('velvet_bow', lambda p, r: bowdraw(p, .5, .36, .41, 0xB3141F), 128)
     card('wreath_red', wreath(0xB5202A, 0xB5202A)); card('wreath_gold', wreath(0xD9A93F, 0xE2C07A)); card('wreath_berry', wreath(0xEDE4D2, 0x8E1820))
     def leafy(cols, berries, spiky):
         def f(p, r):
@@ -197,6 +219,15 @@ def content():
     block('candy_cane_post', [b(6.6, 0, 6.6, 9.4, 22, 9.4, 'candy_stripe'), b(6.6, 22, 3.6, 9.4, 24.8, 9.4, 'candy_stripe'), b(6.6, 18, 2.4, 9.4, 24, 5, 'candy_stripe')] + [b(5.6, 9.6, 6, 10.4, 11.4, 10, 'red_velvet')], mc('sugar', 'sugar', 'red_dye', 'stick'), tall=True)
     lamp = [b(5, 0, 5, 11, 1.6, 11, 'green_metal'), b(6.2, 1.6, 6.2, 9.8, 4, 9.8, 'green_metal'), b(7, 4, 7, 9, 21, 9, 'green_metal'), b(5.4, 21, 5.4, 10.6, 22, 10.6, 'green_metal'), b(5.8, 22, 5.8, 10.2, 28, 10.2, 'lamp_shade_on', sh=False), b(5, 28, 5, 11, 29, 11, 'green_metal'), b(6.4, 29, 6.4, 9.6, 30.4, 9.6, 'snow')]
     block('festive_streetlight', lamp + [b(1, 11, 6.4, 15, 22, 6.4, {'north': ('wreath_red',), 'south': ('wreath_red',)}, sh=False)], mc('iron_ingot', 'iron_ingot', 'lantern', 'spruce_leaves'), light=15, tall=True, sound='metal')
+    globe = lambda x, y, z, r=2.2: [{**e, 'shade': False} for e in octa(x, y, z, r, 'lamp_shade_on')]
+    block('globe_street_lamp', [b(4.6, 0, 4.6, 11.4, 1.4, 11.4, 'black_iron'), b(6, 1.4, 6, 10, 5, 10, 'black_iron'), b(7, 5, 7, 9, 22, 9, 'black_iron'), b(1.6, 19, 7.4, 14.4, 20, 8.6, 'black_iron'), b(2.2, 20, 7.3, 3.8, 21.2, 8.7, 'black_iron'), b(12.2, 20, 7.3, 13.8, 21.2, 8.7, 'black_iron')] + globe(3, 23, 8) + globe(13, 23, 8) + globe(8, 25.6, 8, 2.8), mc('iron_ingot', 'glowstone', 'white_stained_glass'), light=15, tall=True, sound='metal')
+    block('snowy_iron_fence', [b(x, 0, 7.4, x + 1.1, 13.4, 8.6, 'black_iron') for x in (.9, 3.5, 6.2, 8.8, 11.4, 14)] + [b(0, 2, 7.2, 16, 3.2, 8.8, 'black_iron'), b(0, 11, 7.2, 16, 12.2, 8.8, 'black_iron'), b(0, 12.2, 6.9, 16, 13, 9.1, 'snow')], mc('iron_bars', 'snowball', 'iron_nugget'), sound='metal')
+    block('snowy_stone_urn', [b(3, 0, 3, 13, 9, 13, 'stone_grey'), b(2.2, 0, 2.2, 13.8, 1.6, 13.8, 'stone_grey'), b(2, 9, 2, 14, 10.4, 14, 'stone_grey'), b(1.8, 10.4, 1.8, 14.2, 11.4, 14.2, 'snow'), b(6.4, 11.4, 6.4, 9.6, 13.4, 9.6, 'stone_grey')] + disc(8, 13.4, 16, 8, 3.6, 'stone_grey') + disc(8, 16, 20, 8, 5.2, 'stone_grey') + disc(8, 20, 21.2, 8, 6.2, 'stone_grey') + disc(8, 21.2, 22.4, 8, 5.8, 'snow'), mc('stone_bricks', 'flower_pot', 'snowball'), tall=True, sound='stone')
+    SF = 'snowy_foliage'; allf = {'all': (SF,)}
+    block('snowy_shrub', [b(2, 0, 2, 14, 11, 14, allf), b(.5, 1.5, 3.4, 15.5, 9, 12.6, allf), b(3.4, 1.5, .5, 12.6, 9, 15.5, allf), b(4, 10.6, 4, 12, 13, 12, allf)] + cross(SF, -1.5, 17.5, 0, 15), mc('oak_leaves', 'snowball', 'snowball'), soft=True)
+    FB = 'frosted_branches'; block('frosted_branches', [b(0, 0, 0, 16, 16, 16, {'all': (FB,)})] + cross(FB, -5, 21, -4, 20) + [b(-4, 8, -4, 20, 8, 20, {'up': (FB,), 'down': (FB,)}, sh=False)], mc('stick', 'stick', 'snowball', 'snowball'), soft=True)
+    SG = 'garland_shopfront'; block('storefront_garland', [b(-2, -2, 13, 18, 18, 13, {'north': (SG,), 'south': (SG,)}, sh=False), b(0, 0, 10.6, 16, 16, 10.6, {'north': (SG,), 'south': (SG,)}, ('x', 22.5, [8, 8, 12]), sh=False), b(0, 0, 15.6, 16, 16, 15.6, {'north': (SG,), 'south': (SG,)}, sh=False)], ['realitycraft:lit_garland', 'realitycraft:ornament_red_bauble', 'realitycraft:ornament_red_bauble'], light=12, **wall)
+    block('velvet_wall_bow', [b(-4, -8, 11.6, 20, 16, 11.6, {'north': ('velvet_bow',), 'south': ('velvet_bow',)}, sh=False), b(6, 6, 11.4, 10, 10, 15.9, 'red_velvet')], mc('red_wool', 'red_wool', 'string', 'red_dye'), sound='wool', **wall)
     bench = lambda w, m: [b(0, 6, 3, 16, 7.2, 5.4, w), b(0, 6, 6, 16, 7.2, 8.4, w), b(0, 6, 9, 16, 7.2, 11.4, w), b(0, 9, 13, 16, 11.4, 14.2, w), b(0, 12.4, 13, 16, 14.8, 14.2, w)] + [b(x, 0, 3, x + 1, 6, 4, m) for x in (1, 14)] + [b(x, 0, 13, x + 1, 15, 14, m) for x in (1, 14)] + [b(x, 5, 3, x + 1, 6, 14, m) for x in (1, 14)]
     block('snowy_bench', bench(W, 'black_iron') + [b(0, 7.2, 3, 16, 8.4, 11.4, 'snow'), b(0, 14.8, 12.8, 16, 15.9, 14.4, 'snow')], mc('oak_slab', 'oak_slab', 'iron_nugget', 'snowball'), sit=.5)
     stall = lambda awn, sign: [b(0, 0, 4, 16, 1, 16, DW), b(0, 1, 4, 16, 11, 5.4, DW), b(0, 11, 2.6, 16, 12.2, 16, W), b(0, 12.2, 14, 1.2, 28, 15.2, W), b(14.8, 12.2, 14, 16, 28, 15.2, W), b(-.5, 27, 1, 16.5, 28, 16, awn), b(-.5, 24.6, 1, 16.5, 27, 1.8, awn), b(1, 2.6, 3.7, 15, 9.6, 4, {'north': (sign,), 'all': 'gold'})]
@@ -294,14 +325,15 @@ def content():
     def angel(p, r): [p.leaf(.5, .46, .42, .16, -math.pi / 2 + s * 1.05, rgb(0xE9EDF2), rgb(0xFFFFFF)) for s in (-1, 1)]; p.col(0xF4EEDF).poly([(.5, .34), (.74, .92), (.26, .92)]); p.col(0xE0C98E).line([(.3, .86), (.7, .86)], .03); p.col(0xE6B796).oval(.5, .26, .09, .1); p.col(0x7A5230).oval(.5, .2, .1, .07); p.col(0xE9BE4E).line([(.5 + .11 * math.cos(t), .1 + .035 * math.sin(t)) for t in [k * .63 for k in range(11)]], .02)
     globals()['angel'] = angel
     item('topper_angel', mc('feather', 'feather', 'white_wool', 'gold_nugget'), angel, accessory='topper_angel')
+    item('topper_lit_star', mc('quartz', 'glowstone_dust', 'stick'), lambda p, r: (starp(p, .5, .5, .47, 0x8E99A6, 7, .45), starp(p, .5, .49, .43, 0xF4F1E2, 7, .45), [p.col(0xC3CCD6).poly([(.5, .49), (.5 + .43 * math.sin(k * 2 * math.pi / 7), .49 - .43 * math.cos(k * 2 * math.pi / 7)), (.5 + .19 * math.sin((k + .5) * 2 * math.pi / 7), .49 - .19 * math.cos((k + .5) * 2 * math.pi / 7))]) for k in range(7)]), accessory='topper_lit_star')
     skirt = lambda h, t: lambda p, r: (p.col(t).oval(.5, .56, .45, .3), p.col(h).oval(.5, .55, .4, .26), p.col(rgb(h) * .6).oval(.5, .5, .08, .05), [p.col(rgb(h) * .82).line([(.5 + .1 * math.cos(q), .51 + .06 * math.sin(q)), (.5 + .39 * math.cos(q), .55 + .25 * math.sin(q))], .012) for q in [k * .63 for k in range(10)]])
     for k, h, t, d in (('red_velvet', 0x9A1C24, 0xF3EEE5, 'red_wool'), ('white_fur', 0xEDE8DF, 0xD9CFBF, 'white_wool'), ('plaid', 0x7A2A2A, 0x2F6440, 'green_wool')): item('tree_skirt_' + k, mc(d, d, 'string', 'white_carpet' if k != 'white_fur' else 'red_carpet'), skirt(h, t), accessory='tree_skirt_' + k)
     ornaments(); trees()
 
-ORN = 'red_bauble gold_bauble silver_bauble blue_bauble white_bauble clear_bauble glitter_bauble midnight_bauble green_bauble champagne_bauble snowflake angel wooden candy_cane bell star gingerbread name photo heart pride white_bow red_bow custom'.split()
-ORC = dict(red=0xB5141C, gold=0xE0A92E, silver=0xC9CFD6, blue=0x1F4FA8, white=0xF2EFE8, clear=0xDDEEF4, glitter=0xC23B8E, midnight=0x141D46, green=0x1F7A3C, champagne=0xE6CDA2)
+ORN = 'red_bauble gold_bauble silver_bauble blue_bauble white_bauble clear_bauble glitter_bauble midnight_bauble green_bauble champagne_bauble snowflake angel wooden candy_cane bell star gingerbread name photo heart pride white_bow red_bow custom teal_bauble peppermint_bauble pearl_bauble icicle white_pinecone dove'.split()
+ORC = dict(red=0xB5141C, gold=0xE0A92E, silver=0xC9CFD6, blue=0x1F4FA8, white=0xF2EFE8, clear=0xDDEEF4, glitter=0xC23B8E, midnight=0x141D46, green=0x1F7A3C, champagne=0xE6CDA2, teal=0x0F7C90, pearl=0xF7F4EC, peppermint=0xF4EEE8)
 def ornaments():
-    dy = dict(red='red_dye', gold='gold_nugget', silver='iron_nugget', blue='blue_dye', white='white_dye', clear='glass_pane', glitter='amethyst_shard', midnight='black_dye', green='green_dye', champagne='yellow_dye')
+    dy = dict(red='red_dye', gold='gold_nugget', silver='iron_nugget', blue='blue_dye', white='white_dye', clear='glass_pane', glitter='amethyst_shard', midnight='black_dye', green='green_dye', champagne='yellow_dye', teal='cyan_dye', pearl='quartz', peppermint='sugar')
     def ball(h, glit=False, clear=False):
         def f(p, r):
             c = rgb(h); p.col(c * .45, .9 if not clear else .5).oval(.5, .56, .36, .36)
@@ -325,9 +357,17 @@ def ornaments():
     def name(p, r): string(p); p.col(0x7A5230).poly([(.08, .3), (.92, .3), (.92, .74), (.08, .74)]); p.col(0xE6D3AC).poly([(.12, .34), (.88, .34), (.88, .7), (.12, .7)]); [p.col(0x7A1F26).line([(.2 + k * .13, .46), (.26 + k * .13, .58)], .025) for k in range(5)]
     def photo(p, r): string(p); p.col(0xF7F4EC).poly([(.16, .14), (.84, .14), (.84, .94), (.16, .94)]); p.col(0x22304E).poly([(.23, .21), (.77, .21), (.77, .74), (.23, .74)]); p.col(0xE3EAF1).poly([(.23, .6), (.5, .54), (.77, .62), (.77, .74), (.23, .74)]); p.col(0x1F5A38).poly([(.5, .28), (.64, .64), (.36, .64)]); [p.col(0xFFD27A).oval(x, y, .018, .018) for x, y in ((.5, .42), (.45, .53), (.56, .56))]
     art = dict(snowflake=flake, angel=lambda p, r: (string(p), angel(p, r)), wooden=wood, candy_cane=lambda p, r: cane(p, r), bell=bellp, star=lambda p, r: (string(p), starp(p, .5, .54, .42, 0x9A6E1E), starp(p, .5, .53, .39, 0xE9BE4E), starp(p, .5, .53, .2, 0xFFE9A8)), gingerbread=lambda p, r: (string(p), bun(p, 0xA86733, r)), name=name, photo=photo, heart=lambda p, r: (string(p), heartp(p, 0x7E1218, .43), heartp(p, 0xC92C3A, .39), p.col(0xF7A8AE).oval(.35, .36, .06, .04, -.6)), pride=pride, white_bow=lambda p, r: bowdraw(p, .5, .42, .36, 0xF0ECE2), red_bow=lambda p, r: bowdraw(p, .5, .42, .36, 0xB5202A), custom=lambda p, r: (string(p), p.col(0x8E9AA6).oval(.5, .54, .4, .4), p.col(0xE9EEF2).oval(.5, .54, .35, .35), starp(p, .5, .54, .2, 0xB5202A)))
-    rc = dict(snowflake=('paper', 'white_dye'), angel=('feather', 'paper'), wooden=('stick', 'oak_slab'), candy_cane=('sugar', 'red_dye'), bell=('gold_ingot', 'red_dye'), star=('gold_ingot', 'glowstone_dust'), gingerbread=('cookie', 'cocoa_beans'), name=('oak_slab', 'ink_sac'), photo=('paper', 'black_dye'), heart=('red_wool', 'gold_nugget'), pride=('glass', 'pink_dye', 'cyan_dye'), white_bow=('white_wool', 'paper'), red_bow=('red_wool', 'paper'), custom=('paper', 'clay_ball'))
+    def icicle(p, r): string(p); [(p.col([0xA9C4D6, 0xF7FBFF][j % 2]).oval(.5 + .035 * math.sin(j * 1.3), .16 + j * .036, .062 * (1 - j / 26), .03)) for j in range(22)]
+    def cone(p, r): string(p); p.col(0xB9AE9C).oval(.5, .54, .22, .38); [p.col([0xFFFDF6, 0xE8E0D0][(j + k) % 2]).oval(.5 + (k - 1.5 + .5 * (j % 2)) * .1, .24 + j * .085, .075, .05) for j in range(8) for k in range(4) if abs((k - 1.5 + .5 * (j % 2)) * .1) < .23 * math.sin(.35 + j * .33)]
+    def dove(p, r): string(p); p.leaf(.12, .62, .74, .15, -.2, rgb(0xF4F2EC)); p.leaf(.45, .56, .42, .13, -2.2, rgb(0xFFFFFF)); p.leaf(.5, .55, .36, .11, -1.2, rgb(0xDDE2E8)); p.col(0xFFFFFF).oval(.83, .45, .075, .065); p.col(0xE0A03A).poly([(.9, .43), (.98, .47), (.9, .48)]); p.col(0x202020).oval(.85, .44, .012, .012)
+    art.update(icicle=icicle, white_pinecone=cone, dove=dove)
+    def pepper(p, r):
+        ball(0xF4EEE8)(p, r)
+        for k in range(5): y = .3 + k * .13; w = math.sqrt(max(0, .345 ** 2 - (y - .56) ** 2)); p.col(0xB5141C).line([(.5 - w, y - .02), (.5, y + .05), (.5 + w, y - .02)], .055)
+        p.col(0xFFFFFF, .8).oval(.37, .4, .06, .04, -.7)
+    rc = dict(icicle=('glass_pane', 'snowball'), white_pinecone=('spruce_sapling', 'white_dye'), dove=('feather', 'white_dye'), snowflake=('paper', 'white_dye'), angel=('feather', 'paper'), wooden=('stick', 'oak_slab'), candy_cane=('sugar', 'red_dye'), bell=('gold_ingot', 'red_dye'), star=('gold_ingot', 'glowstone_dust'), gingerbread=('cookie', 'cocoa_beans'), name=('oak_slab', 'ink_sac'), photo=('paper', 'black_dye'), heart=('red_wool', 'gold_nugget'), pride=('glass', 'pink_dye', 'cyan_dye'), white_bow=('white_wool', 'paper'), red_bow=('red_wool', 'paper'), custom=('paper', 'clay_ball'))
     for o in ORN:
-        k = o.replace('_bauble', ''); bb = o.endswith('bauble'); item('ornament_' + o, mc('string', *(('glass', dy[k]) if bb else rc[o])), ball(ORC[k], k == 'glitter', k == 'clear') if bb else art[o], group='ornaments', count=4 if bb else 2, name={'name': 'Personalized Name Ornament', 'photo': 'Photo Ornament', 'custom': 'Custom Image Ornament', 'pride': 'Pride Ornament'}.get(o, title(o) + (' Ornament' if not bb else '')))
+        k = o.replace('_bauble', ''); bb = o.endswith('bauble'); item('ornament_' + o, mc('string', *(('glass', dy[k]) if bb else rc[o])), ball(ORC[k], k == 'glitter', k == 'clear') if bb and k != 'peppermint' else pepper if bb else art[o], group='ornaments', count=4 if bb else 2, name={'name': 'Personalized Name Ornament', 'photo': 'Photo Ornament', 'custom': 'Custom Image Ornament', 'pride': 'Pride Ornament'}.get(o, title(o) + (' Ornament' if not bb else '')))
 TREES = 'fraser_fir balsam_fir douglas_fir norway_spruce blue_spruce artificial_green artificial_white snowy tabletop public'.split()
 def trees():
     # needle colours per variety; left half is a sprig, right half inner needles and bark
@@ -391,7 +431,11 @@ def build():
     wj(f'{A}/blockstates/tree_part.json', {'variants': {'': {'model': f'{NS}:block/fraser_fir_christmas_tree'}}}); NAMES['block.realitycraft.tree_part'] = 'Christmas Tree'
     # renderer-only textures
     used |= {'red_velvet', 'white_fur', 'plaid_red', 'green_velvet'}; os.makedirs(A + '/textures/block', exist_ok=True); os.makedirs(A + '/textures/item', exist_ok=True); os.makedirs(A + '/textures/tree', exist_ok=True)
-    baub = np.mgrid[0:64, 0:64] / 64; yy, xx = baub; lum = .55 + .4 * np.clip(1 - yy, 0, 1) + .5 * np.exp(-(((xx - .3) / .07) ** 2 + ((yy - .3) / .08) ** 2)) + .22 * np.exp(-(((xx - .72) / .1) ** 2 + ((yy - .36) / .05) ** 2)); T['tree/bauble'] = out(np.clip(lum, 0, 1)[..., None] * np.ones(3)); r = seed('glit'); g = np.where(r.random((64, 64)) > .72, 1.0, .5 + .3 * (1 - yy)); T['tree/bauble_glitter'] = out(g[..., None] * np.ones(3)); band = np.stack([rgb([0xE03131, 0xF0861F, 0xF0D22B, 0x2FA84B, 0x2F5FD0, 0x7E3BC8][min(5, int(i / 64 * 6))]) for i in range(64)])[:, None, :] * np.ones((64, 64, 1)); T['tree/bauble_pride'] = out(band * np.clip(lum, 0, 1.2)[..., None]); d = np.hypot(xx - .5, yy - .5) * 2; T['tree/glow'] = out(np.ones((64, 64, 3)), np.clip(1 - d, 0, 1) ** 2.2); T['tree/white'] = out(np.ones((16, 16, 3)))
+    baub = np.mgrid[0:64, 0:64] / 64; yy, xx = baub; lum = .55 + .4 * np.clip(1 - yy, 0, 1) + .5 * np.exp(-(((xx - .3) / .07) ** 2 + ((yy - .3) / .08) ** 2)) + .22 * np.exp(-(((xx - .72) / .1) ** 2 + ((yy - .36) / .05) ** 2)); T['tree/bauble'] = out(np.clip(lum, 0, 1)[..., None] * np.ones(3)); r = seed('glit'); g = np.where(r.random((64, 64)) > .72, 1.0, .5 + .3 * (1 - yy)); T['tree/bauble_glitter'] = out(g[..., None] * np.ones(3)); band = np.stack([rgb([0xE03131, 0xF0861F, 0xF0D22B, 0x2FA84B, 0x2F5FD0, 0x7E3BC8][min(5, int(i / 64 * 6))]) for i in range(64)])[:, None, :] * np.ones((64, 64, 1)); T['tree/bauble_pride'] = out(band * np.clip(lum, 0, 1.2)[..., None]); d = np.hypot(xx - .5, yy - .5) * 2; st_ = (yy * 5 + .35 * np.abs((xx * 2) % 1 - .5) * 2) % 1 < .45; T['tree/bauble_peppermint'] = out(np.where(st_[..., None], rgb(0xB5141C), rgb(0xF7F2EC)) * np.clip(lum, 0, 1.15)[..., None]); sw = np.sin(np.hypot((xx * 3) % 1 - .5, (yy * 2) % 1 - .5) * 30 + np.arctan2((yy * 2) % 1 - .5, (xx * 3) % 1 - .5) * 2); T['tree/bauble_pearl'] = out((np.clip(lum * .92 + .05, 0, 1) * (1 + .1 * sw))[..., None] * np.ones(3))
+    tp = Paint(128, True, w=256) if False else Paint(128, w=256); tr = seed('tinsel')
+    for k in range(1500): tx, tq, tl = tr.uniform(-.02, 2.02), tr.uniform(-1.0, 1.0) + (0 if k % 2 else math.pi), tr.uniform(.22, .52); tp.col(rgb([0xFFFFFF, 0xDDE3EA, 0xB4BECA, 0xF6F2EA][int(tr.integers(4))])).line([(tx, .5), (tx + math.sin(tq) * tl, .5 - math.cos(tq) * tl)], .011)
+    tc, ta = tp.img(); ta = (ta > .45).astype(np.float32); T['tree/tinsel'] = out(bleed(tc, ta), ta)
+    T['tree/glow'] = out(np.ones((64, 64, 3)), np.clip(1 - d, 0, 1) ** 2.2); T['tree/white'] = out(np.ones((16, 16, 3)))
     miss = used - set(T); assert not miss, miss
     n = 0
     for k, im in T.items():

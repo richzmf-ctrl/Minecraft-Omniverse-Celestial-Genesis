@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/globe_street_lamp"},"facing=east":{"model":"realitycraft:block/globe_street_lamp","y":90},"facing=south":{"model":"realitycraft:block/globe_street_lamp","y":180},"facing=west":{"model":"realitycraft:block/globe_street_lamp","y":270}}}

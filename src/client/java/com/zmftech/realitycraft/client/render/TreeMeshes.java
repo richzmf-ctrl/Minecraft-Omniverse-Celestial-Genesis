@@ -28,6 +28,7 @@ final class TreeMeshes {
 	/** x, y, z per bulb. */
 	final float[] bulbs;
 	final int revision, lod, ornaments;
+	final boolean dense;
 	private static final Map<String, MeshData> FOLIAGE = new HashMap<>();
 
 	static Identifier tex(String path) {
@@ -42,7 +43,8 @@ final class TreeMeshes {
 		FOLIAGE.clear();
 	}
 
-	TreeMeshes(TreeDecor d, TreeShape.Variety v, TreeShape.Size size, int revision, int lod) {
+	TreeMeshes(TreeDecor d, TreeShape.Variety v, TreeShape.Size size, int revision, int lod, boolean dense) {
+		this.dense = dense;
 		this.revision = revision;
 		this.lod = lod;
 		this.ornaments = d.ornaments.size();
@@ -55,14 +57,14 @@ final class TreeMeshes {
 			OrnamentKind k = o.kind();
 			float r = unit * (.7f + .15f * o.scale()), y = p.y() + o.lift() * unit * .6f - r, x = p.x() * v.width, z = p.z() * v.width;
 			if (k.round) {
-				String t = k == OrnamentKind.PRIDE ? "tree/bauble_pride" : k == OrnamentKind.GLITTER_BAUBLE ? "tree/bauble_glitter" : "tree/bauble";
+				String t = k == OrnamentKind.PRIDE ? "tree/bauble_pride" : k == OrnamentKind.PEPPERMINT_BAUBLE ? "tree/bauble_peppermint" : k == OrnamentKind.PEARL_BAUBLE ? "tree/bauble_pearl" : k == OrnamentKind.GLITTER_BAUBLE ? "tree/bauble_glitter" : "tree/bauble";
 				ball(by.computeIfAbsent(tex(t), q -> new MeshData()), x, y, z, r, k.color, e.getKey(), p.yaw());
 				// brass cap
 				ball(by.computeIfAbsent(tex("tree/bauble"), q -> new MeshData()), x, y + r * 1.02f, z, r * .22f, 0xB58E45, e.getKey(), p.yaw());
 			} else {
 				Identifier t = k == OrnamentKind.CUSTOM ? CustomOrnaments.texture(o.name()) : tex("item/" + k.id());
-				float a = p.yaw() + (o.turn() * (float) Math.PI / 8);
-				sprite(by.computeIfAbsent(t, q -> new MeshData()), x + (float) Math.sin(p.yaw()) * r * .4f, y - r * .3f, z + (float) Math.cos(p.yaw()) * r * .4f, r * 1.55f, a, e.getKey());
+				float a = p.yaw() + (k == OrnamentKind.RED_BOW || k == OrnamentKind.WHITE_BOW ? (o.turn() - 7.5f) * .05f : o.turn() * (float) Math.PI / 8);
+				sprite(by.computeIfAbsent(t, q -> new MeshData()), x + (float) Math.sin(p.yaw()) * r * .4f, y - r * .3f, z + (float) Math.cos(p.yaw()) * r * .4f, r * (k == OrnamentKind.RED_BOW || k == OrnamentKind.WHITE_BOW ? 2.5f : k == OrnamentKind.ICICLE ? 2.2f : 1.7f), a, e.getKey());
 				if (k == OrnamentKind.NAME && !o.name().isEmpty()) labels.add(new Label(x + (float) Math.sin(a) * (r * .55f), y - r * .3f, z + (float) Math.cos(a) * (r * .55f), a, o.name()));
 			}
 		}
@@ -78,7 +80,8 @@ final class TreeMeshes {
 			strip(by.computeIfAbsent(tex(t), q -> new MeshData()), size, v.width, -turns(size) * .55f, .35f, unit * 1.5f, 1.05f);
 		}
 		if (d.skirt != TreeDecor.Skirt.NONE) skirt(d, size, by);
-		if (d.topper != TreeDecor.Topper.NONE) {
+		if (d.topper == TreeDecor.Topper.LIT_STAR) litStar(by.computeIfAbsent(tex("tree/white"), q -> new MeshData()), size.height + unit * 1.6f, unit * 2.7f);
+		else if (d.topper != TreeDecor.Topper.NONE) {
 			String t = switch (d.topper) {
 			case SILVER_STAR -> "item/topper_silver_star";
 			case ANGEL -> "item/topper_angel";
@@ -87,18 +90,19 @@ final class TreeMeshes {
 			default -> "item/topper_gold_star";
 			};
 			MeshData m = by.computeIfAbsent(tex(t), q -> new MeshData());
-			float r = unit * 2.6f;
-			for (int i = 0; i < 2; i++) sprite(m, 0, size.height + r * .55f, 0, r, i * 1.5708f, -1);
+			float r = unit * (d.topper == TreeDecor.Topper.RED_BOW ? 4.2f : 2.6f);
+			for (int i = 0; i < 2; i++) sprite(m, 0, size.height + r * (d.topper == TreeDecor.Topper.RED_BOW ? -.1f : .55f), 0, r, i * 1.5708f, -1);
 		}
 		by.forEach((t, m) -> batches.add(new Batch(t, m)));
 
 		int n = d.lights == 0 ? 0 : switch (size) {
-		case TABLETOP -> 40;
-		case SMALL -> 70;
-		case MEDIUM -> 130;
-		case LARGE -> 240;
-		case EXTRA_LARGE -> 420;
+		case TABLETOP -> 80;
+		case SMALL -> 170;
+		case MEDIUM -> 340;
+		case LARGE -> 620;
+		case EXTRA_LARGE -> 1000;
 		};
+		if (!dense) n = n * 3 / 5;
 		if (lod == 2) n /= 3;
 		else if (lod == 1) n = n * 2 / 3;
 		bulbs = new float[n * 3];
@@ -106,7 +110,7 @@ final class TreeMeshes {
 		for (int i = 0; i < n; i++) {
 			// equal spacing over the cone's surface
 			float f = 1 - (float) Math.sqrt(1 - (i + .5f) / n * .99f);
-			TreeShape.spiral(size, v.width, turns(size) * 1.6f, .1f, f, .9f + .12f * ((i * 37 % 11) / 10f), o);
+			TreeShape.spiral(size, v.width, 0, i * .381966f + .07f * ((i * 29 % 13) / 13f), f, .8f + .22f * ((i * 37 % 11) / 10f), o);
 			bulbs[i * 3] = o[0];
 			bulbs[i * 3 + 1] = o[1] + unit * (((i * 13) % 7) / 7f - .5f);
 			bulbs[i * 3 + 2] = o[2];
@@ -162,21 +166,69 @@ final class TreeMeshes {
 			strip(by.computeIfAbsent(tex("block/garland"), q -> new MeshData()), size, v.width, turns(size) * .8f, 0, unit * 4f, 1.03f);
 			return;
 		}
+		if (d.garland == TreeDecor.Garland.SILVER_TINSEL) {
+			tinsel(by.computeIfAbsent(tex("tree/tinsel"), q -> new MeshData()), size, v.width, unit);
+			return;
+		}
 		String t = switch (d.garland) {
 		case RED_BEADS -> "block/paint_red";
-		case SILVER_TINSEL -> "block/silver";
 		case POPCORN -> "block/icing";
 		default -> "block/gold";
 		};
 		MeshData m = by.computeIfAbsent(tex(t), q -> new MeshData());
 		int n = (int) (turns(size) * (lod == 0 ? 46 : lod == 1 ? 26 : 14));
 		float[] o = new float[4];
-		boolean tinsel = d.garland == TreeDecor.Garland.SILVER_TINSEL;
 		for (int i = 0; i < n; i++) {
 			TreeShape.spiral(size, v.width, turns(size) * .8f, 0, (i + .5f) / n, 1.02f, o);
 			// each loop hangs between branches
-			float y = o[1] - Math.abs((float) Math.sin(o[3] * 3.5f)) * unit * 1.1f, r = unit * (tinsel ? .5f : .26f);
-			for (int k = 0; k < (tinsel ? 3 : 2); k++) sprite4(m, o[0], y, o[2], r, o[3] + k * 1.2f + i * .7f, tinsel);
+			float y = o[1] - Math.abs((float) Math.sin(o[3] * 3.5f)) * unit * 1.1f, r = unit * .26f;
+			for (int k = 0; k < 2; k++) sprite4(m, o[0], y, o[2], r, o[3] + k * 1.2f + i * .7f, false);
+		}
+	}
+
+	/** Fluffy rope: three crossed strips of fine shiny strands, hanging in deep swags. */
+	private void tinsel(MeshData m, TreeShape.Size size, float width, float unit) {
+		float turns = turns(size) * .85f, h = unit * 1.9f;
+		int n = (int) (turns * (lod == 0 ? 30 : 16)), planes = lod == 0 ? 3 : 2;
+		float[] o = new float[4];
+		for (int k = 0; k < planes; k++) {
+			float q = k * (float) Math.PI / planes, up = (float) Math.cos(q) * h * .5f, side = (float) Math.sin(q) * h * .5f;
+			int prev = -1;
+			for (int i = 0; i <= n; i++) {
+				TreeShape.spiral(size, width, turns, 0, i / (float) n, 1.02f, o);
+				float s = (float) Math.sin(o[3]), c = (float) Math.cos(o[3]), y = o[1] - Math.abs((float) Math.sin(o[3] * 2.5f)) * unit * 2.3f + unit;
+				// strips are mirrored on every other piece so that the texture never has to wrap
+				float u = (i % 8) < 4 ? (i % 4) / 4f : 1 - (i % 4) / 4f;
+				int a = m.vertex(o[0] + s * side, y + up, o[2] + c * side, u, 0, 0, 0, 1), b = m.vertex(o[0] - s * side, y - up, o[2] - c * side, u, 1, 0, 0, 1);
+				for (int j : new int[]{a, b}) {
+					m.nrm[j * 3] = s * .6f;
+					m.nrm[j * 3 + 1] = .8f;
+					m.nrm[j * 3 + 2] = c * .6f;
+				}
+				if (prev >= 0) m.quad(prev, prev + 1, b, a);
+				prev = a;
+			}
+		}
+	}
+
+	/** Solid folded star with seven points and bright facets; two crossed so it reads from every side. */
+	private void litStar(MeshData m, float y, float r) {
+		for (int k = 0; k < 2; k++) {
+			float cx = k == 0 ? 1 : 0, cz = k == 0 ? 0 : 1;
+			for (int f = -1; f <= 1; f += 2) for (int j = 0; j < 14; j++) {
+				float a0 = (float) (Math.PI * j / 7), a1 = (float) (Math.PI * (j + 1) / 7), r0 = j % 2 == 0 ? r : r * .45f, r1 = j % 2 == 0 ? r * .45f : r, d = f * r * .22f;
+				float x0 = (float) Math.sin(a0) * r0, x1 = (float) Math.sin(a1) * r1;
+				int a = m.vertex(cz * d, y, cx * d, .5f, .5f, 0, 0, 1);
+				m.vertex(x0 * cx, y + (float) Math.cos(a0) * r0, x0 * cz, .5f, .5f, 0, 0, 1);
+				m.vertex(x1 * cx, y + (float) Math.cos(a1) * r1, x1 * cz, .5f, .5f, 0, 0, 1);
+				m.vertex(x1 * cx, y + (float) Math.cos(a1) * r1, x1 * cz, .5f, .5f, 0, 0, 1);
+				for (int i = 0; i < 4; i++) {
+					m.nrm[(a + i) * 3 + 1] = 1;
+					m.tint[a + i] = j % 2 == 0 ? 0xFFFDF2 : 0xC9D3DC;
+				}
+				m.normalize(a, a + 4);
+				m.quad(a, a + 1, a + 2, a + 3);
+			}
 		}
 	}
 

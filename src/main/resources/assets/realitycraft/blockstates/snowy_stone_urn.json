@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/snowy_stone_urn"},"facing=east":{"model":"realitycraft:block/snowy_stone_urn","y":90},"facing=south":{"model":"realitycraft:block/snowy_stone_urn","y":180},"facing=west":{"model":"realitycraft:block/snowy_stone_urn","y":270}}}

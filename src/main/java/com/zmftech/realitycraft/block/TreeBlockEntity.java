@@ -125,6 +125,7 @@ public class TreeBlockEntity extends BlockEntity {
 		case "tree_ribbon_plaid" -> decor.ribbon = TreeDecor.Ribbon.PLAID;
 		case "topper_gold_star" -> decor.topper = TreeDecor.Topper.GOLD_STAR;
 		case "topper_silver_star" -> decor.topper = TreeDecor.Topper.SILVER_STAR;
+		case "topper_lit_star" -> decor.topper = TreeDecor.Topper.LIT_STAR;
 		case "topper_angel" -> decor.topper = TreeDecor.Topper.ANGEL;
 		case "tree_skirt_red_velvet" -> decor.skirt = TreeDecor.Skirt.RED_VELVET;
 		case "tree_skirt_white_fur" -> decor.skirt = TreeDecor.Skirt.WHITE_FUR;

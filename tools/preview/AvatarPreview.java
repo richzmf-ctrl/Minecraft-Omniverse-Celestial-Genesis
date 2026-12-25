@@ -91,7 +91,29 @@ public class AvatarPreview {
 		e.topStyle = AvatarSpec.Top.TSHIRT;
 		e.top = 0xE8E4DA;
 		e.neck = AvatarSpec.Neck.NECKLACE;
-		return new AvatarSpec[]{a, b, c, d, e};
+		AvatarSpec f = new AvatarSpec();
+		f.fromSkin = false;
+		f.hairStyle = AvatarSpec.Hair.TOUSLED;
+		f.hair = 0x4B3221;
+		f.streaks = AvatarSpec.Streaks.HIGHLIGHTS;
+		f.skin = 0xD79C74;
+		f.eyes = 0x6B7F8A;
+		f.topStyle = AvatarSpec.Top.BARE;
+		f.bottomStyle = AvatarSpec.Bottom.SWIM_SHORTS;
+		f.bottom = 0xE9DFA8;
+		f.shoeStyle = AvatarSpec.Shoes.BAREFOOT;
+		f.neck = AvatarSpec.Neck.SILVER_CHAIN;
+		AvatarSpec g = new AvatarSpec();
+		g.fromSkin = false;
+		g.hairStyle = AvatarSpec.Hair.LONG;
+		g.hair = 0xC9A468;
+		g.skin = 0xDDA17C;
+		g.eyes = 0x5C8FB0;
+		g.hat = AvatarSpec.Hat.CAP;
+		g.topStyle = AvatarSpec.Top.LEATHER_JACKET;
+		g.top = 0x4A2A22;
+		g.neck = AvatarSpec.Neck.LONG_RED_SCARF;
+		return new AvatarSpec[]{f, g, a, b, c, d, e};
 	}
 
 	/** A made-up test skin: teal shirt with short sleeves, blue trousers. */

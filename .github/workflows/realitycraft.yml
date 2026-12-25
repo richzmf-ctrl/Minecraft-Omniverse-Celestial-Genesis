@@ -45,6 +45,7 @@ jobs:
   # Puts the JAR into releases/ only when the build and every test succeeded.
   release:
     needs: [build, server-tests, client-tests]
+    if: contains(github.event.head_commit.message, '[release]')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6

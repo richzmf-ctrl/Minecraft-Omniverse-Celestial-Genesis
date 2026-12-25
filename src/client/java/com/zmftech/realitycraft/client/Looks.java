@@ -6,7 +6,7 @@ import com.zmftech.realitycraft.RealityCraft;
 
 /** Colour looks: a small post-processing chain per look and exposure step (see assets/realitycraft/post_effect). */
 public final class Looks {
-	public static final String[] IDS = {"natural_realism", "nostalgic_christmas", "cozy_winter", "christmas_romance", "winter_wonderland", "cinematic_forest", "summer_vacation", "underwater_dream", "urban_christmas", "pinterest", "vintage_film"};
+	public static final String[] IDS = {"natural_realism", "nostalgic_christmas", "cozy_winter", "christmas_romance", "winter_wonderland", "cinematic_forest", "summer_vacation", "underwater_dream", "urban_christmas", "pinterest", "vintage_film", "snowfall_night"};
 
 	private Looks() {
 	}

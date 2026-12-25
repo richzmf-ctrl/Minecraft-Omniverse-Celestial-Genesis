@@ -151,14 +151,14 @@ public final class AvatarBaker {
 			c = rosy(c, .38f * bump(x, .28f) * bump(t - .62f, .045f));
 			c = mul(c, 1 + .045f * bump(x, .9f) * bump(t - .33f, .09f));
 			// soft baked shadows
-			c = mul(c, 1 - .22f * bump(ax - .5f, .17f) * bump(t - .485f, .035f));
+			c = mul(c, 1 - .15f * bump(ax - .42f, .13f) * bump(t - .485f, .035f));
 			c = mul(c, 1 - .13f * bump(ax - .8f, .42f) * bump(t - .565f, .022f));
-			c = mul(c, 1 - .16f * bump(ax - .3f, .09f) * bump(t - .6f, .05f));
-			c = mul(c, 1 - .2f * bump(x, .2f) * bump(t - .69f, .012f));
-			c = mul(c, 1 - .17f * bump(x, .45f) * bump(t - .845f, .017f));
+			c = mul(c, 1 - .12f * bump(ax - .25f, .07f) * bump(t - .6f, .045f));
+			c = mul(c, 1 - .15f * bump(x, .17f) * bump(t - .69f, .011f));
+			c = mul(c, 1 - .1f * bump(x, .28f) * bump(t - .848f, .015f));
 			c = mul(c, 1 - .06f * bump(ax - (.5f + (t - .66f) * 1.6f), .06f) * st(.64f, .67f, t) * (1 - st(.74f, .78f, t)));
 			c = mul(c, 1 + .1f * bump(x, .09f) * st(.46f, .52f, t) * (1 - st(.63f, .65f, t)));
-			c = mul(c, 1 - .7f * bump(ax - .175f, .06f) * bump(t - .672f, .0055f));
+			c = mul(c, 1 - .7f * bump(ax - .135f, .048f) * bump(t - .672f, .0055f));
 			c = lips(c, x, ax, t);
 			if (s.freckles) {
 				float f = bump(ax - .8f, .6f) * bump(t - .6f, .06f);
@@ -182,17 +182,17 @@ public final class AvatarBaker {
 	}
 
 	private int lips(int c, float x, float ax, float t) {
-		float half = .64f;
+		float half = .58f;
 		if (ax > half) return c;
 		float e = ax / half, curve = .006f * e * e;
 		float mid = .772f - .004f * bump(x, .1f) - .011f * e * e;
-		float top = mid - (.026f - .006f * bump(x, .07f) + .004f * bump(ax - .17f, .09f)) * (float) Math.sqrt(1 - e * e);
-		float bot = mid + .033f * (float) Math.sqrt(Math.max(0, 1 - e * e * 1.05f));
+		float top = mid - (.032f - .006f * bump(x, .06f) + .005f * bump(ax - .15f, .08f)) * (float) Math.sqrt(1 - e * e);
+		float bot = mid + .040f * (float) Math.sqrt(Math.max(0, 1 - e * e * 1.05f));
 		float in = st(top - .004f, top + .004f, t) * (1 - st(bot - .006f, bot + .005f, t));
-		int lip = mix(mul(s.skin, .93f, .66f, .64f), 0xB0605A, .22f);
+		int lip = mix(mul(s.skin, .93f, .66f, .64f), 0xBE5F5E, .36f);
 		lip = mul(lip, t < mid ? .88f : 1.05f + .1f * bump(t - (mid + .013f), .006f) * bump(x, .28f));
 		lip = mul(lip, .96f + .08f * noise(x * 34, 1));
-		c = mix(c, lip, in * .8f);
+		c = mix(c, lip, in * .88f);
 		float line = bump(t - mid, .0034f) * st(half + .03f, half - .12f, ax);
 		c = mix(c, mul(s.skin, .32f, .2f, .19f), line * .85f);
 		return mul(c, 1 - .16f * bump(ax - half, .05f) * bump(t - .772f, .009f));
@@ -212,7 +212,7 @@ public final class AvatarBaker {
 	private int brows(int c, float x, float ax, float t, float y) {
 		float e = (ax - .34f) / .98f;
 		if (e < -.05f || e > 1.05f) return c;
-		float mid = .429f - .010f * (float) Math.sin(Math.max(0, Math.min(1, e)) * 2.7f) + .006f * Math.max(0, e - .6f), w = .0125f * (1 - .62f * e * e);
+		float mid = .429f - .010f * (float) Math.sin(Math.max(0, Math.min(1, e)) * 2.7f) + .006f * Math.max(0, e - .6f), w = .0155f * (1 - .62f * e * e);
 		float k = (1 - st(w * .55f, w * 1.25f, Math.abs(t - mid))) * st(-.05f, .1f, e) * (1 - st(.86f, 1.05f, e));
 		float hairs = noise((ax * 1.1f + y * .85f) * 30, (y - ax * .5f) * 9);
 		int browC = mul(s.hair, SkinAnalyzer.luma(s.hair) > .55f ? .62f : .62f);
@@ -220,7 +220,7 @@ public final class AvatarBaker {
 	}
 
 	private int eye(int c, float x, float ax, float y) {
-		float cx = .8f, cy = .505f * 4.95f, hw = .43f;
+		float cx = .78f, cy = .505f * 4.95f, hw = .45f;
 		float ex = (ax - cx) / hw, dy = y - cy - .02f * ex; // outer corner sits slightly higher
 		if (Math.abs(ex) > 1.35f || Math.abs(dy) > .45f) return c;
 		float q = Math.max(0, 1 - ex * ex);
@@ -315,7 +315,12 @@ public final class AvatarBaker {
 		case SWEATER, AUTO -> c = mul(base, knit(u, v, 96, 64) + .02f);
 		case PAJAMAS -> c = plaid(base, u * 12, v * 8);
 		case WINTER_JACKET -> c = mul(base, .93f + .1f * noise(u * 50, v * 14));
-		case LEATHER_JACKET -> c = mul(mix(base, 0x2B211C, .55f), .8f + .45f * fbm(u * 22, v * 22) + .1f * noise(u * 90, v * 90));
+		case LEATHER_JACKET -> {
+			// worn, glossy leather: broad soft reflections over a fine grain
+			float sheen = st(.52f, .8f, fbm(px * 1.5f + 11, py * .8f)), crease = st(.62f, .72f, noise(px * 5 + 3, py * 2.4f));
+			c = mul(mix(base, 0x2B1B16, .6f), .9f + .1f * noise(u * 120, v * 120) - .14f * crease);
+			c = mix(c, 0xB79A8C, .34f * sheen);
+		}
 		default -> c = mul(base, .95f + .08f * hash((int) (u * 260), (int) (v * 200)));
 		}
 		return mul(c, folds(px, py));
@@ -323,6 +328,7 @@ public final class AvatarBaker {
 
 	private int torso(float u, float v) {
 		float a = (u - .5f) * 2 * (float) Math.PI, y = -2.35f + 12.45f * v;
+		if (s.topStyle == AvatarSpec.Top.BARE) return 0xFF000000 | necklace(bareTorso(u, v, a, y), u, a, y);
 		boolean pattern = (s.topStyle == AvatarSpec.Top.AUTO || s.topStyle == AvatarSpec.Top.TSHIRT) && s.fromSkin && r != null;
 		int base = pattern ? cloth(r.torso, 24, 4 + a / (2 * (float) Math.PI) * 24, (y + 1.4f) / 11f * 12, u * 2, v) : s.top;
 		int c = fabricTop(u, v, u * 6, v * 4, base);
@@ -345,12 +351,46 @@ public final class AvatarBaker {
 		float neck = (s.topStyle == AvatarSpec.Top.TSHIRT || s.topStyle == AvatarSpec.Top.LEATHER_JACKET ? -1.3f : -1.72f) - .8f * (1 - (float) Math.cos(a)) * .5f + (s.topStyle == AvatarSpec.Top.PAJAMAS ? 1.5f * bump(a, .2f) : 0);
 		if (y < neck) c = mul(skinTone(u * 4, v * 3), .9f);
 		else if (y < neck + .28f) c = mul(s.topStyle == AvatarSpec.Top.CHRISTMAS_SWEATER ? 0xE9DEC9 : base, .76f + .12f * (float) Math.sin(u * 300));
+		return 0xFF000000 | necklace(c, u, a, y);
+	}
+
+	/** Neutral, athletic upper body with swimwear waistband. */
+	private int bareTorso(float u, float v, float a, float y) {
+		if (y > 8.27f) {
+			int w = mul(s.bottom, y < 8.95f ? .86f + .12f * (float) Math.sin(u * 330) : .9f + .16f * fbm(u * 26, v * 40));
+			float ab = Math.abs(a);
+			if (y > 8.5f && Math.abs(ab - .06f - .02f * (float) Math.sin(y * 5)) < .022f) w = 0xE9E2D6;
+			return w;
+		}
+		float ab = Math.abs(a), front = (float) Math.max(0, Math.cos(a)), back = (float) Math.max(0, -Math.cos(a));
+		int c = skinTone(u * 6, v * 5);
+		c = mul(c, 1 - .2f * front * bump(y - 3.0f - .35f * bump(ab - .55f, .3f), .22f) * st(.05f, .2f, ab) * (1 - st(.95f, 1.2f, ab)));
+		c = mul(c, 1 + .08f * front * bump(y - 1.4f, 1f) * bump(ab - .5f, .3f));
+		c = mul(c, 1 - .17f * front * bump(a, .04f) * st(.2f, 1.4f, y) * (1 - st(7.4f, 8.2f, y)));
+		for (float r0 : new float[]{4.35f, 5.45f, 6.5f}) c = mul(c, 1 - .09f * front * bump(y - r0, .12f) * st(.02f, .1f, ab) * (1 - st(.34f, .5f, ab)));
+		c = mul(c, 1 - .11f * front * bump(ab - .5f, .07f) * st(3.6f, 4.6f, y) * (1 - st(7.6f, 8.6f, y)));
+		c = mul(c, 1 - .35f * bump(a, .03f) * bump(y - 7.1f, .11f));
+		c = mul(c, 1 - .13f * back * bump(ab - (float) Math.PI, .06f) * st(-.5f, 1f, y));
+		c = mul(c, 1 - .07f * back * bump(ab - 2.45f, .16f) * bump(y - 2.2f, 1f));
+		c = mul(c, 1 - .15f * bump(y + .95f, .13f) * front * st(.12f, .25f, ab) * (1 - st(1f, 1.3f, ab)));
+		c = rosy(c, .1f * bump(y + .4f, .9f));
+		c = mul(c, 1 - .1f * bump(ab - 1.57f, .35f) * (1 - st(1f, 6.5f, y)));
+		return mul(c, 1 - .18f * st(7.9f, 8.27f, y));
+	}
+
+	private int necklace(int c, float u, float a, float y) {
+		float ab = Math.abs(a);
+		if (s.neck == AvatarSpec.Neck.SILVER_CHAIN) {
+			float ly = -1.5f + 1.5f * (float) Math.cos(Math.min(1.57f, ab * 1.7f)), d = Math.abs(y - ly);
+			if (ab < .95f && d < .05f) return hash((int) (u * 420), 5) > .45f ? 0xF2F3F4 : 0x9DA3A8;
+			if (ab < .95f && y > ly && y - ly < .13f) return mul(c, .82f);
+		}
 		if (s.neck == AvatarSpec.Neck.NECKLACE) {
 			float ly = -1.25f + 1.7f * (float) Math.cos(Math.min(1.57f, ab * 1.9f));
 			if (ab < .8f && Math.abs(y - ly) < .07f) c = hash((int) (u * 300), 3) > .4f ? 0xE6C36A : 0x9F7C32;
 			if (Math.hypot(a * 3, y - ly - .2f) < .22f && ab < .1f) c = 0xF0D27C;
 		}
-		return 0xFF000000 | c;
+		return c;
 	}
 
 	private int arm(float u, float v) {
@@ -369,10 +409,10 @@ public final class AvatarBaker {
 		float d = v / .8f * 10.1f;
 		float row = d / 9.9f * 12;
 		boolean pattern = (s.topStyle == AvatarSpec.Top.AUTO || s.topStyle == AvatarSpec.Top.TSHIRT) && s.fromSkin && r != null;
-		boolean bare = s.topStyle == AvatarSpec.Top.TSHIRT ? d > 4.07f : d > 9.8f;
+		boolean bare = s.topStyle == AvatarSpec.Top.BARE || s.topStyle == AvatarSpec.Top.TSHIRT ? s.topStyle == AvatarSpec.Top.BARE || d > 4.07f : d > 9.8f;
 		if (bare) {
 			int c = skinTone(u * 4, v * 6);
-			c = mul(c, 1 - .16f * (1 - st(4f, 4.7f, d)) - .07f * (float) Math.max(0, Math.sin(a)));
+			c = mul(c, 1 - (s.topStyle == AvatarSpec.Top.BARE ? 0 : .16f * (1 - st(4f, 4.7f, d))) - .07f * (float) Math.max(0, Math.sin(a)));
 			c = rosy(c, .16f * bump(d - 5.8f, .5f) * (float) Math.max(0, -Math.cos(a)));
 			return 0xFF000000 | c;
 		}
@@ -385,7 +425,7 @@ public final class AvatarBaker {
 
 	private int leg(float u, float v) {
 		float a = (u - .5f) * 2 * (float) Math.PI, y = 8.3f + 14.3f * v;
-		boolean shorts = s.bottomStyle == AvatarSpec.Bottom.SHORTS;
+		boolean swim = s.bottomStyle == AvatarSpec.Bottom.SWIM_SHORTS, shorts = swim || s.bottomStyle == AvatarSpec.Bottom.SHORTS;
 		if (shorts && y > 14.68f) {
 			int c = skinTone(u * 4, v * 6);
 			c = rosy(c, .2f * bump(y - 15.9f, .6f) * (float) Math.max(0, Math.cos(a)));
@@ -410,7 +450,11 @@ public final class AvatarBaker {
 			float ab = Math.abs(a);
 			if (ab > 1.0f && ab < 2.2f && y > 13f && y < 16.4f) c = mul(c, ab < 1.06f || ab > 2.14f || y < 13.1f || y > 16.3f || Math.abs(y - 13.9f) < .06f ? .62f : 1.04f);
 		}
-		default -> c = mul(base, .95f + .08f * hash((int) (u * 200), (int) (v * 200)));
+		default -> {
+			c = mul(base, .95f + .08f * hash((int) (u * 200), (int) (v * 200)));
+			if (swim) c = mul(c, .88f + .22f * fbm(u * 26, v * 40)); // crinkled quick-dry cloth
+			if (swim && y > 14.35f && y < 14.45f) c = mul(c, .75f);
+		}
 		}
 		c = mul(c, folds(u * 4, v * 7));
 		c = mul(c, 1 - .16f * (float) Math.abs(Math.sin(y * 2.6f + a * 1.3f)) * (bump(y - 21.2f, 1.3f) + .7f * bump(y - 15.9f, .9f) + .5f * bump(y - 9f, .7f)));
@@ -444,7 +488,7 @@ public final class AvatarBaker {
 		float l = SkinAnalyzer.luma(s.hair);
 		if (l < .1f) c = mix(c, 0x3A3230, .35f * strand);
 		switch (s.streaks) {
-		case HIGHLIGHTS -> c = strand > .66f ? mix(c, 0xD9B27A, .55f) : c;
+		case HIGHLIGHTS -> c = mix(c, 0xD8AE78, .5f * st(.5f, .85f, strand) * st(.15f, .6f, f));
 		case SILVER -> c = strand > .6f ? mix(c, 0xCBCBCF, .75f) : c;
 		case DYED_RED -> c = strand > .5f ? mix(c, 0xB3202C, .7f) : c;
 		case DYED_BLUE -> c = strand > .5f ? mix(c, 0x2A5FB8, .7f) : c;
@@ -475,12 +519,18 @@ public final class AvatarBaker {
 	private int hat(float u, float v) {
 		if (v < .5f) { // scarf
 			float k = v / .5f;
+			if (s.neck == AvatarSpec.Neck.LONG_RED_SCARF) {
+				// brushed wool with a twisted fringe at the ends
+				boolean gap = k > .9f && Math.abs((u * 30) % 1f - .5f) > .3f;
+				int w = mul(0xC2182E, (.84f + .2f * fbm(u * 46, k * 90)) * (.82f + .3f * fbm(u * 7, k * 5)) * (k > .885f && k < .9f ? .7f : 1));
+				return (gap ? 0 : 0xFF000000) | w;
+			}
 			int c = s.neck == AvatarSpec.Neck.WINTER_SCARF ? plaid(0x7E8790, u * 5, k * 4) : 0xA5232A;
 			if (s.neck == AvatarSpec.Neck.RED_SCARF && k > .9f) c = 0xE9DEC9;
 			return 0xFF000000 | mul(c, knit(u, k, 40, 34) * (.8f + .3f * fbm(u * 9, k * 7)));
 		}
 		if (v > .83f) return 0xFF000000 | mul(0xF3EEE6, .78f + .3f * fbm(u * 40, v * 110));
-		int c = s.hat == AvatarSpec.Hat.SANTA ? 0xB01F27 : s.hat == AvatarSpec.Hat.BEANIE ? mix(s.top, 0x8E2A2F, .3f) : mix(s.top, 0x26303F, .5f);
+		int c = s.hat == AvatarSpec.Hat.SANTA ? 0xB01F27 : s.hat == AvatarSpec.Hat.BEANIE ? mix(s.top, 0x8E2A2F, .3f) : 0x1F2B4A;
 		float k = (v - .5f) / .33f;
 		float tex = s.hat == AvatarSpec.Hat.BEANIE ? .72f + .3f * Math.abs((float) Math.sin(u * 110)) : .9f + .14f * fbm(u * 70, v * 120);
 		return 0xFF000000 | mul(c, tex * (.84f + .26f * fbm(u * 7, k * 4)));

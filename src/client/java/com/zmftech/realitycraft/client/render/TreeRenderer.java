@@ -89,8 +89,9 @@ public class TreeRenderer implements BlockEntityRenderer<TreeBlockEntity, TreeRe
 		double near = RealityCraftClient.CONFIG.profile.decorRange * (s.size.ordinal() >= 3 ? .7 : .45);
 		int lod = Math.max(s.distance < near ? 0 : s.distance < near * 2 ? 1 : 2, RealityCraftClient.CONFIG.profile == com.zmftech.realitycraft.core.QualityProfile.POTATO ? 1 : 0);
 		TreeMeshes m = CACHE.get(t);
-		if (m == null || m.revision != t.revision || m.lod != lod) {
-			m = new TreeMeshes(t.decor(), t.variety(), s.size, t.revision, lod);
+		boolean dense = RealityCraftClient.CONFIG.profile.particles == 2;
+		if (m == null || m.revision != t.revision || m.lod != lod || m.dense != dense) {
+			m = new TreeMeshes(t.decor(), t.variety(), s.size, t.revision, lod, dense);
 			CACHE.put(t, m);
 		}
 		s.meshes = m;
@@ -118,6 +119,7 @@ public class TreeRenderer implements BlockEntityRenderer<TreeBlockEntity, TreeRe
 		int dl = s.decor.lights > 0 ? LightCoordsUtil.max(light, LightCoordsUtil.pack(8 + s.decor.lights, 0)) : light;
 		for (TreeMeshes.Batch b : s.meshes.batches) out.submitCustomGeometry(ps, RenderTypes.entityCutout(b.texture()), (pose, vc) -> MeshEmitter.draw(b.mesh(), pose, vc, dl, OverlayTexture.NO_OVERLAY, sx, sz));
 		if (s.meshes.bulbs.length > 0) bulbs(s, ps, out, cam);
+		if (s.decor.topper == TreeDecor.Topper.LIT_STAR && RealityCraftClient.CONFIG.treeGlow) glow(ps, out, cam, new float[]{0, s.size.height + r(s) * 3f, 0}, r(s) * 22f, 0x70FFF3CC);
 		if (s.distance < 10) for (TreeMeshes.Label l : s.meshes.labels) label(l, ps, out, dl);
 		if (s.selected >= 0 && s.selected < TreeShape.points(s.size).length) {
 			TreeShape.Point p = TreeShape.points(s.size)[s.selected];
@@ -137,16 +139,21 @@ public class TreeRenderer implements BlockEntityRenderer<TreeBlockEntity, TreeRe
 		ps.popPose();
 	}
 
+	/** Bulb radius. */
+	private static float r(State s) {
+		return s.size == TreeShape.Size.TABLETOP ? .006f : s.size.ordinal() <= 2 ? .013f : s.size == TreeShape.Size.LARGE ? .018f : .024f;
+	}
+
 	private static void bulbs(State s, PoseStack ps, SubmitNodeCollector out, CameraRenderState cam) {
 		float[] b = s.meshes.bulbs;
-		float r = s.size == TreeShape.Size.TABLETOP ? .007f : s.size.ordinal() <= 2 ? .015f : .022f;
+		float r = r(s);
 		float time = RealityCraftClient.CONFIG.reducedMotion ? 1.3f : s.time;
 		Vector3f right = new Vector3f(1, 0, 0).rotate(cam.orientation), up = new Vector3f(0, 1, 0).rotate(cam.orientation);
 		// lit glass: small camera-facing diamonds, always at full brightness
 		out.submitCustomGeometry(ps, RenderTypes.entityCutout(WHITE), (pose, vc) -> {
 			for (int i = 0; i < b.length; i += 3) {
 				float k = .35f + .65f * s.decor.bulbLevel(i / 3, time);
-				quad(pose, vc, b[i], b[i + 1], b[i + 2], right, up, r, shade(s.decor.bulbColor(i / 3), k, .35f * k), true, LightCoordsUtil.FULL_BRIGHT);
+				quad(pose, vc, b[i], b[i + 1], b[i + 2], right, up, r, shade(s.decor.bulbColor(i / 3), k, .62f * k), true, LightCoordsUtil.FULL_BRIGHT);
 			}
 		});
 		if (!RealityCraftClient.CONFIG.treeGlow || s.distance > RealityCraftClient.CONFIG.profile.decorRange) return;
@@ -154,7 +161,9 @@ public class TreeRenderer implements BlockEntityRenderer<TreeBlockEntity, TreeRe
 			for (int i = 0; i < b.length; i += 3) {
 				float k = s.decor.bulbLevel(i / 3, time);
 				if (k < .08f) continue;
-				quad(pose, vc, b[i], b[i + 1], b[i + 2], right, up, r * 6f, (int) (105 * k) << 24 | s.decor.bulbColor(i / 3), false, LightCoordsUtil.FULL_BRIGHT);
+				quad(pose, vc, b[i], b[i + 1], b[i + 2], right, up, r * 5.5f, (int) (110 * k) << 24 | s.decor.bulbColor(i / 3), false, LightCoordsUtil.FULL_BRIGHT);
+				// every few bulbs light up the needles around them
+				if (i % 12 == 0) quad(pose, vc, b[i], b[i + 1], b[i + 2], right, up, r * 17f, (int) (34 * k) << 24 | s.decor.bulbColor(i / 3), false, LightCoordsUtil.FULL_BRIGHT);
 			}
 		});
 	}
