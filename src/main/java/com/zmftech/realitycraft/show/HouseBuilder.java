@@ -197,7 +197,7 @@ public final class HouseBuilder {
 		String[] row = {"refrigerator", "kitchen_counter", "stove", "kitchen_sink", "kitchen_counter", "oven", "kitchen_counter"};
 		for (int i = 0; i < row.length; i++) deco(27 + i, 0, 1, row[i], Direction.SOUTH);
 		for (int i = 1; i < row.length; i++) deco(27 + i, 2, 1, "kitchen_cabinet", Direction.SOUTH);
-		deco(28, 1, 1, "coffee_machine", Direction.SOUTH);
+		deco(28, 1, 1, "hot_cocoa_stand", Direction.SOUTH);
 		for (int x = 28; x <= 31; x++) {
 			deco(x, 0, 9, "dining_table", Direction.NORTH);
 			deco(x, 0, 10, "dining_table", Direction.NORTH);
