@@ -465,5 +465,5 @@ def build():
     for k, l in mine.items(): wj(f'{RES}/data/minecraft/tags/block/mineable/{k}.json', {'replace': False, 'values': [f'{NS}:{i}' for i in l]})
     L = dict(NAMES); L.update(json.load(open(os.path.join(os.path.dirname(__file__), 'lang_extra.json')))); wj(f'{A}/lang/en_us.json', L); wj(f'{RES}/realitycraft_catalog.json', {'blocks': cat, 'items': items})
     xmas = [i for i, x in B.items() if x['group'] not in ('furniture', 'show')] + list(I) + ['gift_box']; print('blocks', len(B) + 2, 'items', len(I), 'christmas entries', len(xmas), 'textures', n)
-    json.dump({'christmas_entries': xmas, 'furniture': [i for i, x in B.items() if x['group'] == 'furniture']}, open(ROOT + '/asset-coverage/content.json', 'w'), indent=0)
+    json.dump({'christmas_entries': xmas, 'furniture': [i for i, x in B.items() if x['group'] == 'furniture'], 'show': sum(x['group'] == 'show' for x in B.values())}, open(ROOT + '/asset-coverage/content.json', 'w'), indent=0)
 if __name__ == '__main__': build()

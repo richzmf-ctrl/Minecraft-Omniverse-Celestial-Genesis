@@ -944,7 +944,7 @@ public final class Season {
 		case FINAL_COMP -> "Three houseguests are left. This is the last competition of the season.";
 		case FINAL_EVICT -> name(hoh) + ", who do you want to sit next to at the end?";
 		case JURY -> "Jurors, welcome back. You now decide who wins " + title + ".";
-		case FINISHED -> "That's our season. From all of us here: good night!";
+		case FINISHED -> "Congratulations, " + name(winner()) + "! You are the winner of season " + number + ". From all of us here: good night!";
 		};
 	}
 

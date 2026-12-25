@@ -295,7 +295,7 @@ public final class ShowManager {
 		if (!u.host) {
 			me = new Guest();
 			me.name = Guest.cleanName(u.name, Guest.cleanName(p.getGameProfile().name(), "Player"));
-			me.job = "You";
+			me.job = "Contestant";
 			me.type = Guest.Type.UNDERDOG;
 			String a = p.getAttached(RcNetwork.AVATAR);
 			me.avatar = AvatarSpec.decode(a) != null ? a : new AvatarSpec().encode();
@@ -430,7 +430,7 @@ public final class ShowManager {
 		List<Integer> here = present();
 		for (int i : new ArrayList<>(cast.keySet())) if (!here.contains(i)) cast.remove(i).discard();
 		boolean meeting = switch (s.phase) {
-		case PREMIERE, NOMINATE, VETO_MEETING, EVICTION, FINAL_EVICT, JURY, FINISHED -> true;
+		case PREMIERE, VETO_MEETING, EVICTION, FINAL_EVICT, JURY, FINISHED -> true;
 		default -> false;
 		};
 		boolean block = !s.nominees.isEmpty() && (s.phase == Season.Phase.VETO_MEETING || s.phase == Season.Phase.EVICTION || s.phase == Season.Phase.JURY);
@@ -471,7 +471,7 @@ public final class ShowManager {
 		}
 		if (server.getTickCount() % 20 == 0) {
 			Season s = season();
-			boolean roam = s.phase == Season.Phase.CAMPAIGN;
+			boolean roam = s.phase == Season.Phase.CAMPAIGN || s.phase == Season.Phase.NOMINATE;
 			for (int i : present()) {
 				HouseguestEntity e = actorFor(i);
 				// between ceremonies the house simply lives
@@ -757,7 +757,10 @@ public final class ShowManager {
 			if (score >= 0 && s.need() == Season.Need.COMP) ok = s.compete(score);
 			else ok = s.need() == Season.Need.COMP ? s.compete(0) : s.advance();
 			sound(SoundEvents.PLAYER_LEVELUP, 1f);
-			if (ok) after(p);
+			if (ok) {
+				after(p);
+				places(true);
+			}
 		}
 	}
 }

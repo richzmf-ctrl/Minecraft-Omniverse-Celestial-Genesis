@@ -281,6 +281,11 @@ def write(dst, size, names):
         if np.asarray(im)[..., 3].min() == 255: im = im.convert('RGB')
         f = f'{dst}/assets/minecraft/textures/block/{k}.png'; im.save(f); tot += os.path.getsize(f)
         if k in MCMETA: json.dump(MCMETA[k], open(f + '.mcmeta', 'w'))
+    import vanilla_pack2 as P2
+    os.makedirs(f'{dst}/assets/minecraft/textures/item', exist_ok=True); known = set(open(os.path.join(os.path.dirname(__file__), '../../asset-coverage/vanilla_item_textures.txt')).read().split())
+    for k, im in P2.ITEMS.items():
+        if k not in known: print('not a vanilla item:', k); continue
+        f = f'{dst}/assets/minecraft/textures/item/{k}.png'; im.save(f); tot += os.path.getsize(f)
     # soft round sprites for snowflakes, smoke and breath
     os.makedirs(f'{dst}/assets/minecraft/textures/particle', exist_ok=True); yy, xx = np.mgrid[0:32, 0:32] / 32 + 1 / 64 - .5
     for k in range(8): r = .07 + .03 * k; d = np.hypot(xx, yy) / r; w = 1 + .16 * noise(32, ('pt', k), 2, 6, 1) * (k > 3); a = np.clip(1.25 - d * w, 0, 1) ** 1.3; out(np.ones((32, 32, 3)), a).save(f'{dst}/assets/minecraft/textures/particle/generic_{k}.png')
@@ -288,9 +293,10 @@ def write(dst, size, names):
 
 def generate(): wood(); leaves(); rocks(ground()); metals(); dyed(); liquids(); plants(); workshop()
 if __name__ == '__main__':
-    root = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); names = set(open(os.path.join(root, 'asset-coverage/vanilla_block_textures.txt')).read().split()); generate()
+    sys.modules['vanilla_pack'] = sys.modules['__main__']; import vanilla_pack2
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); names = set(open(os.path.join(root, 'asset-coverage/vanilla_block_textures.txt')).read().split()); generate(); vanilla_pack2.generate()
     for s in (64, 128): write(f'{root}/src/main/resources/resourcepacks/realitycraft_materials_{s}', s, names)
-    os.makedirs(root + '/build', exist_ok=True); json.dump(KIND, open(root + '/asset-coverage/block_texture_kinds.json', 'w'), indent=0, sort_keys=True)
+    os.makedirs(root + '/build', exist_ok=True); json.dump(sorted(vanilla_pack2.ITEMS), open(root + '/asset-coverage/item_textures_done.json', 'w'), indent=0); json.dump(KIND, open(root + '/asset-coverage/block_texture_kinds.json', 'w'), indent=0, sort_keys=True)
     if len(sys.argv) > 1:
         want = sys.argv[2:] or list(G); cols = 12; S = 128; sh = Image.new('RGB', (cols * S, -(-len(want) // cols) * S), (120, 130, 140))
         for i, k in enumerate(want): im = G[k]; im = im.crop((0, 0, im.width, im.width)).resize((S, S)); sh.paste(im, (i % cols * S, i // cols * S), im)

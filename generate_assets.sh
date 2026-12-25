@@ -10,3 +10,4 @@ cd ../..
 mkdir -p build/preview
 javac -d build/preview src/main/java/com/zmftech/realitycraft/core/*.java tools/preview/*.java
 java -cp build/preview TreeIcons src/main/resources/assets/realitycraft/textures
+python3 tools/coverage_report.py

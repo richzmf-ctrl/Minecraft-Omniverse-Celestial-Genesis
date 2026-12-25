@@ -163,7 +163,7 @@ public final class HouseBuilder {
 		for (int x : new int[]{4, 26}) fill(x, 1, d, x + 4, 2, d, "glass");
 		fill(14, 5, 5, 21, 5, 9, "glass");
 		// soft studio light everywhere without visible lamps
-		for (int x = 2; x < W; x += 5) for (int z = 2; z < d; z += 5) if (level.getBlockState(new BlockPos(x, F + 4, z)).isAir()) put(x, 4, z, "light[level=13]");
+		for (int x = 2; x < W; x += 5) for (int z = 2; z < d; z += 5) if (level.getBlockState(new BlockPos(x, F + 4, z)).isAir()) put(x, 4, z, "light[level=15]");
 	}
 
 	private void living() {

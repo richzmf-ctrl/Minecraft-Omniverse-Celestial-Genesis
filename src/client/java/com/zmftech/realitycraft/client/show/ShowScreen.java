@@ -182,7 +182,7 @@ public class ShowScreen extends Screen {
 			}
 			sy += 4;
 			for (int t : v.twists) {
-				if (sy > top + h - 72) break;
+				if (sy > top + h - 84) break;
 				Button b = button(tr("twist_" + t), side, sy, 118, () -> ClientShow.send(ShowNet.Action.TWIST, t, picked.isEmpty() ? -1 : picked.get(0), 0, ""));
 				b.active = t != Season.Twist.IMMUNITY.ordinal() || picked.size() == 1;
 				sy += 21;
@@ -320,7 +320,7 @@ public class ShowScreen extends Screen {
 			}
 		}
 		if (v.step != Season.Phase.FINISHED && !v.live && v.onSet) {
-			if (v.host) g.text(font, tr("energy_host", v.energy), side, top + 82, 0);
+			if (v.host) g.text(font, tr("energy_host", v.energy), side - 4, top + h - 62, v.energy > 0 ? GREEN : DIM);
 			else info(g, v, side, top + 92);
 		}
 	}

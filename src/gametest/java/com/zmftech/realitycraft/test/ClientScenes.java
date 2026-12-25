@@ -149,6 +149,39 @@ public class ClientScenes implements FabricClientGameTest {
 		stand(-10.5, 0, 27, 0, 6);
 		c.runOnClient(mc -> mc.gui.hud.toggle());
 		shot("materials");
+		String[] more = {"chiseled_stone_bricks", "chiseled_deepslate", "chiseled_copper", "oxidized_copper_grate", "copper_bulb[lit=true]", "red_glazed_terracotta", "blue_glazed_terracotta", "cyan_glazed_terracotta", "tnt", "jukebox", "note_block", "target", "loom[facing=north]", "smithing_table", "cartography_table", "blast_furnace[lit=true,facing=north]", "smoker[lit=true,facing=north]", "fletching_table", "sponge", "sea_lantern", "prismarine", "brain_coral_block", "fire_coral_block", "honeycomb_block", "magma_block", "sculk", "resin_bricks", "ochre_froglight", "carved_pumpkin[facing=north]", "piston[facing=north]"};
+		for (int i = 0; i < more.length; i++) set(-6 - i % 10, 2 - i / 10, 60, "minecraft:" + more[i]);
+		fill(-22, -1, 52, 2, -1, 62, "minecraft:grass_block");
+		String[] door = {"oak", "spruce", "birch", "iron", "copper", "cherry"};
+		for (int i = 0; i < door.length; i++) {
+			set(-18 + i, 0, 60, "minecraft:" + door[i] + "_door[half=lower,facing=north]");
+			set(-18 + i, 1, 60, "minecraft:" + door[i] + "_door[half=upper,facing=north]");
+			set(-18 + i, 2, 60, "minecraft:" + door[i] + "_trapdoor[half=bottom,open=true,facing=north]");
+		}
+		fill(-12, -1, 57, -9, -1, 57, "minecraft:farmland");
+		String[] crop = {"wheat[age=7]", "carrots[age=7]", "potatoes[age=7]", "beetroots[age=3]"};
+		for (int i = 0; i < 4; i++) set(-12 + i, 0, 57, "minecraft:" + crop[i]);
+		String[] sap = {"oak_sapling", "cherry_sapling", "red_mushroom", "torchflower", "wither_rose", "sweet_berry_bush[age=3]"};
+		for (int i = 0; i < sap.length; i++) set(-8 + i, 0, 57, "minecraft:" + sap[i]);
+		String[] tall = {"rose_bush", "peony", "sunflower"};
+		for (int i = 0; i < 3; i++) {
+			set(-18 + i * 2, 0, 58, "minecraft:" + tall[i] + "[half=lower]");
+			set(-18 + i * 2, 1, 58, "minecraft:" + tall[i] + "[half=upper]");
+		}
+		for (int i = 0; i < 4; i++) set(-16 + i, 0, 55, "minecraft:rail[shape=east_west]");
+		set(-12, 0, 55, "minecraft:rail[shape=south_west]");
+		set(-12, 0, 56, "minecraft:rail[shape=north_south]");
+		stand(-11.5, 1, 52, 0, 12);
+		shot("materials_2");
+		String[] it = {"diamond_sword", "iron_pickaxe", "golden_apple", "bread", "bow", "diamond_chestplate", "emerald", "ender_pearl", "water_bucket"};
+		for (int i = 0; i < it.length; i++) cmd("item replace entity @p hotbar.%d with minecraft:%s", i, it[i]);
+		c.runOnClient(mc -> mc.gui.hud.toggle());
+		c.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+		c.waitTicks(4);
+		shot("items_creative");
+		c.setScreen(() -> null);
+		c.runOnClient(mc -> mc.gui.hud.toggle());
+		cmd("clear @p");
 		for (int x : new int[]{-17, -4}) {
 			fill(x, 0, 37, x, 4, 37, "minecraft:oak_log");
 			fill(x - 2, 4, 35, x + 2, 5, 39, "minecraft:oak_leaves[persistent=true] replace air");
@@ -594,7 +627,10 @@ public class ClientScenes implements FabricClientGameTest {
 		});
 		shot("show_series");
 		c.setScreen(() -> null);
-		stage(17.5, 0, 6.4, 0, 6);
+		for (int i = 0; i < 6 && !phase().equals("VETO_MEETING"); i++) action(com.zmftech.realitycraft.show.ShowNet.Action.NEXT, 0, 0, 0);
+		c.waitTicks(260);
+		c.setScreen(() -> null);
+		stage(17.5, 0, 4.4, 0, 6);
 		shot("show_audience");
 		stage(27, 0, 11, -150, 10);
 		shot("show_kitchen");

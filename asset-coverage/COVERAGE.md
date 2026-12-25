@@ -1,31 +1,32 @@
-# Asset coverage, version 0.1.0
+# Asset coverage, version 0.1.1
 
-Counted from the texture files in the Minecraft 26.4.1 client. Regenerate with `generate_assets.sh`.
+Counted from the texture files in the Minecraft 26.4.1 client. `generate_assets.sh` rebuilds this report.
 
 | Vanilla asset group | Total | RealityCraft | Vanilla fallback |
 |---|---|---|---|
-| Block textures | 1322 | 394 (29.8%) | 928 |
-| Item icons | 836 | 0 | 836 |
-| Entity textures | 746 | 0 (players use a new 3D model instead) | 746 |
+| Block textures | 1322 | 702 (53.1%) | 620 |
+| Item icons | 836 | 222 (26.6%) | 614 |
+| Entity textures | 746 | 0 (players and houseguests use a new 3D model) | 746 |
 
-How the 394 block textures were made:
+Version 0.1.0 had 394 block textures and no item icons.
+
+How the 702 block textures were made:
 
 | Kind | Count | Meaning |
 |---|---|---|
-| Fully customised | 174 | Designed individually for that block |
-| Procedurally generated | 192 | Made by a shared material recipe with its own colours and seed |
-| Shared material | 28 | Reuses another RealityCraft texture |
+| Fully customised | 471 | Designed for that block or block family |
+| Procedurally generated | 198 | Made by a shared material recipe with its own colours and seed |
+| Shared material | 33 | Reuses another RealityCraft texture |
 
-Items that show a block (planks, stone and so on) use the new block texture automatically.
-
-No texture is missing: everything not listed above keeps its original Minecraft texture.
+Items that show a block use the new block texture automatically. No texture is missing: everything else keeps its original Minecraft texture.
 
 ## RealityCraft content
 
 * Christmas blocks and items: 135
 * Furniture blocks: 42
+* Reality show props: 8
 
-## Largest groups still using vanilla textures
+## Largest block groups still vanilla
 
 `*` stands for a colour, wood type or copper stage.
 
@@ -38,24 +39,37 @@ No texture is missing: everything not listed above keeps its original Minecraft 
 * `*_bed_head_west`: 16
 * `*_candle`: 16
 * `*_candle_lit`: 16
-* `*_glazed_terracotta`: 16
 * `*_shulker_box`: 16
-* `*_door_bottom`: 13
-* `*_door_top`: 13
 * `*_hanging_sign`: 13
 * `*_shelf`: 13
 * `*_sign`: 13
-* `*_trapdoor`: 13
-* `*_sapling`: 9
-* `*_chiseled_copper`: 3
 * `*_copper_bars`: 3
-* `*_copper_bulb`: 3
-* `*_copper_bulb_lit`: 3
-* `*_copper_bulb_lit_powered`: 3
-* `*_copper_bulb_powered`: 3
 * `*_copper_chain`: 3
-* `*_copper_door_bottom`: 3
-* `*_copper_door_top`: 3
-* `*_copper_grate`: 3
+* `*_copper_lantern`: 3
+* `*_lightning_rod`: 3
+* `*_roots_pot`: 2
+* `anvil`: 1
+* `anvil_top`: 1
+* `attached_melon_stem`: 1
+* `attached_pumpkin_stem`: 1
+* `azalea_plant`: 1
+* `azalea_side`: 1
 
-The full lists are in `vanilla_block_textures.txt` and `block_texture_kinds.json`.
+## Largest item groups still vanilla
+
+* `clock_* and compass_*`: 128
+* `*_spawn_egg`: 89
+* `*_pottery_sherd`: 23
+* `music_disc_*`: 23
+* `*_smithing_template`: 19
+* `*_bundle`: 16
+* `*_bundle_open_back`: 16
+* `*_bundle_open_front`: 16
+* `*_cushion`: 16
+* `*_harness`: 16
+* `*_door`: 13
+* `*_hanging_sign`: 13
+* `*_sign`: 13
+* `*_boat`: 10
+* `*_chest_boat`: 10
+* `*_copper_chain`: 3

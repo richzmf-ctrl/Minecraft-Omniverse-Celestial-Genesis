@@ -6,7 +6,7 @@ from PIL import Image
 from scipy.spatial import cKDTree
 
 def seed(s): return np.random.default_rng(zlib.crc32(str(s).encode()))
-def rgb(h): return np.array([(h >> 16 & 255), (h >> 8 & 255), (h & 255)], np.float32) / 255
+def rgb(h): return np.asarray(h, np.float32) if np.ndim(h) else np.array([(h >> 16 & 255), (h >> 8 & 255), (h & 255)], np.float32) / 255
 
 def noise(n, sd, lo=1, hi=None, beta=1.6, ax=1.0, ay=1.0):
     """Periodic spectral noise, zero mean, unit deviation. ax/ay > 1 stretch along x/y."""
