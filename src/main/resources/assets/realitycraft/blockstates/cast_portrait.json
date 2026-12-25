@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/cast_portrait"},"facing=east":{"model":"realitycraft:block/cast_portrait","y":90},"facing=south":{"model":"realitycraft:block/cast_portrait","y":180},"facing=west":{"model":"realitycraft:block/cast_portrait","y":270}}}

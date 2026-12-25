@@ -29,7 +29,137 @@ public final class CoreTests {
 		if (!ok) throw new AssertionError(what);
 	}
 
+	private static com.zmftech.realitycraft.core.show.Guest player() {
+		com.zmftech.realitycraft.core.show.Guest g = new com.zmftech.realitycraft.core.show.Guest();
+		g.name = "Zach";
+		g.job = "Host";
+		g.avatar = new AvatarSpec().encode();
+		return g;
+	}
+
+	/** Plays one step the way a person might, with random but legal choices. */
+	private static void play(com.zmftech.realitycraft.core.show.Season s, java.util.Random r) {
+		var need = s.need();
+		var o = s.options();
+		if (r.nextInt(3) == 0) s.talk(com.zmftech.realitycraft.core.show.Season.Talk.values()[r.nextInt(8)], r.nextInt(s.cast.size() + 2) - 1, r.nextInt(s.cast.size() + 2) - 1);
+		if (s.host && r.nextInt(3) == 0) s.stir(com.zmftech.realitycraft.core.show.Season.Stir.values()[r.nextInt(3)], r.nextInt(s.cast.size()), r.nextInt(s.cast.size()));
+		if (s.host && r.nextInt(6) == 0) s.twist(com.zmftech.realitycraft.core.show.Season.Twist.values()[r.nextInt(5)], r.nextInt(s.cast.size()));
+		if (s.need() != need) {
+			need = s.need();
+		}
+		o = s.options();
+		switch (need) {
+		case NONE -> check(s.advance() || s.phase == com.zmftech.realitycraft.core.show.Season.Phase.FINISHED, "stuck in " + s.phase);
+		case COMP -> check(s.compete(r.nextFloat() * 100), "competition");
+		case SPEECH -> check(s.decide(r.nextInt(3), 0, 0), "speech");
+		case NOMINATE -> {
+			java.util.Collections.shuffle(o, r);
+			check(!s.decide(o.get(0), o.get(0), o.get(0)) && !s.decide(-1, 99, 3) && !s.decide(s.hoh, o.get(0), o.get(1)), "illegal nominations");
+			check(s.decide(o.get(0), o.get(1), s.nomineeCount() == 3 ? o.get(2) : -1), "nominate");
+		}
+		case VETO_USE -> {
+			if (r.nextBoolean() || !s.decide(o.get(r.nextInt(o.size())), 0, 0)) check(s.need() != need || s.decide(-1, 0, 0), "veto");
+		}
+		default -> {
+			check(!o.isEmpty(), "no options for " + need);
+			check(!s.decide(77, 0, 0), "illegal " + need);
+			check(s.decide(o.get(r.nextInt(o.size())), 0, 0), "decision " + need);
+		}
+		}
+		// rules that must hold after every step
+		var in = s.house();
+		for (int n : s.nominees) check(s.phase == com.zmftech.realitycraft.core.show.Season.Phase.FINISHED || in.contains(n), "nominee left " + s.phase);
+		check(new java.util.HashSet<>(s.nominees).size() == s.nominees.size(), "double nominee");
+		check(s.hoh < 0 || !s.nominees.contains(s.hoh) || in.size() <= 2, "Head of House on the block");
+		check(!s.vetoUsed || s.saved < 0 || !s.nominees.contains(s.saved), "saved nominee went back up");
+	}
+
+	private static void show() {
+		java.util.Map<String, Integer> types = new java.util.TreeMap<>();
+		int[] humanWins = new int[1], steps = new int[1];
+		test("600 full reality show seasons finish by the rules", () -> {
+			for (int k = 0; k < 600; k++) {
+				java.util.Random r = new java.util.Random(k);
+				int size = 6 + k % 11;
+				var s = com.zmftech.realitycraft.core.show.Season.create("Test", 1, size, k % 3 == 0 ? null : player(), null, k % 2 == 0, k % 3, k * 31L);
+				check(s.cast.size() == size && s.cast.stream().map(g -> g.name).distinct().count() == size, "cast");
+				int guard = 0;
+				while (s.phase != com.zmftech.realitycraft.core.show.Season.Phase.FINISHED) {
+					check(++guard < 900, "season never ends: " + s.phase + " " + s.house().size());
+					play(s, r);
+					s.cue();
+				}
+				steps[0] += guard;
+				check(s.winner() >= 0 && s.house().isEmpty() && !s.jury().isEmpty(), "winner");
+				var places = s.cast.stream().map(g -> g.place).sorted().toList();
+				for (int i = 0; i < size; i++) check(places.get(i) == i + 1, "places " + places);
+				if (s.winner() == s.me()) humanWins[0]++;
+				types.merge(s.cast.get(s.winner()).type.title, 1, Integer::sum);
+			}
+			System.out.println("     winners by type " + types + ", person won " + humanWins[0] + " of 400 with random play, " + steps[0] / 600 + " steps per season");
+			check(types.values().stream().noneMatch(v -> v > 260), "one type wins everything");
+		});
+		test("a saved season continues exactly the same", () -> {
+			for (int k = 0; k < 40; k++) {
+				var a = new com.zmftech.realitycraft.core.show.Series();
+				a.season = com.zmftech.realitycraft.core.show.Season.create("Save", 1, 10, k % 2 == 0 ? null : player(), null, true, 1, k);
+				java.util.Random r = new java.util.Random(k), q = new java.util.Random(k);
+				for (int i = 0; i < 12 + k; i++) play(a.season, r);
+				for (int i = 0; i < 12 + k; i++) q.nextInt();
+				var b = com.zmftech.realitycraft.core.show.Series.load(a.save());
+				check(b.season != null, "season was rejected");
+				java.util.Random r1 = new java.util.Random(9), r2 = new java.util.Random(9);
+				for (int i = 0; i < 60 && a.season.phase != com.zmftech.realitycraft.core.show.Season.Phase.FINISHED; i++) {
+					play(a.season, r1);
+					play(b.season, r2);
+				}
+				check(a.save().equals(b.save()), "different after loading");
+			}
+		});
+		test("damaged show files are rejected without a crash", () -> {
+			var a = new com.zmftech.realitycraft.core.show.Series();
+			a.season = com.zmftech.realitycraft.core.show.Season.create("Bad", 1, 8, player(), null, true, 1, 3);
+			java.util.Random r = new java.util.Random(1);
+			for (int i = 0; i < 9; i++) play(a.season, r);
+			String ok = a.save();
+			for (String bad : new String[]{null, "", "{", "[]", "{\"season\":{}}", "{\"season\":{\"cast\":[]}}", ok.replace("\"rel\":[[", "\"rel\":[[1,"), ok.replaceAll("\"hoh\":-?\\d+", "\"hoh\":99"), ok.replaceAll("\"phase\":\"[A-Z_]+\"", "\"phase\":\"NOPE\"")}) {
+				var s = com.zmftech.realitycraft.core.show.Series.load(bad);
+				check(s != null && s.season == null, "accepted " + (bad == null ? null : bad.substring(0, Math.min(40, bad.length()))));
+			}
+			for (int i = 0; i < 3000; i++) {
+				char[] c = ok.toCharArray();
+				for (int j = 0; j < 3; j++) c[r.nextInt(c.length)] = "0123456789,-\"[]{}aZ".charAt(r.nextInt(19));
+				var s = com.zmftech.realitycraft.core.show.Series.load(new String(c));
+				if (s.season != null) for (int j = 0; j < 4; j++) s.season.need();
+			}
+		});
+		test("quiz questions have one right answer", () -> {
+			for (int k = 0; k < 60; k++) {
+				var s = com.zmftech.realitycraft.core.show.Season.create("Quiz", 1, 6 + k % 11, k % 2 == 0 ? null : player(), null, false, 1, k);
+				java.util.Random r = new java.util.Random(k);
+				for (int i = 0; i < k; i++) if (s.phase != com.zmftech.realitycraft.core.show.Season.Phase.FINISHED) play(s, r);
+				var l = com.zmftech.realitycraft.core.show.Quiz.make(s, 7, k);
+				check(l.size() == 7, "seven questions, got " + l.size() + " for cast " + s.cast.size());
+				for (var q : l) check(q.right() >= 0 && q.right() < q.answers().size() && q.answers().size() >= 2 && new java.util.HashSet<>(q.answers()).size() == q.answers().size(), q.text());
+			}
+		});
+		test("series history and all-stars", () -> {
+			var s = new com.zmftech.realitycraft.core.show.Series();
+			for (int n = 1; n <= 8; n++) {
+				var back = n > 3 ? s.alumni : null;
+				s.season = com.zmftech.realitycraft.core.show.Season.create("Franchise", s.nextNumber(), 9, player(), back, true, 1, n);
+				check(!s.archive(), "archived too early");
+				if (n > 3) check(s.season.cast.stream().filter(g -> g.seasons > 0).count() == 8, "all-stars");
+				java.util.Random r = new java.util.Random(n);
+				while (s.season.phase != com.zmftech.realitycraft.core.show.Season.Phase.FINISHED) play(s.season, r);
+				check(s.archive() && !s.archive() && s.past.size() == n && s.past.get(n - 1).number == n, "history");
+			}
+			check(s.alumni.size() <= 32, "alumni limit");
+		});
+	}
+
 	public static void main(String[] args) {
+		show();
 		test("avatar text round trip and rejection", () -> {
 			AvatarSpec a = new AvatarSpec();
 			a.hairStyle = AvatarSpec.Hair.BRAID;

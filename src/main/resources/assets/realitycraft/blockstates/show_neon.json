@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/show_neon"},"facing=east":{"model":"realitycraft:block/show_neon","y":90},"facing=south":{"model":"realitycraft:block/show_neon","y":180},"facing=west":{"model":"realitycraft:block/show_neon","y":270}}}

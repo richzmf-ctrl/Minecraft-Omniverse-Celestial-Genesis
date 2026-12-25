@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/nomination_chair"},"facing=east":{"model":"realitycraft:block/nomination_chair","y":90},"facing=south":{"model":"realitycraft:block/nomination_chair","y":180},"facing=west":{"model":"realitycraft:block/nomination_chair","y":270}}}

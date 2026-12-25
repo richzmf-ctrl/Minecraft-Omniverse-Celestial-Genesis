@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/big_buzzer"},"facing=east":{"model":"realitycraft:block/big_buzzer","y":90},"facing=south":{"model":"realitycraft:block/big_buzzer","y":180},"facing=west":{"model":"realitycraft:block/big_buzzer","y":270}}}

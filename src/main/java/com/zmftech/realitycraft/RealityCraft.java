@@ -73,6 +73,8 @@ public class RealityCraft implements ModInitializer {
 		SOUND_WIND = sound("winter_wind");
 		RcContent.register();
 		RcNetwork.register();
+		com.zmftech.realitycraft.show.ShowNet.register();
+		com.zmftech.realitycraft.show.ShowManager.register();
 		for (RealityModule m : RealityModule.values()) LOG.info("{}: {}", m.title, m.status);
 	}
 

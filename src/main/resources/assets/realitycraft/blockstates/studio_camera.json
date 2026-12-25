@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/studio_camera"},"facing=east":{"model":"realitycraft:block/studio_camera","y":90},"facing=south":{"model":"realitycraft:block/studio_camera","y":180},"facing=west":{"model":"realitycraft:block/studio_camera","y":270}}}

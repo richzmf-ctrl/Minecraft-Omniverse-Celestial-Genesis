@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/golden_token"},"facing=east":{"model":"realitycraft:block/golden_token","y":90},"facing=south":{"model":"realitycraft:block/golden_token","y":180},"facing=west":{"model":"realitycraft:block/golden_token","y":270}}}

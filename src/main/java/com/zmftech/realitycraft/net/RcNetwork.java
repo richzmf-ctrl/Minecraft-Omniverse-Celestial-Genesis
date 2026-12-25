@@ -99,7 +99,7 @@ public final class RcNetwork {
 	}
 
 	/** Allows a fixed number of requests per second and player; the rest are dropped. */
-	static boolean allow(UUID id, long nowMs, int perSecond) {
+	public static boolean allow(UUID id, long nowMs, int perSecond) {
 		long[] r = RATE.computeIfAbsent(id, k -> new long[2]);
 		synchronized (r) {
 			if (nowMs - r[0] >= 1000 || nowMs < r[0]) {

@@ -134,6 +134,7 @@ public class ClientScenes implements FabricClientGameTest {
 			room();
 			references();
 			people();
+			show();
 			screens();
 		}
 	}
@@ -406,6 +407,216 @@ public class ClientScenes implements FabricClientGameTest {
 		w.getServer().runOnServer(s -> w.getConnection().getServerPlayer().stopRiding());
 		camera(CameraType.FIRST_PERSON);
 		c.waitTicks(5);
+	}
+
+	private com.zmftech.realitycraft.show.ShowManager manager(net.minecraft.server.MinecraftServer s) {
+		return com.zmftech.realitycraft.show.ShowManager.get(s);
+	}
+
+	private void action(com.zmftech.realitycraft.show.ShowNet.Action a, int x, int y, int z) {
+		c.runOnClient(mc -> com.zmftech.realitycraft.client.show.ClientShow.send(a, x, y, z, ""));
+		c.waitTicks(6);
+	}
+
+	private String phase() {
+		return w.getServer().computeOnServer(s -> manager(s).season() == null ? "none" : manager(s).season().phase.name());
+	}
+
+	/** Starts a chosen competition in the current competition phase. */
+	private void competition(com.zmftech.realitycraft.core.show.Comp k) {
+		w.getServer().runOnServer(s -> manager(s).season().pickComp(k));
+		action(com.zmftech.realitycraft.show.ShowNet.Action.PLAY, 0, 0, 0);
+	}
+
+	private void stage(double x, double y, double z, float yaw, float pitch) {
+		cmd("execute in realitycraft:show_set run tp @p %.2f %.2f %.2f %.1f %.1f", x, com.zmftech.realitycraft.show.HouseBuilder.F + y, z, yaw, pitch);
+		c.waitTicks(14);
+		w.getConnection().waitForChunksRender();
+	}
+
+	private static void expect(boolean ok, String what) {
+		if (!ok) throw new AssertionError(what);
+	}
+
+	/** Decides something legal for the player, or continues. */
+	private void playOn() {
+		w.getServer().runOnServer(s -> {
+			var q = manager(s).season();
+			var o = q.options();
+			switch (q.need()) {
+			case NONE -> q.advance();
+			case COMP -> q.compete(70);
+			case NOMINATE -> q.decide(o.get(0), o.get(1), o.size() > 2 ? o.get(2) : -1);
+			case VETO_USE -> q.decide(-1, 0, 0);
+			case SPEECH -> q.decide(1, 0, 0);
+			default -> q.decide(o.get(0), 0, 0);
+			}
+		});
+	}
+
+	private void show() {
+		cmd("time set 6000");
+		c.runOnClient(mc -> mc.gui.hud.toggle());
+		var home = c.computeOnClient(mc -> mc.player.position());
+		c.runOnClient(mc -> RealityCraftClient.openShow());
+		c.waitTicks(10);
+		shot("show_setup");
+		c.setScreen(() -> null);
+		w.getServer().runOnServer(s -> {
+			var u = new com.zmftech.realitycraft.show.ShowNet.Setup();
+			u.title = "The ZMF House";
+			u.name = "Zach";
+			u.twists = false;
+			manager(s).begin(w.getConnection().getServerPlayer(), u, 7);
+		});
+		c.waitTicks(40);
+		w.getConnection().waitForChunksRender();
+		c.waitTicks(40);
+		expect(c.computeOnClient(mc -> mc.level.dimension() == com.zmftech.realitycraft.show.ShowManager.SET), "player is on the set");
+		shot("show_premiere_menu");
+		c.setScreen(() -> null);
+		c.waitTicks(80);
+		stage(17.5, 0, 11.6, 180, 6);
+		shot("show_living_room");
+		stage(21, 0, 6, 90, 0);
+		c.waitTicks(30);
+		shot("show_memory_wall");
+		action(com.zmftech.realitycraft.show.ShowNet.Action.NEXT, 0, 0, 0);
+		expect(phase().equals("HOH_COMP"), "first competition, got " + phase());
+		competition(com.zmftech.realitycraft.core.show.Comp.WALL);
+		expect(w.getServer().computeOnServer(s -> manager(s).running()), "the wall runs");
+		c.waitTicks(200);
+		camera(CameraType.THIRD_PERSON_FRONT);
+		c.waitTicks(3);
+		shot("show_wall_front");
+		camera(CameraType.FIRST_PERSON);
+		stage(17.5, 0, 50, 0, -8);
+		c.waitTicks(10);
+		expect(!w.getServer().computeOnServer(s -> manager(s).running()), "falling ends the wall");
+		expect(phase().equals("NOMINATE"), "after the wall: " + phase());
+		c.waitTicks(10);
+		shot("show_after_comp");
+		c.runOnClient(mc -> {
+			if (mc.gui.screen() instanceof com.zmftech.realitycraft.client.show.ShowScreen q) q.show(1);
+		});
+		shot("show_cast");
+		c.runOnClient(mc -> {
+			if (mc.gui.screen() instanceof com.zmftech.realitycraft.client.show.ShowScreen q) q.show(0, 3);
+		});
+		shot("show_guest_selected");
+		c.setScreen(() -> new com.zmftech.realitycraft.client.show.TalkScreen(3));
+		c.waitTicks(2);
+		action(com.zmftech.realitycraft.show.ShowNet.Action.TALK, 0, 3, -1);
+		shot("show_talk");
+		c.setScreen(() -> null);
+		for (int i = 0; i < 6 && !phase().equals("VETO_COMP"); i++) playOn();
+		w.getServer().runOnServer(s -> {
+			// make sure the player takes part
+			var q = manager(s).season();
+			if (!q.players.contains(0)) q.players.set(q.players.size() - 1, 0);
+		});
+		competition(com.zmftech.realitycraft.core.show.Comp.RACE);
+		stage(17.5, 3, 38.5, -30, 28);
+		c.waitTicks(150);
+		shot("show_race");
+		stage(31.5, 0, 44, 0, 0);
+		stage(13, 0, 47.5, 90, 0);
+		c.waitTicks(10);
+		expect(phase().equals("VETO_MEETING"), "the race ends at the buzzer: " + phase());
+		for (int i = 0; i < 8 && !phase().equals("EVICTION"); i++) playOn();
+		action(com.zmftech.realitycraft.show.ShowNet.Action.ENTER, 0, 0, 0);
+		c.waitTicks(20);
+		shot("show_vote_menu");
+		c.setScreen(() -> null);
+		stage(17.5, 0, 6, 180, 8);
+		c.waitTicks(20);
+		shot("show_nominees");
+		for (int i = 0; i < 6 && !phase().equals("HOH_COMP"); i++) playOn();
+		w.getServer().runOnServer(s -> {
+			var q = manager(s).season();
+			if (!q.players.contains(0) && q.cast.get(0).in()) q.players.set(q.players.size() - 1, 0);
+		});
+		if (w.getServer().computeOnServer(s -> manager(s).season().need() == com.zmftech.realitycraft.core.show.Season.Need.COMP)) {
+			competition(com.zmftech.realitycraft.core.show.Comp.HUNT);
+			c.waitTicks(160);
+			stage(17.5, 0, 28, 0, 6);
+			shot("show_hunt");
+			for (var q : com.zmftech.realitycraft.show.HouseBuilder.tokenSpots()) {
+				cmd("execute in realitycraft:show_set run tp @p %.2f %.2f %.2f", q.x(), q.floor(), q.z());
+				c.waitTicks(3);
+			}
+			c.waitTicks(10);
+			expect(phase().equals("NOMINATE"), "all tokens found: " + phase());
+			for (int i = 0; i < 6 && !phase().equals("VETO_COMP"); i++) playOn();
+			w.getServer().runOnServer(s -> {
+				var q = manager(s).season();
+				if (!q.players.contains(0)) q.players.set(q.players.size() - 1, 0);
+			});
+			for (var k : new com.zmftech.realitycraft.core.show.Comp[]{com.zmftech.realitycraft.core.show.Comp.QUIZ, com.zmftech.realitycraft.core.show.Comp.MEMORY, com.zmftech.realitycraft.core.show.Comp.BUZZER}) {
+				competition(k);
+				c.waitTicks(4);
+				c.clickScreenButton("ui.realitycraft.show_begin");
+				c.waitTicks(k == com.zmftech.realitycraft.core.show.Comp.MEMORY ? 24 : 5);
+				shot("show_game_" + k.name().toLowerCase(Locale.ROOT));
+				c.runOnClient(mc -> mc.gui.setScreen(null));
+			}
+			action(com.zmftech.realitycraft.show.ShowNet.Action.THROW, 0, 0, 0);
+			expect(phase().equals("VETO_MEETING"), "throwing a competition: " + phase());
+		}
+		// finish the season on the server and look at the result
+		for (int i = 0; i < 400 && !phase().equals("FINISHED"); i++) playOn();
+		expect(phase().equals("FINISHED"), "season ends");
+		action(com.zmftech.realitycraft.show.ShowNet.Action.ENTER, 0, 0, 0);
+		c.waitTicks(20);
+		shot("show_finale_menu");
+		action(com.zmftech.realitycraft.show.ShowNet.Action.END_SEASON, 0, 0, 0);
+		expect(w.getServer().computeOnServer(s -> manager(s).series().past.size() == 1 && manager(s).season() == null), "season one is in the history");
+		// season two: hosting an all-stars cast
+		w.getServer().runOnServer(s -> {
+			var u = new com.zmftech.realitycraft.show.ShowNet.Setup();
+			u.host = true;
+			u.allStars = true;
+			u.size = 16;
+			manager(s).begin(w.getConnection().getServerPlayer(), u, 11);
+		});
+		c.waitTicks(60);
+		for (int i = 0; i < 2; i++) action(com.zmftech.realitycraft.show.ShowNet.Action.NEXT, 0, 0, 0);
+		c.runOnClient(mc -> {
+			if (mc.gui.screen() instanceof com.zmftech.realitycraft.client.show.ShowScreen q) q.show(0, 2, 5);
+		});
+		shot("show_host_menu");
+		c.runOnClient(mc -> {
+			if (mc.gui.screen() instanceof com.zmftech.realitycraft.client.show.ShowScreen q) q.show(2);
+		});
+		shot("show_story");
+		c.runOnClient(mc -> {
+			if (mc.gui.screen() instanceof com.zmftech.realitycraft.client.show.ShowScreen q) q.show(3);
+		});
+		shot("show_series");
+		c.setScreen(() -> null);
+		stage(17.5, 0, 6.4, 0, 6);
+		shot("show_audience");
+		stage(27, 0, 11, -150, 10);
+		shot("show_kitchen");
+		stage(8.5, 0, 6, 140, 10);
+		shot("show_hoh_room");
+		stage(4.5, 0, 11.6, 130, 8);
+		shot("show_diary_room");
+		stage(12.5, 0, 15, 40, 12);
+		shot("show_bedroom");
+		stage(17.5, 9, 27, 0, 30);
+		shot("show_yard");
+		action(com.zmftech.realitycraft.show.ShowNet.Action.LEAVE, 0, 0, 0);
+		c.waitTicks(40);
+		w.getConnection().waitForChunksRender();
+		expect(c.computeOnClient(mc -> mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD && mc.player.position().distanceTo(home) < 3), "back home where the player left");
+		// the show survives saving
+		w.getServer().runOnServer(s -> {
+			String a = manager(s).series().save();
+			expect(com.zmftech.realitycraft.core.show.Series.load(a).save().equals(a), "series survives saving");
+		});
+		c.setScreen(() -> null);
+		c.runOnClient(mc -> mc.gui.hud.toggle());
 	}
 
 	private void screens() {

@@ -34,6 +34,8 @@ public class HomeScreen extends RcScreen {
 		row();
 		button(tr("wizard"), cx, half(), () -> minecraft.gui.setScreen(new PerformanceScreen()));
 		button(tr("open_photo"), second(), half(), () -> minecraft.gui.setScreen(new PhotoScreen())).active = minecraft.level != null;
+		row();
+		button(Component.translatable("screen.realitycraft.show"), cx, cw, com.zmftech.realitycraft.client.RealityCraftClient::openShow).active = minecraft.level != null;
 	}
 
 	@Override
@@ -46,6 +48,6 @@ public class HomeScreen extends RcScreen {
 		g.text(font, n == 0 ? tr("christmas_today") : tr("days_left", n), cx, top + 47, GOLD);
 		g.textWithWordWrap(font, tr("home_help"), cx, top + 62, cw, DIM);
 		g.text(font, tr("quality"), cx, top + 93, TEXT);
-		g.textWithWordWrap(font, tr("home_tips"), cx, top + 156, cw, DIM);
+		g.textWithWordWrap(font, tr("home_tips"), cx, top + 178, cw, DIM);
 	}
 }

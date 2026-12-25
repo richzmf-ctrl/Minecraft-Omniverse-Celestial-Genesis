@@ -66,7 +66,7 @@ public final class AvatarManager {
 		}
 	}
 
-	private static int[] pixels(Identifier id) {
+	static int[] pixels(Identifier id) {
 		synchronized (SKINS) {
 			int[] p = SKINS.get(id);
 			if (p != null) return p;

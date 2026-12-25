@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/diary_chair"},"facing=east":{"model":"realitycraft:block/diary_chair","y":90},"facing=south":{"model":"realitycraft:block/diary_chair","y":180},"facing=west":{"model":"realitycraft:block/diary_chair","y":270}}}

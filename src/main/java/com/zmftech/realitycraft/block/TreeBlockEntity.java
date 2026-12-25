@@ -61,6 +61,7 @@ public class TreeBlockEntity extends BlockEntity {
 	}
 
 	public boolean mayDecorate(Player p) {
+		if (level != null && level.dimension() == com.zmftech.realitycraft.show.ShowManager.SET && !p.hasInfiniteMaterials()) return false;
 		return p.mayBuild() && (RealityCraft.SERVER.everyoneCanDecorate || owner.isEmpty() || owner.equals(p.getUUID().toString()) || RealityCraft.isOperator(p));
 	}
 
@@ -169,6 +170,12 @@ public class TreeBlockEntity extends BlockEntity {
 		n.ornaments.clear();
 		n.ornaments.putAll(decor.ornaments);
 		decor = n;
+		refresh();
+	}
+
+	/** Decorates a tree that belongs to a built set. */
+	public void stage(TreeDecor d) {
+		decor = d;
 		refresh();
 	}
 

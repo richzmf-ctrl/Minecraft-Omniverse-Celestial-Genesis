@@ -46,7 +46,7 @@ import com.zmftech.realitycraft.net.RcNetwork;
 
 public class RealityCraftClient implements ClientModInitializer {
 	public static final ClientConfig CONFIG = new ClientConfig();
-	private static KeyMapping keyMenu, keyPhoto, keyDashboard;
+	private static KeyMapping keyMenu, keyPhoto, keyDashboard, keyShow;
 	/** Set while photo mode is open; overrides the everyday look. */
 	public static PhotoScreen photo;
 
@@ -73,6 +73,9 @@ public class RealityCraftClient implements ClientModInitializer {
 		BlockEntityRenderers.register((WritableRegistry) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, RcContent.TREE_ENTITY, TreeRenderer::new);
 		BlockEntityRenderers.register((WritableRegistry) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, RcContent.PLATE_ENTITY, PlateRenderer::new);
 		EntityRenderers.register((Registry) BuiltInClientRegistries.ENTITY_RENDERER, RcContent.SEAT, NoopRenderer::new);
+		EntityRenderers.register((Registry) BuiltInClientRegistries.ENTITY_RENDERER, RcContent.HOUSEGUEST, com.zmftech.realitycraft.client.show.HouseguestRenderer::new);
+		BlockEntityRenderers.register((WritableRegistry) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, RcContent.PORTRAIT_ENTITY, com.zmftech.realitycraft.client.show.PortraitRenderer::new);
+		com.zmftech.realitycraft.client.show.ClientShow.register();
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> a) helper.register(new AvatarLayer(a));
 		});
@@ -81,6 +84,7 @@ public class RealityCraftClient implements ClientModInitializer {
 		keyMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.realitycraft.menu", InputConstants.KEY_K, cat));
 		keyPhoto = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.realitycraft.photo", InputConstants.KEY_H, cat));
 		keyDashboard = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.realitycraft.dashboard", InputConstants.KEY_F9, cat));
+		keyShow = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.realitycraft.show", InputConstants.KEY_J, cat));
 
 		RealityCraft.screens = new RealityCraft.ScreenOpener() {
 			@Override
@@ -99,10 +103,13 @@ public class RealityCraftClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
 			AvatarManager.clear();
 			Performance.cancelWizard();
+			com.zmftech.realitycraft.client.avatar.Portraits.clear();
+			com.zmftech.realitycraft.client.show.ClientShow.view = null;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (keyMenu.consumeClick()) mc.gui.setScreen(new HomeScreen());
 			while (keyPhoto.consumeClick()) if (mc.level != null) mc.gui.setScreen(new PhotoScreen());
+			while (keyShow.consumeClick()) openShow();
 			while (keyDashboard.consumeClick()) {
 				CONFIG.dashboard = !CONFIG.dashboard;
 				saveConfig();
@@ -111,6 +118,14 @@ public class RealityCraftClient implements ClientModInitializer {
 			Performance.tick(mc);
 		});
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, RealityCraft.id("dashboard"), Performance::hud);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, RealityCraft.id("show"), com.zmftech.realitycraft.client.show.ClientShow::hud);
+	}
+
+	/** Asks the server for the show; it answers by opening the screen. */
+	public static void openShow() {
+		Minecraft mc = Minecraft.getInstance();
+		if (com.zmftech.realitycraft.client.show.ClientShow.available()) com.zmftech.realitycraft.client.show.ClientShow.send(com.zmftech.realitycraft.show.ShowNet.Action.OPEN);
+		else if (mc.player != null) mc.player.sendOverlayMessage(Component.translatable("ui.realitycraft.show_unavailable"));
 	}
 
 	/** Shares the chosen avatar when the server has RealityCraft; otherwise it stays on this computer only. */

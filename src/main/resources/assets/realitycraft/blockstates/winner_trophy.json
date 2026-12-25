@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"realitycraft:block/winner_trophy"},"facing=east":{"model":"realitycraft:block/winner_trophy","y":90},"facing=south":{"model":"realitycraft:block/winner_trophy","y":180},"facing=west":{"model":"realitycraft:block/winner_trophy","y":270}}}

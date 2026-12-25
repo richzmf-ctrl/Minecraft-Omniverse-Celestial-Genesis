@@ -15,7 +15,7 @@ jobs:
       - run: ./gradlew build --stacktrace
       - run: ls -la build/libs
       - uses: actions/upload-artifact@v7
-        with: { name: jar, path: build/libs/realitycraft-0.1.0-christmas-edition-mc26.4.1.jar }
+        with: { name: jar, path: build/libs/realitycraft-0.1.1-big-brother-update-mc26.4.1.jar }
   server-tests:
     runs-on: ubuntu-24.04
     steps:

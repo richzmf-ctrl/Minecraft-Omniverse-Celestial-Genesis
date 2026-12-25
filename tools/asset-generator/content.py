@@ -328,7 +328,26 @@ def content():
     item('topper_lit_star', mc('quartz', 'glowstone_dust', 'stick'), lambda p, r: (starp(p, .5, .5, .47, 0x8E99A6, 7, .45), starp(p, .5, .49, .43, 0xF4F1E2, 7, .45), [p.col(0xC3CCD6).poly([(.5, .49), (.5 + .43 * math.sin(k * 2 * math.pi / 7), .49 - .43 * math.cos(k * 2 * math.pi / 7)), (.5 + .19 * math.sin((k + .5) * 2 * math.pi / 7), .49 - .19 * math.cos((k + .5) * 2 * math.pi / 7))]) for k in range(7)]), accessory='topper_lit_star')
     skirt = lambda h, t: lambda p, r: (p.col(t).oval(.5, .56, .45, .3), p.col(h).oval(.5, .55, .4, .26), p.col(rgb(h) * .6).oval(.5, .5, .08, .05), [p.col(rgb(h) * .82).line([(.5 + .1 * math.cos(q), .51 + .06 * math.sin(q)), (.5 + .39 * math.cos(q), .55 + .25 * math.sin(q))], .012) for q in [k * .63 for k in range(10)]])
     for k, h, t, d in (('red_velvet', 0x9A1C24, 0xF3EEE5, 'red_wool'), ('white_fur', 0xEDE8DF, 0xD9CFBF, 'white_wool'), ('plaid', 0x7A2A2A, 0x2F6440, 'green_wool')): item('tree_skirt_' + k, mc(d, d, 'string', 'white_carpet' if k != 'white_fur' else 'red_carpet'), skirt(h, t), accessory='tree_skirt_' + k)
-    ornaments(); trees()
+    ornaments(); trees(); show()
+
+def show():
+    """Props for the reality show."""
+    for nm, h, k in (('blue_velvet', 0x1F3F86, 'velvet'), ('show_purple', 0x5B2F86, 'velvet')): T[nm] = out(fabric(S, nm, rgb(h), k))
+    for nm, h in (('neon_blue', 0x7FD4FF), ('neon_pink', 0xFF7FD0), ('buzzer_red', 0xE0161E)): T[nm] = out(np.ones((S, S, 3), np.float32) * rgb(h))
+    p = Paint(64); p.col(0x0B0C10); p.poly([(0, 0), (1, 0), (1, 1), (0, 1)]); p.col(0x2A3550).oval(.5, .5, .4, .4); p.col(0x0A1020).oval(.5, .5, .3, .3); p.col(0x5C7FC0, .8).oval(.4, .38, .09, .07, -.6); p.col(0xFFFFFF, .9).oval(.36, .34, .03, .03); T['camera_lens'] = out(p.img()[0])
+    p = Paint(64); p.col(0x2A313C); p.poly([(0, 0), (1, 0), (1, 1), (0, 1)]); p.col(0x55606F).oval(.5, .38, .17, .2); p.col(0x55606F).poly([(.18, 1), (.24, .72), (.4, .62), (.6, .62), (.76, .72), (.82, 1)]); T['portrait_empty'] = out(p.img()[0])
+    p = Paint(64); p.col(0xE7B52C); p.poly([(0, 0), (1, 0), (1, 1), (0, 1)]); p.col(0xB07A12).oval(.5, .5, .46, .46); p.col(0xF7D259).oval(.5, .5, .41, .41); starp(p, .5, .5, .3, 0xB07A12); starp(p, .5, .49, .26, 0xFFF0B0); T['token_face'] = out(p.img()[0])
+    BI = 'black_iron'; G = dict(group='show')
+    block('nomination_chair', [b(1.6, 0, 2, 14.4, 7, 15, BI), b(1, 7, 1, 15, 9.8, 14, 'red_velvet'), b(1, 9, 12.6, 15, 26, 15.6, 'red_velvet'), b(0, 7, 2, 2.4, 14, 14.4, BI), b(13.6, 7, 2, 16, 14, 14.4, BI), b(3, 19, 12.2, 13, 24, 12.7, 'gold')], mc('red_wool', 'red_wool', 'gold_ingot', 'iron_ingot'), sit=.62, tall=True, sound='wool', **G)
+    block('diary_chair', [b(2, 0, 2, 14, 6, 15, 'dark_wood'), b(1, 6, 1, 15, 9.4, 14, 'blue_velvet'), b(.6, 8, 12, 15.4, 28, 15.6, 'blue_velvet'), b(0, 6, 1.4, 2.8, 13.4, 14, 'blue_velvet'), b(13.2, 6, 1.4, 16, 13.4, 14, 'blue_velvet'), b(3.4, 28, 12.6, 12.6, 30, 15, 'gold')] + octa(3, 14.4, 2.2, 1.3, 'gold') + octa(13, 14.4, 2.2, 1.3, 'gold'), mc('blue_wool', 'blue_wool', 'gold_ingot', 'dark_oak_planks'), sit=.58, tall=True, sound='wool', **G)
+    block('cast_portrait', [b(.4, .4, 15, 15.6, 15.6, 16, 'gold'), b(1.4, 1.4, 14.7, 14.6, 14.6, 15.2, {'north': ('portrait_empty',), 'all': 'plastic_black'})], mc('item_frame', 'gold_nugget', 'paper'), use='portrait', place='wall', **G)
+    block('studio_camera', [b(7.2, 0, 7.2, 8.8, 14, 8.8, BI), b(3, 0, 7.4, 13, 1, 8.6, BI), b(7.4, 0, 3, 8.6, 1, 13, BI), b(4.6, 14, 3, 11.4, 20.6, 13.6, 'plastic_black'), b(5.4, 15, 0, 10.6, 19.8, 3, {'north': ('camera_lens',), 'all': 'plastic_black'}), b(11.4, 17, 6, 14.4, 21, 7, {'all': 'tv_off'}), b(6, 20.6, 4, 7, 21.6, 5, 'buzzer_red', sh=False)], mc('iron_ingot', 'spyglass', 'redstone'), tall=True, sound='metal', **G)
+    nb = lambda x0, y0, x1, y1, t: b(x0, y0, 14.4, x1, y1, 15.2, t, sh=False)
+    block('show_neon', [b(0, 1, 15.2, 16, 15, 16, 'plastic_black'), nb(1, 2, 15, 3, 'neon_pink'), nb(1, 13, 15, 14, 'neon_pink'), nb(1, 3, 2, 13, 'neon_pink'), nb(14, 3, 15, 13, 'neon_pink')] + [b(7.4, 4, 14.2, 8.6, 12, 15.2, 'neon_blue', ('z', a, [8, 8, 15]), sh=False) for a in (0, 45, -45)] + [b(4, 7.4, 14.2, 12, 8.6, 15.2, 'neon_blue', sh=False)], mc('glass', 'glowstone_dust', 'magenta_dye', 'cyan_dye'), light=12, place='wall', sound='glass', **G)
+    block('big_buzzer', [b(3, 0, 3, 13, 11, 13, 'steel'), b(2, 11, 2, 14, 12.4, 14, BI)] + disc(8, 12.4, 15.4, 8, 5, 'buzzer_red'), mc('stone_button', 'red_dye', 'iron_ingot'), sound='metal', light=5, **G)
+    block('golden_token', [b(2.5, 1, 7, 13.5, 12, 9, {'north': ('token_face',), 'south': ('token_face',), 'all': 'gold'}, ('y', 0)), b(5, 0, 5.6, 11, 1, 10.4, 'gold')], mc('gold_ingot', 'gold_nugget', 'gold_nugget'), light=10, soft=True, nocollide=True, sound='metal', **G)
+    block('winner_trophy', disc(8, 0, 1.6, 8, 5, 'plastic_black') + disc(8, 1.6, 3, 8, 3.4, 'gold') + [b(7, 3, 7, 9, 7, 9, 'gold')] + disc(8, 7, 9, 8, 3, 'gold') + disc(8, 9, 14.4, 8, 4.4, 'gold') + [b(2, 9.6, 7.4, 4, 13.4, 8.6, 'gold'), b(12, 9.6, 7.4, 14, 13.4, 8.6, 'gold')], mc('gold_ingot', 'gold_ingot', 'black_concrete'), sound='metal', **G)
+
 
 ORN = 'red_bauble gold_bauble silver_bauble blue_bauble white_bauble clear_bauble glitter_bauble midnight_bauble green_bauble champagne_bauble snowflake angel wooden candy_cane bell star gingerbread name photo heart pride white_bow red_bow custom teal_bauble peppermint_bauble pearl_bauble icicle white_pinecone dove'.split()
 ORC = dict(red=0xB5141C, gold=0xE0A92E, silver=0xC9CFD6, blue=0x1F4FA8, white=0xF2EFE8, clear=0xDDEEF4, glitter=0xC23B8E, midnight=0x141D46, green=0x1F7A3C, champagne=0xE6CDA2, teal=0x0F7C90, pearl=0xF7F4EC, peppermint=0xF4EEE8)
@@ -398,6 +417,7 @@ def model(id, els):
 def build():
     for p in (A, D, RES + '/data/minecraft/tags'): shutil.rmtree(p, ignore_errors=True)
     textures(); content(); used = set(); seen = {}; cat = []; mine = {'pickaxe': [], 'axe': []}
+    wj(f'{D}/dimension/show_set.json', {'type': 'minecraft:overworld', 'generator': {'type': 'minecraft:flat', 'settings': {'biome': 'minecraft:the_void', 'features': False, 'lakes': False, 'layers': [{'block': 'minecraft:bedrock', 'height': 1}, {'block': 'minecraft:dirt', 'height': 2}, {'block': 'minecraft:grass_block', 'height': 1}], 'structure_overrides': []}}})
     for id, x in B.items():
         key = tuple(sorted(x['rec'])); assert key not in seen, ('duplicate recipe', id, seen.get(key)); seen[key] = id; assert 2 <= len(key) <= 9; recipe(id, x['rec'])
         ent = {'id': id, 'group': x['group']}
@@ -444,6 +464,6 @@ def build():
         if k in META: json.dump(META[k], open(f + '.mcmeta', 'w'))
     for k, l in mine.items(): wj(f'{RES}/data/minecraft/tags/block/mineable/{k}.json', {'replace': False, 'values': [f'{NS}:{i}' for i in l]})
     L = dict(NAMES); L.update(json.load(open(os.path.join(os.path.dirname(__file__), 'lang_extra.json')))); wj(f'{A}/lang/en_us.json', L); wj(f'{RES}/realitycraft_catalog.json', {'blocks': cat, 'items': items})
-    xmas = [i for i, x in B.items() if x['group'] != 'furniture'] + list(I) + ['gift_box']; print('blocks', len(B) + 2, 'items', len(I), 'christmas entries', len(xmas), 'textures', n)
+    xmas = [i for i, x in B.items() if x['group'] not in ('furniture', 'show')] + list(I) + ['gift_box']; print('blocks', len(B) + 2, 'items', len(I), 'christmas entries', len(xmas), 'textures', n)
     json.dump({'christmas_entries': xmas, 'furniture': [i for i, x in B.items() if x['group'] == 'furniture']}, open(ROOT + '/asset-coverage/content.json', 'w'), indent=0)
 if __name__ == '__main__': build()

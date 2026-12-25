@@ -75,7 +75,9 @@ public final class RcContent {
 	public static BlockEntityType<GiftBoxBlockEntity> GIFT_ENTITY;
 	public static BlockEntityType<DecorStorageBlockEntity> STORAGE_ENTITY;
 	public static BlockEntityType<PlateBlockEntity> PLATE_ENTITY;
+	public static BlockEntityType<com.zmftech.realitycraft.block.PortraitBlockEntity> PORTRAIT_ENTITY;
 	public static EntityType<SeatEntity> SEAT;
+	public static EntityType<com.zmftech.realitycraft.show.HouseguestEntity> HOUSEGUEST;
 	public static DataComponentType<String> TREE_DECOR;
 	public static DataComponentType<GiftInfo> GIFT_INFO;
 	public static DataComponentType<ItemContainerContents> GIFT_CONTENTS;
@@ -144,7 +146,7 @@ public final class RcContent {
 		} catch (java.io.IOException e) {
 			throw new IllegalStateException("RealityCraft catalogue is missing from the jar", e);
 		}
-		List<Block> trees = new ArrayList<>(), storage = new ArrayList<>(), plates = new ArrayList<>();
+		List<Block> trees = new ArrayList<>(), storage = new ArrayList<>(), plates = new ArrayList<>(), portraits = new ArrayList<>();
 		for (JsonElement e : cat.getAsJsonArray("blocks")) {
 			JsonObject o = e.getAsJsonObject();
 			String id = text(o, "id"), group = text(o, "group");
@@ -167,6 +169,7 @@ public final class RcContent {
 			Block b = block(id, q -> DecorBlock.create(s, q), p);
 			if (s.storage() > 0) storage.add(b);
 			if (s.use().equals("plate")) plates.add(b);
+			if (s.use().equals("portrait")) portraits.add(b);
 			item(id, group, q -> new BlockItem(b, q), new Item.Properties().useBlockDescriptionPrefix());
 		}
 		TREE_PART = block("tree_part", TreePartBlock::new, BlockBehaviour.Properties.of().strength(.6f, 2f).sound(BlockSoundSets.GRASS).noOcclusion().noLootTable().pushReaction(PushReaction.IMMOVEABLE));
@@ -197,6 +200,10 @@ public final class RcContent {
 		GIFT_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, RealityCraft.id("gift_box"), FabricBlockEntityTypeBuilder.create(GiftBoxBlockEntity::new, GIFT_BOX).build());
 		STORAGE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, RealityCraft.id("storage"), FabricBlockEntityTypeBuilder.create(DecorStorageBlockEntity::new, storage.toArray(new Block[0])).build());
 		PLATE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, RealityCraft.id("plate"), FabricBlockEntityTypeBuilder.create(PlateBlockEntity::new, plates.toArray(new Block[0])).build());
+		PORTRAIT_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, RealityCraft.id("portrait"), FabricBlockEntityTypeBuilder.create(com.zmftech.realitycraft.block.PortraitBlockEntity::new, portraits.toArray(new Block[0])).build());
+		ResourceKey<EntityType<?>> guest = ResourceKey.create(Registries.ENTITY_TYPE, RealityCraft.id("houseguest"));
+		HOUSEGUEST = Registry.register(BuiltInRegistries.ENTITY_TYPE, guest, EntityType.Builder.<com.zmftech.realitycraft.show.HouseguestEntity>of(com.zmftech.realitycraft.show.HouseguestEntity::new, MobCategory.MISC).sized(.6f, 1.8f).eyeHeight(1.62f).noSummon().noSave().noLootTable().fireImmune().clientTrackingRange(8).updateInterval(2).build(guest));
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(HOUSEGUEST, net.minecraft.world.entity.Mob.createMobAttributes().add(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, .3));
 		ResourceKey<EntityType<?>> seat = ResourceKey.create(Registries.ENTITY_TYPE, RealityCraft.id("seat"));
 		SEAT = Registry.register(BuiltInRegistries.ENTITY_TYPE, seat, EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC).sized(.01f, .01f).noSummon().fireImmune().clientTrackingRange(6).build(seat));
 
@@ -204,6 +211,7 @@ public final class RcContent {
 		tab("trees", "fraser_fir_christmas_tree");
 		tab("ornaments", "ornament_red_bauble");
 		tab("furniture", "armchair");
+		tab("show", "winner_trophy");
 	}
 
 	private static void tab(String name, String icon) {

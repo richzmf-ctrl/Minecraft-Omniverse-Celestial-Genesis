@@ -53,7 +53,7 @@ public class DecorBlock extends Block {
 	public static DecorBlock create(RcContent.Spec s, BlockBehaviour.Properties p) {
 		if (s.toggle()) return new Toggle(s, p);
 		if (s.servings() > 0) return new Dish(s, p);
-		if (s.storage() > 0 || s.use().equals("plate")) return new WithEntity(s, p);
+		if (s.storage() > 0 || s.use().equals("plate") || s.use().equals("portrait")) return new WithEntity(s, p);
 		return new DecorBlock(s, p);
 	}
 
@@ -319,6 +319,7 @@ public class DecorBlock extends Block {
 
 		@Override
 		public BlockEntity newBlockEntity(BlockPos pos, BlockState s) {
+			if (spec.use().equals("portrait")) return new PortraitBlockEntity(pos, s);
 			return spec.storage() > 0 ? new DecorStorageBlockEntity(pos, s) : new PlateBlockEntity(pos, s);
 		}
 
@@ -340,6 +341,10 @@ public class DecorBlock extends Block {
 			if (be instanceof PlateBlockEntity plate) {
 				if (plate.food().isEmpty()) return InteractionResult.PASS;
 				if (!level.isClientSide()) give(player, plate.take());
+				return InteractionResult.SUCCESS;
+			}
+			if (be instanceof PortraitBlockEntity f) {
+				if (!level.isClientSide()) f.setSlot((f.slot() + 1) % com.zmftech.realitycraft.core.show.Season.MAX);
 				return InteractionResult.SUCCESS;
 			}
 			if (be instanceof MenuProvider m) {
