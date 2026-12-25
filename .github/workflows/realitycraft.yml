@@ -14,6 +14,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew build --stacktrace
       - run: ls -la build/libs
+      - uses: actions/upload-artifact@v7
+        with: { name: jar, path: build/libs/realitycraft-0.1.0-christmas-edition-mc26.4.1.jar }
   server-tests:
     runs-on: ubuntu-24.04
     steps:
@@ -40,3 +42,15 @@ jobs:
             n=$(basename "$f" .png); convert "$f" -quality 80 "/tmp/$n.jpg"
             echo "@@BEGIN $n.jpg"; base64 -w 4000 "/tmp/$n.jpg"; echo "@@END $n.jpg"
           done
+  # Puts the JAR into releases/ only when the build and every test succeeded.
+  release:
+    needs: [build, server-tests, client-tests]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with: { name: jar, path: releases }
+      - run: |
+          cd releases && sha256sum *.jar > SHA256SUMS.txt && cat SHA256SUMS.txt && cd ..
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add releases && git commit -m "Release JAR built from ${GITHUB_SHA::7} [skip ci]" && git push || echo "no change"

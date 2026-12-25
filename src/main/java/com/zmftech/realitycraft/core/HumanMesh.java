@@ -163,7 +163,7 @@ public final class HumanMesh {
 
 	// distance along the arm (0 = shoulder top, 12 = finger tips), x offset, z, radius x, radius z
 	private static final float[][] ARM = {
-			{0f, .35f, .25f, .25f, .3f}, {.35f, .16f, .25f, .66f, .85f}, {1f, .02f, .25f, 1.0f, 1.16f}, {2.2f, -.18f, .27f, 1.08f, 1.2f}, {4.2f, -.5f, .32f, .92f, 1.02f}, {5.7f, -.68f, .36f, .8f, .86f},
+			{0f, .35f, .25f, .25f, .3f}, {.35f, .16f, .25f, .66f, .85f}, {1f, .06f, .25f, .92f, 1.08f}, {2.2f, -.12f, .27f, .98f, 1.12f}, {4.2f, -.5f, .32f, .92f, 1.02f}, {5.7f, -.68f, .36f, .8f, .86f},
 			{6.8f, -.76f, .3f, .86f, .9f}, {8.4f, -.86f, .12f, .7f, .72f}, {9.7f, -.92f, -.02f, .5f, .54f}, {10.1f, -.93f, -.05f, .47f, .6f}};
 
 	private void arm(int side, int lod) {

@@ -283,7 +283,7 @@ def write(dst, size, names):
         if k in MCMETA: json.dump(MCMETA[k], open(f + '.mcmeta', 'w'))
     # soft round sprites for snowflakes, smoke and breath
     os.makedirs(f'{dst}/assets/minecraft/textures/particle', exist_ok=True); yy, xx = np.mgrid[0:32, 0:32] / 32 + 1 / 64 - .5
-    for k in range(8): r = .1 + .055 * k; d = np.hypot(xx, yy) / r; w = 1 + .16 * noise(32, ('pt', k), 2, 6, 1) * (k > 3); a = np.clip(1.25 - d * w, 0, 1) ** 1.3; out(np.ones((32, 32, 3)), a).save(f'{dst}/assets/minecraft/textures/particle/generic_{k}.png')
+    for k in range(8): r = .07 + .03 * k; d = np.hypot(xx, yy) / r; w = 1 + .16 * noise(32, ('pt', k), 2, 6, 1) * (k > 3); a = np.clip(1.25 - d * w, 0, 1) ** 1.3; out(np.ones((32, 32, 3)), a).save(f'{dst}/assets/minecraft/textures/particle/generic_{k}.png')
     json.dump({'pack': {'description': f'RealityCraft realistic materials, {size}x', 'min_format': 100, 'max_format': 9999}}, open(f'{dst}/pack.mcmeta', 'w'), indent=1); print(dst, len(G), 'textures', tot // 1024, 'KB')
 
 def generate(): wood(); leaves(); rocks(ground()); metals(); dyed(); liquids(); plants(); workshop()
