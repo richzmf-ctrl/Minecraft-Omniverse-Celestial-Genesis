@@ -43,7 +43,10 @@ tasks.register('apiProbe') {
 		def pats = file('tools/probe/classes.txt').readLines()*.trim().findAll { it }
 		def pick = names.findAll { n -> pats.any { n.endsWith('.' + it) || n.contains('.' + it + '$') } }.toList()
 		pick.collate(150).eachWithIndex { c, i ->
-			def p = new ProcessBuilder(["${System.getProperty('java.home')}/bin/javap", '-protected', '-cp', files*.path.join(':')] + c.collect { it.toString() }).redirectErrorStream(true).redirectOutput(new File(out, "sig${i}.txt")).start()
+			List<String> cmd = new ArrayList<String>()
+			cmd.add((System.getProperty('java.home') + '/bin/javap').toString()); cmd.add('-protected'); cmd.add('-cp'); cmd.add(files*.path.join(':').toString())
+			c.each { cmd.add(it.toString()) }
+			def p = new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(new File(out, "sig${i}.txt")).start()
 			p.waitFor()
 		}
 	}
