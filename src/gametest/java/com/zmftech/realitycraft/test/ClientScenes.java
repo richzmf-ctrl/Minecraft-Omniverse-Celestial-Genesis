@@ -127,6 +127,7 @@ public class ClientScenes implements FabricClientGameTest {
 			cmd("gamerule advance_time false");
 			cmd("gamerule advance_weather false");
 			cmd("gamerule spawn_mobs false");
+			cmd("gamerule send_command_feedback false");
 			cmd("time set 6000");
 			materials();
 			outdoor();
@@ -196,7 +197,6 @@ public class ClientScenes implements FabricClientGameTest {
 		set(x + 1, 0, z + 5, "realitycraft:gift_box[facing=east,wrapped=true,paper=0,ribbon=1]");
 		set(x + 3, 0, z + 5, "realitycraft:gift_box[facing=north,wrapped=true,paper=1,ribbon=1]");
 		set(x + 2, 0, z + 5, "realitycraft:gift_box[facing=north,wrapped=true,paper=3,ribbon=0]");
-		set(x + 4, 0, z + 3, "realitycraft:gift_box[facing=north,wrapped=true,paper=2,ribbon=2]");
 		rc(x + 9, 0, z + 3, "red_velvet_sofa", "west");
 		rc(x + 9, 0, z + 4, "red_velvet_sofa", "west");
 		rc(x + 9, 0, z + 2, "floor_lamp", "west");
@@ -241,6 +241,7 @@ public class ClientScenes implements FabricClientGameTest {
 		c.waitFor(mc -> AvatarManager.textureBytes() > 0, 400);
 		c.waitTicks(5);
 		photo("natural_realism", 34, "avatar_from_skin");
+		photo("natural_realism", 13, "portrait_from_skin");
 		avatar(s -> {
 			s.fromSkin = false;
 			s.hairStyle = AvatarSpec.Hair.LONG;
@@ -254,13 +255,13 @@ public class ClientScenes implements FabricClientGameTest {
 			s.freckles = true;
 		});
 		photo("cozy_winter", 34, "avatar_sweater");
+		photo("cozy_winter", 13, "portrait_sweater");
 		cmd("item replace entity @p weapon.mainhand with realitycraft:hot_chocolate");
 		c.waitTicks(10);
 		photo("cozy_winter", 40, "avatar_holding");
 		camera(CameraType.FIRST_PERSON);
 		cmd("item replace entity @p weapon.mainhand with minecraft:air");
 		c.waitTicks(15);
-		c.takeScreenshot("first_person_hand");
 		// walking, seen from behind
 		camera(CameraType.THIRD_PERSON_BACK);
 		c.getInput().holdKeyFor(o -> o.keyUp, 14);

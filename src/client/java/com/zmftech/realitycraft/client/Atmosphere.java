@@ -35,15 +35,16 @@ final class Atmosphere {
 			int n = c.snowAmount * (c.profile.particles + 1) * 2;
 			for (int i = 0; i < n; i++) {
 				double x = mc.player.getX() + (r.nextDouble() - .5) * 26, z = mc.player.getZ() + (r.nextDouble() - .5) * 26, y = mc.player.getEyeY() + r.nextDouble() * 9 - 1;
+				if (Math.abs(x - mc.player.getX()) < 2.5 && Math.abs(z - mc.player.getZ()) < 2.5) continue; // nothing right in front of the eyes
 				if (y < mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z))) continue;
 				mc.level.addParticle(ParticleTypes.SNOWFLAKE, x, y, z, .02 + r.nextGaussian() * .012, -.05 - r.nextDouble() * .03, r.nextGaussian() * .012);
 			}
 		}
 		if (cold && c.coldBreath) {
 			for (AbstractClientPlayer p : mc.level.players()) {
-				if ((p.tickCount + p.getId() * 13) % 70 > 3 || p.isInvisible() || p.isUnderWater() || p.distanceToSqr(mc.player) > 400) continue;
-				if (p == mc.player && mc.options.getCameraType().isFirstPerson() && !outside) continue;
-				Vec3 look = p.getLookAngle(), m = p.getEyePosition().add(look.scale(.32)).add(0, -.12, 0);
+				if ((p.tickCount + p.getId() * 13) % 70 > 1 || p.isInvisible() || p.isUnderWater() || p.distanceToSqr(mc.player) > 400) continue;
+				if (p == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
+				Vec3 look = p.getLookAngle(), m = p.getEyePosition().add(look.scale(.5)).add(0, -.1, 0);
 				mc.level.addParticle(ParticleTypes.WHITE_SMOKE, m.x, m.y, m.z, look.x * .02, .008, look.z * .02);
 			}
 		}

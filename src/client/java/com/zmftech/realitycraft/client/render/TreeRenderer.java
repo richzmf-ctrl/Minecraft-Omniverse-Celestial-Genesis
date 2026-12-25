@@ -87,7 +87,7 @@ public class TreeRenderer implements BlockEntityRenderer<TreeBlockEntity, TreeRe
 		s.size = t.size();
 		s.distance = Math.sqrt(t.getBlockPos().distToCenterSqr(camera.x, camera.y, camera.z));
 		double near = RealityCraftClient.CONFIG.profile.decorRange * (s.size.ordinal() >= 3 ? .7 : .45);
-		int lod = Math.max(s.distance < near ? 0 : s.distance < near * 2 ? 1 : 2, RealityCraftClient.CONFIG.profile.bestLod);
+		int lod = Math.max(s.distance < near ? 0 : s.distance < near * 2 ? 1 : 2, RealityCraftClient.CONFIG.profile == com.zmftech.realitycraft.core.QualityProfile.POTATO ? 1 : 0);
 		TreeMeshes m = CACHE.get(t);
 		if (m == null || m.revision != t.revision || m.lod != lod) {
 			m = new TreeMeshes(t.decor(), t.variety(), s.size, t.revision, lod);

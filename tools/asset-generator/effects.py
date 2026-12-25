@@ -4,7 +4,7 @@ import numpy as np
 from tex import *
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')); RES = ROOT + '/src/main/resources'; A = RES + '/assets/realitycraft'
 # shadows tint, highlights tint, saturation, contrast, bloom, vignette, grain, fade (lifted blacks), base exposure
-LOOKS = dict(natural_realism=((1, 1, 1), (1, .99, .97), .92, 1.04, .18, .18, 0, 0, 1.0), nostalgic_christmas=((1.05, .97, .9), (1.09, 1.0, .84), .95, 1.02, .5, .38, .035, .035, 1.03), cozy_winter=((.98, .99, 1.04), (1.06, 1.0, .91), .93, 1.05, .34, .28, 0, .01, 1.02),
+LOOKS = dict(natural_realism=((1, 1, 1), (1, .99, .97), .92, 1.04, .18, .18, 0, 0, 1.0), nostalgic_christmas=((1.05, .97, .9), (1.09, 1.0, .84), .97, 1.05, .5, .34, .03, .025, 1.02), cozy_winter=((.98, .99, 1.04), (1.06, 1.0, .91), .96, 1.06, .34, .24, 0, .008, 1.0),
     christmas_romance=((1.05, .95, .98), (1.08, .97, .93), 1.0, 1.0, .6, .34, 0, .03, 1.05), winter_wonderland=((.92, .98, 1.1), (.97, 1.0, 1.06), .82, 1.05, .45, .2, 0, .015, 1.06), cinematic_forest=((.92, 1.0, .98), (1.06, 1.01, .9), .88, 1.14, .24, .36, .01, 0, .97),
     summer_vacation=((1.0, 1.0, .98), (1.06, 1.02, .93), 1.12, 1.05, .28, .1, 0, 0, 1.07), underwater_dream=((.8, 1.0, 1.1), (.92, 1.04, 1.05), .95, 1.03, .65, .36, 0, .03, 1.03), urban_christmas=((.95, .98, 1.08), (1.1, 1.0, .85), 1.0, 1.14, .55, .4, .012, 0, .98),
     pinterest=((1.03, .99, .96), (1.04, 1.0, .94), .8, .94, .32, .14, 0, .05, 1.08), vintage_film=((.99, 1.0, .93), (1.08, 1.0, .82), .72, 1.02, .4, .48, .075, .06, 1.0))
@@ -79,13 +79,15 @@ void main() {
     vec3 soft = texture(SoftSampler, texCoord).rgb;
     // glow only from bright, warm or coloured light sources
     float peak = max(soft.r, max(soft.g, soft.b));
-    c += soft * smoothstep(0.55, 1.0, peak) * Lens.x * (1.0 - c * 0.7);
+    c += soft * smoothstep(0.78, 1.05, peak) * Lens.x * (1.0 - c * 0.7);
     c *= Exposure;
     // gentle film shoulder keeps snow and lamps from clipping
-    c = mix(c, 1.0 - exp(-c * 1.6), smoothstep(0.6, 1.3, max(c.r, max(c.g, c.b))) * 0.6);
+    c = mix(c, 1.0 - exp(-c * 2.2), smoothstep(0.85, 1.4, max(c.r, max(c.g, c.b))) * 0.6);
     float l = luma(c);
     c = mix(vec3(l), c, Shadows.a);
-    c *= mix(Shadows.rgb, Highlights.rgb, smoothstep(0.08, 0.75, l));
+    // tint lamps and skin, but let snow and clouds stay white
+    vec3 tint = mix(Shadows.rgb, Highlights.rgb, smoothstep(0.08, 0.7, l));
+    c *= mix(tint, vec3(1.0), smoothstep(0.6, 0.98, l) * 0.7);
     c = (c - 0.42) * Highlights.a + 0.42;
     c = c * (1.0 - Lens.w) + Lens.w;
     vec2 d = (texCoord - 0.5) * vec2(1.0, 0.85);

@@ -74,7 +74,7 @@ def ground():
             d = k / count; x, y = r.random(2); q = r.uniform(0, 6.28); L = r.uniform(.03, .085); b = r.uniform(-.6, .6); cc = rgb(cols[int(r.integers(len(cols)))]) * lerp(.68, 1.06, d ** .8) * r.uniform(.9, 1.08)
             p.col(cc).line([(x, y), (x + math.cos(q) * L * .5, y + math.sin(q) * L * .5), (x + math.cos(q + b) * L, y + math.sin(q + b) * L)], r.uniform(.006, .012))
         return p.img()[0]
-    g = turf('turf', (0x9A9A9A, 0xB4B4B4, 0xCACACA, 0xA8A698)); g *= (1 + .07 * noise(N, 'patch', 1, 4, 1))[..., None]; put('grass_block_top', g, kind='custom')
+    g = turf('turf', (0x9A9A9A, 0xB4B4B4, 0xCACACA, 0xA8A698)); g *= (1 + .025 * noise(N, 'patch', 2, 6, 1))[..., None]; put('grass_block_top', g, kind='custom')
     put('podzol_top', lerp(turf('pod', (0x6A4521, 0x8A5D2E, 0x4F3318, 0x9C7440), 1500), dirt, .15)); put('mycelium_top', lerp(turf('myc', (0x7A6B74, 0x91838A, 0x665760), 1500), dirt, .1)); put('moss_block', turf('moss', (0x4B6324, 0x5F7A2E, 0x74903C), 3200) * 1.02); put('pale_moss_block', turf('pmoss', (0x5F665F, 0x7A8179, 0x949B92), 3200))
     def side(sd, col, depth=.17, amt=170):
         p = Paint(N); r = seed(sd)
@@ -85,7 +85,7 @@ def ground():
     c, a = side('gs', None); put('grass_block_side_overlay', c, a, 'custom'); put('grass_block_side', lerp(dirt, dirt * .8, a[..., None]), kind='custom')
     for nm, col in (('podzol_side', 0x7A5128), ('mycelium_side', 0x83757C), ('crimson_nylium_side', 0x8E2A2A), ('warped_nylium_side', 0x2C7C72)): cc, aa = side(nm, col, .15); b = dirt if 'nyl' not in nm else rock(N, 'netherrack', ROCKS['netherrack'][0], 1.2, .9); put(nm, lerp(b, cc, aa[..., None]))
     put('crimson_nylium', turf('cny', (0x7E2222, 0x9C3030, 0x5D1A1A), 1500)); put('warped_nylium', turf('wny', (0x245F58, 0x34877C, 0x1B4744), 1500))
-    h = noise(N, 'sn', 1, 10, 1.4) * .6 + noise(N, 'sn2', 12, N / 2, .3) * .22; snow = ramp(pct(h), 0xD8E2EC, 0xE9EFF5, 0xF8FAFC) * shade(h, .055)[..., None]; sp = seed('spk').random((N, N)); snow = np.where((sp > .994)[..., None], 1, snow); put('snow', snow, kind='custom'); put('powder_snow', snow * .985, kind='shared')
+    h = noise(N, 'sn', 3, 12, .9) * .45 + noise(N, 'sn2', 12, N / 2, .3) * .22; snow = ramp(pct(h), 0xE2EAF1, 0xECF1F6, 0xF7F9FB) * shade(h, .055)[..., None]; sp = seed('spk').random((N, N)); snow = np.where((sp > .994)[..., None], 1, snow); put('snow', snow, kind='custom'); put('powder_snow', snow * .985, kind='shared')
     y = np.mgrid[0:N, 0:N][0] / N; e = .19 + .035 * noise(N, 'sne', 1, 9, 1)[0]; m = sm(.012, -.006, y - e[None, :]); put('grass_block_snow', lerp(dirt * (1 - .3 * sm(.09, 0, y - e[None, :]))[..., None], snow, m[..., None]), kind='custom')
     for nm, cols in (('sand', (0xC2AC7C, 0xD9C697, 0xE8D9B0)), ('red_sand', (0x9A5220, 0xB8692F, 0xCD8448))):
         yy, xx = np.mgrid[0:N, 0:N] / N; w = np.sin((yy * 5 + .16 * noise(N, nm + 'w', 1, 4, 1.4)) * 2 * math.pi); h = w * .5 + .2 * noise(N, nm, 10, N / 2, .1); s = ramp(.5 + .1 * w + .16 * noise(N, nm + '2', 1, N / 2, .8), *cols) * shade(h, .11)[..., None] * grit(N, nm, .045); put(nm, s, kind='custom')
@@ -172,10 +172,10 @@ def liquids():
     yy, xx = np.mgrid[0:n, 0:n] / n
     for f in range(fr):
         h = sum(np.sin(2 * math.pi * (a * xx + b * yy + s * f / fr) + p) / (1 + .35 * math.hypot(a, b)) for a, b, p, s in W if (a or b)); h /= 3.2; g = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * .8 + (np.roll(h, -1, 0) - np.roll(h, 1, 0)); ca = np.exp(-(h / .16) ** 2)
-        F[f * n:(f + 1) * n] = np.clip(.66 + .5 * g + .12 * ca + .16 * sm(.35, .6, g), 0, 1)[..., None]; A[f * n:(f + 1) * n] = np.clip(.60 + .1 * ca + .3 * sm(.3, .6, g), 0, 1)
+        F[f * n:(f + 1) * n] = np.clip(.86 + .2 * g + .05 * ca + .12 * sm(.35, .6, g), 0, 1)[..., None]; A[f * n:(f + 1) * n] = np.clip(.56 + .07 * ca + .28 * sm(.3, .6, g), 0, 1)
     G['water_still'] = out(F, A); KIND['water_still'] = 'custom'; MCMETA['water_still'] = {'animation': {'frametime': 2, 'interpolate': True}}
     m = 128; F = np.zeros((m * fr, m, 3), np.float32); A = np.zeros((m * fr, m), np.float32); base = noise(m, 'wf', 2, 40, .7, 1, 4); foam = noise(m, 'wf2', 4, 50, .5, 1, 5)
-    for f in range(fr): s = f * m // fr; b = np.roll(base, s, 0); q = np.roll(foam, s, 0); F[f * m:(f + 1) * m] = np.clip(.68 + .09 * b + .3 * sm(1.2, 2.2, q), 0, 1)[..., None]; A[f * m:(f + 1) * m] = np.clip(.64 + .06 * b + .3 * sm(1.2, 2.2, q), 0, 1)
+    for f in range(fr): s = f * m // fr; b = np.roll(base, s, 0); q = np.roll(foam, s, 0); F[f * m:(f + 1) * m] = np.clip(.84 + .06 * b + .3 * sm(1.2, 2.2, q), 0, 1)[..., None]; A[f * m:(f + 1) * m] = np.clip(.64 + .06 * b + .3 * sm(1.2, 2.2, q), 0, 1)
     G['water_flow'] = out(F, A); KIND['water_flow'] = 'custom'; MCMETA['water_flow'] = {'animation': {'frametime': 1}}
     put('water_overlay', np.ones((N, N, 3), np.float32) * .7, np.full((N, N), .55), kind='shared')
     fr = 24; F = np.zeros((n * fr, n, 3), np.float32); f1, f2, i = cells(n, 26, 'lava'); e = (f2 - f1) / n; w1, w2 = noise(n, 'lv', 1, 12, 1), noise(n, 'lv2', 1, 12, 1)
@@ -281,6 +281,9 @@ def write(dst, size, names):
         if np.asarray(im)[..., 3].min() == 255: im = im.convert('RGB')
         f = f'{dst}/assets/minecraft/textures/block/{k}.png'; im.save(f); tot += os.path.getsize(f)
         if k in MCMETA: json.dump(MCMETA[k], open(f + '.mcmeta', 'w'))
+    # soft round sprites for snowflakes, smoke and breath
+    os.makedirs(f'{dst}/assets/minecraft/textures/particle', exist_ok=True); yy, xx = np.mgrid[0:32, 0:32] / 32 + 1 / 64 - .5
+    for k in range(8): r = .1 + .055 * k; d = np.hypot(xx, yy) / r; w = 1 + .16 * noise(32, ('pt', k), 2, 6, 1) * (k > 3); a = np.clip(1.25 - d * w, 0, 1) ** 1.3; out(np.ones((32, 32, 3)), a).save(f'{dst}/assets/minecraft/textures/particle/generic_{k}.png')
     json.dump({'pack': {'description': f'RealityCraft realistic materials, {size}x', 'min_format': 100, 'max_format': 9999}}, open(f'{dst}/pack.mcmeta', 'w'), indent=1); print(dst, len(G), 'textures', tot // 1024, 'KB')
 
 def generate(): wood(); leaves(); rocks(ground()); metals(); dyed(); liquids(); plants(); workshop()

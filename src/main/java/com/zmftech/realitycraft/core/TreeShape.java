@@ -136,18 +136,19 @@ public final class TreeShape {
 		// trunk
 		ring(m, 6, 0, b + .25f * h, s == Size.TABLETOP ? .035f : .03f + .022f * h, s == Size.TABLETOP ? .03f : .02f + .016f * h, .5f, .5f, 1f, 1f, 0x9A9A9A, 0x5A5A5A);
 		// dark inner volume hides the gaps between branches
-		int bands = lod == 0 ? 5 : 3;
+		int bands = lod == 0 ? 5 : 4;
+		float in = lod == 0 ? .6f : .5f;
 		for (int i = 0; i < bands; i++) {
 			float y0 = b + (h - b) * i / bands, y1 = b + (h - b) * (i + 1) / bands;
-			ring(m, lod == 0 ? 10 : 7, y0, y1, radius(s, y0 + .01f) * .62f * w, i == bands - 1 ? .01f : radius(s, y1) * .62f * w, .5f, 0, 1, .5f, 0x3C3C3C, 0x505050);
+			ring(m, lod == 0 ? 10 : 7, y0, y1, radius(s, y0 + .01f) * in * w, i == bands - 1 ? .01f : radius(s, y1) * in * w, .5f, 0, 1, .5f, 0x3C3C3C, 0x505050);
 		}
-		float spacing = (s == Size.TABLETOP ? .06f : s == Size.SMALL ? .1f : s == Size.MEDIUM ? .125f : s == Size.LARGE ? .17f : .235f) * (lod == 0 ? 1 : lod == 1 ? 1.7f : 2.8f) / v.density;
+		float spacing = (s == Size.TABLETOP ? .06f : s == Size.SMALL ? .1f : s == Size.MEDIUM ? .125f : s == Size.LARGE ? .17f : .235f) * (lod == 0 ? 1 : lod == 1 ? 1.3f : 2f) / v.density;
 		int whorl = 0;
 		for (float y = b + spacing * .3f; y < h - spacing * .4f; y += spacing, whorl++) {
 			float r = radius(s, y) * w;
-			float cw = Math.max(spacing * 2.1f, r * .5f) * (lod == 2 ? 1.5f : 1);
+			float cw = Math.max(spacing * 2.1f, r * .5f) * (lod == 2 ? 1.45f : lod == 1 ? 1.2f : 1);
 			int n = Math.max(5, Math.round((float) (2 * Math.PI * r / (cw * .62f))));
-			n = Math.min(n, lod == 0 ? 15 : 9);
+			n = Math.min(n, lod == 0 ? 15 : lod == 1 ? 13 : 9);
 			for (int i = 0; i < n; i++) {
 				float a = (float) (2 * Math.PI * (i + (whorl % 2) * .5f + (rnd.nextFloat() - .5f) * .5f) / n);
 				float len = r * (.92f + .2f * rnd.nextFloat()), droop = (v == Variety.NORWAY_SPRUCE ? .34f : .16f) + .12f * rnd.nextFloat();
@@ -168,7 +169,7 @@ public final class TreeShape {
 		float s = (float) Math.sin(a), c = (float) Math.cos(a), in = len * .28f;
 		float x0 = s * in, z0 = c * in, y0 = y, x1 = s * len, z1 = c * len, y1 = y + slope * (len - in);
 		for (int k = 0; k < (lod == 0 ? 2 : 1); k++) {
-			float roll = (k == 0 ? (rnd.nextFloat() - .5f) * .7f : 1.25f + (rnd.nextFloat() - .5f) * .5f);
+			float roll = (k == 0 ? (rnd.nextFloat() - .5f) * (lod == 0 ? .7f : 1.9f) : 1.25f + (rnd.nextFloat() - .5f) * .5f);
 			float cr = (float) Math.cos(roll) * cw * .5f, sr = (float) Math.sin(roll) * cw * .5f;
 			float px = c * cr, pz = -s * cr, g = .82f + .18f * rnd.nextFloat();
 			int tip = (int) (255 * g) * 0x010101, root = (int) (108 * g) * 0x010101;

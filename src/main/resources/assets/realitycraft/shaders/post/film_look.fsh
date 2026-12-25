@@ -29,13 +29,15 @@ void main() {
     vec3 soft = texture(SoftSampler, texCoord).rgb;
     // glow only from bright, warm or coloured light sources
     float peak = max(soft.r, max(soft.g, soft.b));
-    c += soft * smoothstep(0.55, 1.0, peak) * Lens.x * (1.0 - c * 0.7);
+    c += soft * smoothstep(0.78, 1.05, peak) * Lens.x * (1.0 - c * 0.7);
     c *= Exposure;
     // gentle film shoulder keeps snow and lamps from clipping
-    c = mix(c, 1.0 - exp(-c * 1.6), smoothstep(0.6, 1.3, max(c.r, max(c.g, c.b))) * 0.6);
+    c = mix(c, 1.0 - exp(-c * 2.2), smoothstep(0.85, 1.4, max(c.r, max(c.g, c.b))) * 0.6);
     float l = luma(c);
     c = mix(vec3(l), c, Shadows.a);
-    c *= mix(Shadows.rgb, Highlights.rgb, smoothstep(0.08, 0.75, l));
+    // tint lamps and skin, but let snow and clouds stay white
+    vec3 tint = mix(Shadows.rgb, Highlights.rgb, smoothstep(0.08, 0.7, l));
+    c *= mix(tint, vec3(1.0), smoothstep(0.6, 0.98, l) * 0.7);
     c = (c - 0.42) * Highlights.a + 0.42;
     c = c * (1.0 - Lens.w) + Lens.w;
     vec2 d = (texCoord - 0.5) * vec2(1.0, 0.85);

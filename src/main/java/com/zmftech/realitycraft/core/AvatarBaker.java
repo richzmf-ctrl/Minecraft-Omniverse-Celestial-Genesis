@@ -185,7 +185,7 @@ public final class AvatarBaker {
 		float half = .64f;
 		if (ax > half) return c;
 		float e = ax / half, curve = .006f * e * e;
-		float mid = .772f - .004f * bump(x, .1f) + curve * -.6f;
+		float mid = .772f - .004f * bump(x, .1f) - .011f * e * e;
 		float top = mid - (.026f - .006f * bump(x, .07f) + .004f * bump(ax - .17f, .09f)) * (float) Math.sqrt(1 - e * e);
 		float bot = mid + .033f * (float) Math.sqrt(Math.max(0, 1 - e * e * 1.05f));
 		float in = st(top - .004f, top + .004f, t) * (1 - st(bot - .006f, bot + .005f, t));
@@ -212,7 +212,7 @@ public final class AvatarBaker {
 	private int brows(int c, float x, float ax, float t, float y) {
 		float e = (ax - .34f) / .98f;
 		if (e < -.05f || e > 1.05f) return c;
-		float mid = .438f - .017f * (float) Math.sin(Math.max(0, Math.min(1, e)) * 2.5f), w = .0125f * (1 - .62f * e * e);
+		float mid = .429f - .010f * (float) Math.sin(Math.max(0, Math.min(1, e)) * 2.7f) + .006f * Math.max(0, e - .6f), w = .0125f * (1 - .62f * e * e);
 		float k = (1 - st(w * .55f, w * 1.25f, Math.abs(t - mid))) * st(-.05f, .1f, e) * (1 - st(.86f, 1.05f, e));
 		float hairs = noise((ax * 1.1f + y * .85f) * 30, (y - ax * .5f) * 9);
 		int browC = mul(s.hair, SkinAnalyzer.luma(s.hair) > .55f ? .62f : .62f);
@@ -224,7 +224,7 @@ public final class AvatarBaker {
 		float ex = (ax - cx) / hw, dy = y - cy - .02f * ex; // outer corner sits slightly higher
 		if (Math.abs(ex) > 1.35f || Math.abs(dy) > .45f) return c;
 		float q = Math.max(0, 1 - ex * ex);
-		float top = -.168f * (float) Math.pow(q, .62f), bot = .118f * (float) Math.pow(q, .8f);
+		float top = -.178f * (float) Math.pow(q, .6f), bot = .118f * (float) Math.pow(q, .8f);
 		// crease and lid
 		float lid = bump(dy - (top - .085f), .016f) * st(1.25f, .7f, Math.abs(ex));
 		c = mul(c, 1 - .3f * lid);
@@ -243,7 +243,7 @@ public final class AvatarBaker {
 			iris = mix(iris, mul(iris, .28f), st(.13f, .168f, d));
 			int e = mix(iris, white, st(.162f, .178f, d));
 			e = mix(0x0C0A0A, e, st(.066f, .08f, d));
-			e = mul(e, .55f + .45f * st(top, top + .07f, dy));
+			e = mul(e, .68f + .32f * st(top, top + .06f, dy));
 			float gx = x < 0 ? ax - cx - .055f : ax - cx + .055f; // both highlights on the same side
 			e = mix(e, 0xFFFFFF, .95f * (1 - st(.022f, .042f, (float) Math.hypot(gx, iy + .062f))));
 			c = e;

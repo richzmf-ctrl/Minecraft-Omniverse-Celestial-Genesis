@@ -164,9 +164,9 @@ public class CharacterScreen extends RcScreen {
 			l.xRot = 0;
 			l.walkAnimationSpeed = 0;
 		}
-		float scale = face ? (y1 - y0) * .95f : (y1 - y0) * .46f;
+		float scale = face ? (y1 - y0) * 1.25f : (y1 - y0) * .46f;
 		// look at the face for face and hair, at the whole body for clothes
-		g.entity(s, scale, new Vector3f(0, face ? 1.62f : .93f, 0), new Quaternionf().rotationZ((float) Math.PI).rotateY(turn), null, x0, y0, x1, y1);
+		g.entity(s, scale, new Vector3f(0, face ? 1.71f : .93f, 0), new Quaternionf().rotationZ((float) Math.PI).rotateY(turn), null, x0, y0, x1, y1);
 		g.centeredText(font, tr("drag_to_turn"), (x0 + x1) / 2, y1 - 11, 0xFF8A8780);
 	}
 

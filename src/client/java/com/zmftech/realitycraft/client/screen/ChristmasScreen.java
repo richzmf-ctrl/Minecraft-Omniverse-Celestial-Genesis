@@ -25,7 +25,7 @@ public class ChristmasScreen extends RcScreen {
 	@Override
 	protected void build() {
 		images = CustomOrnaments.list().size();
-		y = top + 118;
+		y = top + 88;
 		button(tr("open_ornaments"), cx, half(), () -> openFolder(CustomOrnaments.folder()));
 		button(tr("reload_ornaments"), second(), half(), () -> {
 			CustomOrnaments.reload();
@@ -39,7 +39,7 @@ public class ChristmasScreen extends RcScreen {
 	public void extractRenderState(GuiGraphicsExtractor g) {
 		super.extractRenderState(g);
 		g.textWithWordWrap(font, tr("workshop_help"), cx, top + 30, cw, TEXT);
-		g.text(font, tr("custom_images", images), cx, top + 104, GOLD);
-		g.textWithWordWrap(font, tr("custom_help"), cx, top + 170, cw, DIM);
+		g.text(font, tr("custom_images", images), cx, top + 74, GOLD);
+		g.textWithWordWrap(font, tr("custom_help"), cx, top + 140, cw, DIM);
 	}
 }
