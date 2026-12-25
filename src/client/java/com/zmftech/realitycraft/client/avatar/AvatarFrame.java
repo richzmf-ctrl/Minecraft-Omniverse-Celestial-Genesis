@@ -13,7 +13,7 @@ import com.zmftech.realitycraft.core.AvatarSpec;
 import com.zmftech.realitycraft.net.RcNetwork;
 
 /** Per-frame avatar data that travels with the vanilla render state. */
-public record AvatarFrame(AvatarManager.Avatar avatar, int lod, boolean eyesClosed, boolean usingItem) {
+public record AvatarFrame(AvatarManager.Avatar avatar, int lod, boolean eyesClosed, boolean busy) {
 	public static final RenderStateDataKey<AvatarFrame> KEY = RenderStateDataKey.create(() -> "realitycraft avatar");
 
 	/** Decides during extraction whether this player gets a RealityCraft avatar this frame. */
@@ -36,6 +36,6 @@ public record AvatarFrame(AvatarManager.Avatar avatar, int lod, boolean eyesClos
 		// a blink every few seconds, at a different moment for every player
 		int cycle = Math.floorMod(p.tickCount + p.getId() * 31, 83);
 		boolean closed = state.hasPose(Pose.SLEEPING) || RealityCraftClient.CONFIG.blinking && (cycle < 3 || cycle == 41 || cycle == 42);
-		state.setData(KEY, new AvatarFrame(a, lod, closed, p.isUsingItem()));
+		state.setData(KEY, new AvatarFrame(a, lod, closed, p.isUsingItem() || p.swinging));
 	}
 }

@@ -127,7 +127,7 @@ public class AvatarLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			int up = right ? R_ARM : L_ARM, fore = right ? R_FORE : L_FORE, thigh = right ? R_LEG : L_LEG, shin = right ? R_SHIN : L_SHIN;
 			boolean holds = right ? !s.rightHandItemState.isEmpty() : !s.leftHandItemState.isEmpty();
 			float swing = (right ? -cos : cos) * amp, ax = arm.xRot, elbow = -.16f, ez = arm.zRot;
-			boolean busy = s.attackTime > 0 || f.usingItem();
+			boolean busy = f.busy();
 			if (upright && joints && !busy) {
 				ax -= swing * .42f;
 				elbow = -.16f - amp * .5f - Math.max(0, -swing) * .45f;
