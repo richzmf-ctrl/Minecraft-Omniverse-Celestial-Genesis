@@ -40,6 +40,9 @@ tasks.register('apiProbe') {
 		new File(out, 'classes.txt').text = names.join('\n')
 		new File(out, 'assets.txt').text = assets.join('\n')
 		new File(out, 'cp.txt').text = files*.path.join('\n')
+		def priv = file('tools/probe/private.txt').readLines()*.trim().findAll { it }
+		def pc = names.findAll { n -> priv.any { n.endsWith('.' + it) } }.collect { it.toString() }
+		new ProcessBuilder([System.getProperty('java.home') + '/bin/javap', '-private', '-cp', files*.path.join(':').toString()].collect { it.toString() } + pc).redirectErrorStream(true).redirectOutput(new File(out, 'private.txt')).start().waitFor()
 		def pats = file('tools/probe/classes.txt').readLines()*.trim().findAll { it }
 		def pick = names.findAll { n -> pats.any { n.endsWith('.' + it) || n.contains('.' + it + '$') } }.toList()
 		pick.collate(150).eachWithIndex { c, i ->
