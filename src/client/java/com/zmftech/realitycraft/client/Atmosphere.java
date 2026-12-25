@@ -40,10 +40,12 @@ final class Atmosphere {
 				mc.level.addParticle(ParticleTypes.SNOWFLAKE, x, y, z, .02 + r.nextGaussian() * .012, -.05 - r.nextDouble() * .03, r.nextGaussian() * .012);
 			}
 		}
-		if (cold && c.coldBreath) {
+		// never in front of a face in photo mode or in the front view
+		boolean portrait = mc.gui.screen() instanceof com.zmftech.realitycraft.client.screen.PhotoScreen;
+		if (cold && c.coldBreath && !portrait) {
 			for (AbstractClientPlayer p : mc.level.players()) {
 				if ((p.tickCount + p.getId() * 13) % 70 > 1 || p.isInvisible() || p.isUnderWater() || p.distanceToSqr(mc.player) > 400) continue;
-				if (p == mc.player && mc.options.getCameraType().isFirstPerson()) continue;
+				if (p == mc.player && mc.options.getCameraType() != net.minecraft.client.CameraType.THIRD_PERSON_BACK) continue;
 				Vec3 look = p.getLookAngle(), m = p.getEyePosition().add(look.scale(.5)).add(0, -.1, 0);
 				mc.level.addParticle(ParticleTypes.WHITE_SMOKE, m.x, m.y, m.z, look.x * .02, .008, look.z * .02);
 			}

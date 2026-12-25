@@ -23,6 +23,7 @@ The About page in the game shows the same list.
 * The beds are for lounging. Use a vanilla bed to sleep.
 * Long hair can clip slightly into armour or capes.
 * Faces are stylised and still look a little stiff. They do not reach photo realism.
+* Visible breath is hidden in photo mode and in the front view, so that it cannot cover a face.
 * On the Potato profile, trees have thinner branches. Low and above draw the full tree up close.
 * Custom ornament pictures stay on your computer. Other players see the standard picture.
 * The avatar's hairstyle cannot be read from a skin. It is picked automatically until you choose one.
