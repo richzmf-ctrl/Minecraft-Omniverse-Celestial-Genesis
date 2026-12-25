@@ -30,9 +30,8 @@ jobs:
       - uses: actions/setup-java@v5
         with: { java-version: '25', distribution: 'microsoft' }
       - uses: gradle/actions/setup-gradle@v5
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri imagemagick > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq mesa-vulkan-drivers imagemagick > /dev/null
       - run: timeout -k 10 ${{ vars.CLIENT_TEST_SECONDS || 600 }} ./gradlew runClientGameTest
-        env: { LIBGL_ALWAYS_SOFTWARE: '1' }
       - name: Print screenshots
         if: always()
         run: |

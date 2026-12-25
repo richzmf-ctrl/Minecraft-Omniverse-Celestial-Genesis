@@ -268,7 +268,7 @@ public class ServerTests {
 		done(h, p);
 	}
 
-	@GameTest
+	@GameTest(maxTicks = 100)
 	public void hoppersCannotEmptyAWrappedPresent(GameTestHelper h) {
 		ServerPlayer p = player(h, GameType.SURVIVAL);
 		h.setBlock(C.below(), Blocks.HOPPER);
