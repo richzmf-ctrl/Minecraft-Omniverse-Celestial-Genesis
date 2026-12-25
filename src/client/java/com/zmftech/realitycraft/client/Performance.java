@@ -119,7 +119,7 @@ public final class Performance {
 		l.add(String.format(Locale.ROOT, "Avatar textures ~%.1f MB (estimate)", AvatarManager.textureBytes() / 1048576f));
 		l.add("Avatars drawn " + AvatarManager.drawnLastFrame + "   trees " + TreeRenderer.drawnLastFrame + "   ornaments " + TreeRenderer.ornamentsLastFrame);
 		l.add("Profile " + c.profile + "   materials " + (c.materials ? c.profile.texture + "x" : "vanilla"));
-		l.add("Avatar detail: full to " + (int) (c.profile.avatarRange * .45) + " m, medium to " + c.profile.avatarRange + " m, far to " + c.profile.avatarRange * 3 + " m");
+		l.add("Avatar detail: " + (c.profile.bestLod == 0 ? "full to " + (int) (c.profile.avatarRange * .45) + " m, " : "") + "medium to " + c.profile.avatarRange + " m, far to " + c.profile.avatarRange * 3 + " m");
 		l.add("Active: " + (c.humanAvatars ? "avatars " : "") + (c.materials ? "materials " : "") + (c.colorGrade ? "colour " : "") + (c.driftingSnow ? "snow " : "") + (c.coldBreath ? "breath" : ""));
 		return l;
 	}

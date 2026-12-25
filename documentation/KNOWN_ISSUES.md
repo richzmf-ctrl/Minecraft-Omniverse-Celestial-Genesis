@@ -21,7 +21,9 @@ The About page in the game shows the same list.
 
 * Armour is drawn with the vanilla armour shape over the human avatar, so it looks bulky.
 * The beds are for lounging. Use a vanilla bed to sleep.
-* Large avatars such as those with long hair can clip slightly into armour or capes.
+* Long hair can clip slightly into armour or capes.
+* Faces are stylised and still look a little stiff. They do not reach photo realism.
+* On the Potato profile, trees have thinner branches. Low and above draw the full tree up close.
 * Custom ornament pictures stay on your computer. Other players see the standard picture.
 * The avatar's hairstyle cannot be read from a skin. It is picked automatically until you choose one.
 * The seven reference images were not available while this version was made. The art follows the written brief.
