@@ -160,7 +160,7 @@ public final class TreeDecor {
 			k = kinds("RED_BAUBLE PEARL_BAUBLE RED_BAUBLE PEPPERMINT_BAUBLE CANDY_CANE RED_BAUBLE GOLD_BAUBLE ICICLE RED_BAUBLE ANGEL WHITE_BAUBLE");
 			d.lights = 5;
 			d.skirt = Skirt.RED_VELVET;
-			fill = .62f;
+			fill = .88f;
 		}
 		case TINSEL -> { // deep swags of white tinsel, teal and silver glass, lit star
 			k = kinds("TEAL_BAUBLE ICICLE SILVER_BAUBLE SNOWFLAKE TEAL_BAUBLE CLEAR_BAUBLE ICICLE PEARL_BAUBLE");
@@ -168,13 +168,13 @@ public final class TreeDecor {
 			d.garland = Garland.SILVER_TINSEL;
 			d.topper = Topper.LIT_STAR;
 			d.skirt = Skirt.WHITE_FUR;
-			fill = .5f;
+			fill = .75f;
 		}
 		case VELVET_BOWS -> { // red velvet bows with ivory ornaments
 			k = kinds("RED_BOW PEARL_BAUBLE ICICLE RED_BOW WHITE_PINECONE RED_BAUBLE DOVE RED_BOW PEARL_BAUBLE CANDY_CANE");
 			d.lights = 5;
 			d.topper = Topper.RED_BOW;
-			fill = .66f;
+			fill = .92f;
 		}
 		default -> {
 			k = kinds("MIDNIGHT_BAUBLE SILVER_BAUBLE BLUE_BAUBLE STAR MIDNIGHT_BAUBLE SNOWFLAKE");

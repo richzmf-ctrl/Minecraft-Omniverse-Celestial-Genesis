@@ -8,7 +8,7 @@ LOOKS = dict(natural_realism=((1, 1, 1), (1, .99, .97), .92, 1.04, .18, .18, 0, 
     christmas_romance=((1.05, .95, .98), (1.08, .97, .93), 1.0, 1.0, .6, .34, 0, .03, 1.05), winter_wonderland=((.92, .98, 1.1), (.97, 1.0, 1.06), .82, 1.05, .45, .2, 0, .015, 1.06), cinematic_forest=((.92, 1.0, .98), (1.06, 1.01, .9), .88, 1.14, .24, .36, .01, 0, .97),
     summer_vacation=((1.0, 1.0, .98), (1.06, 1.02, .93), 1.12, 1.05, .28, .1, 0, 0, 1.07), underwater_dream=((.8, 1.0, 1.1), (.92, 1.04, 1.05), .95, 1.03, .65, .36, 0, .03, 1.03), urban_christmas=((.95, .98, 1.08), (1.1, 1.0, .85), 1.0, 1.14, .55, .4, .012, 0, .98),
     pinterest=((1.03, .99, .96), (1.04, 1.0, .94), .8, .94, .32, .14, 0, .05, 1.08), vintage_film=((.99, 1.0, .93), (1.08, 1.0, .82), .72, 1.02, .4, .48, .075, .06, 1.0),
-    snowfall_night=((1.12, .98, 1.02), (1.1, .98, .86), .78, .98, .62, .24, .018, .045, 1.12))
+    snowfall_night=((1.12, .98, 1.02), (1.1, .98, .86), .78, .98, .62, .24, .018, .08, 1.12))
 def jw(p, o): os.makedirs(os.path.dirname(p), exist_ok=True); json.dump(o, open(p, 'w'), indent=None, separators=(',', ':'))
 def looks():
     V = 'minecraft:core/screentriangle'; t = lambda n, tg, b=True: {'sampler_name': n, 'target': tg, 'bilinear': b}; f = lambda n, v: {'name': n, 'type': 'float', 'value': v}; v4 = lambda n, v: {'name': n, 'type': 'vec4', 'value': [round(x, 4) for x in v]}

@@ -40,7 +40,7 @@ jobs:
           tail -c 12000 $(find build/run -name latest.log | head -1) || true; find build/run -maxdepth 3
           for f in $(find build/run -name '*.png' -path '*screenshots*' | sort); do
             n=$(basename "$f" .png); convert "$f" -quality 80 "/tmp/$n.jpg"
-            echo "@@BEGIN $n.jpg"; base64 -w 4000 "/tmp/$n.jpg"; echo "@@END $n.jpg"
+            echo "@@BEGIN $n.jpg"; base64 -w 900 "/tmp/$n.jpg"; sleep 0.3; echo "@@END $n.jpg"
           done
   # Puts the JAR into releases/ only when the build and every test succeeded.
   release:

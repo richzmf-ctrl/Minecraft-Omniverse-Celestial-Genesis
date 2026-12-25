@@ -110,9 +110,9 @@ final class TreeMeshes {
 		for (int i = 0; i < n; i++) {
 			// equal spacing over the cone's surface
 			float f = 1 - (float) Math.sqrt(1 - (i + .5f) / n * .99f);
-			TreeShape.spiral(size, v.width, 0, i * .381966f + .07f * ((i * 29 % 13) / 13f), f, .8f + .22f * ((i * 37 % 11) / 10f), o);
+			TreeShape.spiral(size, v.width, 0, i * .381966f + .3f * ((i * 29 % 31) / 31f), f, .8f + .22f * ((i * 37 % 11) / 10f), o);
 			bulbs[i * 3] = o[0];
-			bulbs[i * 3 + 1] = o[1] + unit * (((i * 13) % 7) / 7f - .5f);
+			bulbs[i * 3 + 1] = o[1] + unit * 2.2f * (((i * 13) % 17) / 17f - .5f);
 			bulbs[i * 3 + 2] = o[2];
 		}
 	}
@@ -188,8 +188,8 @@ final class TreeMeshes {
 
 	/** Fluffy rope: three crossed strips of fine shiny strands, hanging in deep swags. */
 	private void tinsel(MeshData m, TreeShape.Size size, float width, float unit) {
-		float turns = turns(size) * .85f, h = unit * 1.9f;
-		int n = (int) (turns * (lod == 0 ? 30 : 16)), planes = lod == 0 ? 3 : 2;
+		float turns = turns(size) * .85f, h = unit * 3.4f;
+		int n = (int) (turns * (lod == 0 ? 40 : 20)), planes = lod == 0 ? 4 : 2;
 		float[] o = new float[4];
 		for (int k = 0; k < planes; k++) {
 			float q = k * (float) Math.PI / planes, up = (float) Math.cos(q) * h * .5f, side = (float) Math.sin(q) * h * .5f;
@@ -198,14 +198,18 @@ final class TreeMeshes {
 				TreeShape.spiral(size, width, turns, 0, i / (float) n, 1.02f, o);
 				float s = (float) Math.sin(o[3]), c = (float) Math.cos(o[3]), y = o[1] - Math.abs((float) Math.sin(o[3] * 2.5f)) * unit * 2.3f + unit;
 				// strips are mirrored on every other piece so that the texture never has to wrap
-				float u = (i % 8) < 4 ? (i % 4) / 4f : 1 - (i % 4) / 4f;
+				float u = i % 2;
 				int a = m.vertex(o[0] + s * side, y + up, o[2] + c * side, u, 0, 0, 0, 1), b = m.vertex(o[0] - s * side, y - up, o[2] - c * side, u, 1, 0, 0, 1);
 				for (int j : new int[]{a, b}) {
 					m.nrm[j * 3] = s * .6f;
 					m.nrm[j * 3 + 1] = .8f;
 					m.nrm[j * 3 + 2] = c * .6f;
 				}
-				if (prev >= 0) m.quad(prev, prev + 1, b, a);
+				m.tint[a] = m.tint[b] = 0xF1EEE8;
+				if (prev >= 0) {
+					m.quad(prev, prev + 1, b, a);
+					if (k > 0) m.quad(prev, a, b, prev + 1);
+				}
 				prev = a;
 			}
 		}
@@ -227,7 +231,8 @@ final class TreeMeshes {
 					m.tint[a + i] = j % 2 == 0 ? 0xFFFDF2 : 0xC9D3DC;
 				}
 				m.normalize(a, a + 4);
-				m.quad(a, a + 1, a + 2, a + 3);
+				if (f == (k == 0 ? 1 : -1)) m.quad(a, a + 2, a + 1, a + 1);
+				else m.quad(a, a + 1, a + 2, a + 3);
 			}
 		}
 	}

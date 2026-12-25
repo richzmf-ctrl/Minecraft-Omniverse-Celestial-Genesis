@@ -113,6 +113,7 @@ public class TreeEditorScreen extends RcScreen {
 			button(Component.translatable("preset.realitycraft." + p.id()), i % 2 == 0 ? cx : second(), half(), () -> send(new RcNetwork.TreePayload(pos, RcNetwork.TreeAction.PRESET, p.ordinal(), 0, 0, 0)));
 			if (++i % 2 == 0) row();
 		}
+		if (i % 2 != 0) row();
 		List<TreeShape.Size> sizes = new ArrayList<>();
 		TreeBlock b = (TreeBlock) t.getBlockState().getBlock();
 		for (TreeShape.Size s : TreeShape.Size.values()) if (b.allows(s)) sizes.add(s);

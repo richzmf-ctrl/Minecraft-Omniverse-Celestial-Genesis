@@ -70,7 +70,7 @@ def textures():
                 x, y, q = x2, y2, q + r.uniform(-.5, .5)
     card('frosted_branches', frosted)
     def shrub(p, r):
-        for k in range(230): x, y = r.uniform(-.02, 1.02), r.uniform(0, 1); s_ = r.random() < .62 * (1 - y) + .12; c = rgb([0xF4F7FA, 0xE4EBF2][k % 2]) if s_ else rgb([0x2A4A2C, 0x1D3A22, 0x3C5E38][k % 3]); p.leaf(x, y, r.uniform(.07, .12), .034, r.uniform(0, 6.28), c)
+        for k in range(230): x, y = r.uniform(-.02, 1.02), r.uniform(0, 1); s_ = r.random() < .8 * (1 - y) + .22; c = rgb([0xF4F7FA, 0xE4EBF2][k % 2]) if s_ else rgb([0x2A4A2C, 0x1D3A22, 0x3C5E38][k % 3]); p.leaf(x, y, r.uniform(.07, .12), .034, r.uniform(0, 6.28), c)
     card('snowy_foliage', shrub)
     def wreath(bow, dots):
         def f(p, r):
@@ -433,7 +433,7 @@ def build():
     used |= {'red_velvet', 'white_fur', 'plaid_red', 'green_velvet'}; os.makedirs(A + '/textures/block', exist_ok=True); os.makedirs(A + '/textures/item', exist_ok=True); os.makedirs(A + '/textures/tree', exist_ok=True)
     baub = np.mgrid[0:64, 0:64] / 64; yy, xx = baub; lum = .55 + .4 * np.clip(1 - yy, 0, 1) + .5 * np.exp(-(((xx - .3) / .07) ** 2 + ((yy - .3) / .08) ** 2)) + .22 * np.exp(-(((xx - .72) / .1) ** 2 + ((yy - .36) / .05) ** 2)); T['tree/bauble'] = out(np.clip(lum, 0, 1)[..., None] * np.ones(3)); r = seed('glit'); g = np.where(r.random((64, 64)) > .72, 1.0, .5 + .3 * (1 - yy)); T['tree/bauble_glitter'] = out(g[..., None] * np.ones(3)); band = np.stack([rgb([0xE03131, 0xF0861F, 0xF0D22B, 0x2FA84B, 0x2F5FD0, 0x7E3BC8][min(5, int(i / 64 * 6))]) for i in range(64)])[:, None, :] * np.ones((64, 64, 1)); T['tree/bauble_pride'] = out(band * np.clip(lum, 0, 1.2)[..., None]); d = np.hypot(xx - .5, yy - .5) * 2; st_ = (yy * 5 + .35 * np.abs((xx * 2) % 1 - .5) * 2) % 1 < .45; T['tree/bauble_peppermint'] = out(np.where(st_[..., None], rgb(0xB5141C), rgb(0xF7F2EC)) * np.clip(lum, 0, 1.15)[..., None]); sw = np.sin(np.hypot((xx * 3) % 1 - .5, (yy * 2) % 1 - .5) * 30 + np.arctan2((yy * 2) % 1 - .5, (xx * 3) % 1 - .5) * 2); T['tree/bauble_pearl'] = out((np.clip(lum * .92 + .05, 0, 1) * (1 + .1 * sw))[..., None] * np.ones(3))
     tp = Paint(128, True, w=256) if False else Paint(128, w=256); tr = seed('tinsel')
-    for k in range(1500): tx, tq, tl = tr.uniform(-.02, 2.02), tr.uniform(-1.0, 1.0) + (0 if k % 2 else math.pi), tr.uniform(.22, .52); tp.col(rgb([0xFFFFFF, 0xDDE3EA, 0xB4BECA, 0xF6F2EA][int(tr.integers(4))])).line([(tx, .5), (tx + math.sin(tq) * tl, .5 - math.cos(tq) * tl)], .011)
+    for k in range(620): tx, tq, tl = tr.uniform(-.02, 2.02), tr.uniform(-1.0, 1.0) + (0 if k % 2 else math.pi), tr.uniform(.2, .56); tp.col(rgb([0xFFFFFF, 0xDDE3EA, 0xB4BECA, 0xF6F2EA][int(tr.integers(4))])).line([(tx, .5), (tx + math.sin(tq) * tl, .5 - math.cos(tq) * tl)], .0085)
     tc, ta = tp.img(); ta = (ta > .45).astype(np.float32); T['tree/tinsel'] = out(bleed(tc, ta), ta)
     T['tree/glow'] = out(np.ones((64, 64, 3)), np.clip(1 - d, 0, 1) ** 2.2); T['tree/white'] = out(np.ones((16, 16, 3)))
     miss = used - set(T); assert not miss, miss

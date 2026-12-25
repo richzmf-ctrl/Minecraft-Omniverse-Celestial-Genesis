@@ -313,14 +313,15 @@ public class ClientScenes implements FabricClientGameTest {
 		stand(x + 1.5, 0, z - 3.2, 165, 0);
 		camera(CameraType.THIRD_PERSON_FRONT);
 		c.waitTicks(20);
-		photo("natural_realism", 36, "ref_storefront_portrait");
+		photo("natural_realism", 19, "ref_storefront_portrait");
 		// lagoon at noon
 		cmd("time set 5000");
 		x = 60;
 		z = 120;
 		fill(x - 12, -4, z - 12, x + 12, -4, z + 12, "minecraft:sand");
 		fill(x - 12, -3, z - 12, x + 12, -1, z + 12, "minecraft:water");
-		fill(x - 1, -3, z - 1, x + 1, -2, z + 1, "minecraft:sand");
+		fill(x - 1, -3, z - 1, x + 1, -2, z + 1, "minecraft:smooth_sandstone");
+		c.runOnClient(mc -> RealityCraftClient.CONFIG.driftingSnow = false);
 		fill(x - 5, 0, z + 9, x + 5, 9, z + 11, "minecraft:mossy_cobblestone");
 		fill(x - 12, 0, z + 11, x + 12, 9, z + 12, "minecraft:mossy_cobblestone");
 		set(x - 4, 9, z + 8, "minecraft:water");
@@ -341,12 +342,15 @@ public class ClientScenes implements FabricClientGameTest {
 			s.neck = AvatarSpec.Neck.SILVER_CHAIN;
 		});
 		stand(x + .5, -1, z + .5, 170, 0);
-		c.waitTicks(20);
+		System.out.println("LAGOON player y " + c.computeOnClient(mc -> mc.player.getY()) + " ground " + gy + " below " + w.getServer().computeOnServer(s -> w.getConnection().getServerLevel().getBlockState(new BlockPos(60, gy - 2, 120)).toString()));
+		c.waitTicks(40);
 		photo("summer_vacation", 46, "ref_lagoon");
 		photo("summer_vacation", 15, "ref_lagoon_portrait");
 		camera(CameraType.FIRST_PERSON);
 		stand(x + 7.5, 0, z - 2, 110, 38);
+		c.waitTicks(60);
 		photo("summer_vacation", 70, "ref_water_from_deck");
+		c.runOnClient(mc -> RealityCraftClient.CONFIG.driftingSnow = true);
 	}
 
 	private void people() {
