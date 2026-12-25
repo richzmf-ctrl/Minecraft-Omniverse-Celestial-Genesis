@@ -1,0 +1,41 @@
+package com.zmftech.realitycraft.client.screen;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.util.Util;
+
+import com.zmftech.realitycraft.client.TreePresets;
+import com.zmftech.realitycraft.client.render.CustomOrnaments;
+
+public class ChristmasScreen extends RcScreen {
+	private int images;
+
+	public ChristmasScreen() {
+		super("christmas");
+	}
+
+	@Override
+	protected String page() {
+		return "christmas";
+	}
+
+	@Override
+	protected void build() {
+		images = CustomOrnaments.list().size();
+		y = top + 118;
+		button(tr("open_ornaments"), cx, half(), () -> Util.getPlatform().openPath(CustomOrnaments.folder()));
+		button(tr("reload_ornaments"), second(), half(), () -> {
+			CustomOrnaments.reload();
+			rebuildWidgets();
+		});
+		row();
+		button(tr("open_presets"), cx, half(), () -> Util.getPlatform().openPath(TreePresets.folder()));
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		super.extractRenderState(g);
+		g.textWithWordWrap(font, tr("workshop_help"), cx, top + 30, cw, TEXT);
+		g.text(font, tr("custom_images", images), cx, top + 104, GOLD);
+		g.textWithWordWrap(font, tr("custom_help"), cx, top + 170, cw, DIM);
+	}
+}

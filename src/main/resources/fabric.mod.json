@@ -10,7 +10,9 @@
 	"icon": "assets/realitycraft/icon.png",
 	"environment": "*",
 	"entrypoints": {
-		"main": ["com.zmftech.realitycraft.RealityCraft"]
+		"main": ["com.zmftech.realitycraft.RealityCraft"],
+		"client": ["com.zmftech.realitycraft.client.RealityCraftClient"]
 	},
+	"mixins": [{ "config": "realitycraft.client.mixins.json", "environment": "client" }],
 	"depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4.1", "java": ">=25", "fabric-api": "*" }
 }

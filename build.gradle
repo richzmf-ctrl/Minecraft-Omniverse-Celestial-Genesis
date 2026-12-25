@@ -15,6 +15,29 @@ loom {
 	}
 }
 
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "realitycraft_test"
+		// eula stays false: these tests never start a vanilla dedicated server, only the game test server and a client
+		clearRunDirectory = true
+		username = "RealityTester"
+	}
+}
+
+// Plain Java tests: no Minecraft, no test framework to download.
+sourceSets {
+	test { compileClasspath += sourceSets.main.output; runtimeClasspath += sourceSets.main.output }
+}
+tasks.register('coreTest', JavaExec) {
+	group = 'verification'
+	dependsOn tasks.named('testClasses')
+	classpath = sourceSets.test.runtimeClasspath
+	mainClass = 'com.zmftech.realitycraft.core.CoreTests'
+}
+tasks.named('test') { enabled = false }
+tasks.named('check') { dependsOn 'coreTest' }
+
 repositories {
 	maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
 }

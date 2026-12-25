@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "realitycraft_test",
+	"version": "1.0.0",
+	"name": "RealityCraft Tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": ["com.zmftech.realitycraft.test.ServerTests"],
+		"fabric-client-gametest": ["com.zmftech.realitycraft.test.ClientScenes"]
+	},
+	"depends": { "realitycraft": "*" }
+}
