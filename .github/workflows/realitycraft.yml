@@ -15,6 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew apiProbe --stacktrace
       - run: |
-          java -version 2>&1
+          J=$(grep -m1 minecraft-client build/probe/cp.txt || grep -m1 minecraft build/probe/cp.txt); echo "$J"
+          for j in $(grep minecraft build/probe/cp.txt); do unzip -o -q -d build/probe/x "$j" 'assets/minecraft/post_effect/invert.json' 'assets/minecraft/post_effect/blur.json' 'assets/minecraft/shaders/post/invert.fsh' 'assets/minecraft/shaders/post/box_blur.fsh' 2>/dev/null || true; done
           tar cJf p.txz -C build probe; ls -la p.txz
           echo "@@BEGIN probe"; base64 -w 4000 p.txz; echo "@@END probe"
