@@ -22,7 +22,7 @@ No texture is missing: everything not listed above keeps its original Minecraft 
 
 ## RealityCraft content
 
-* Christmas blocks and items: 121
+* Christmas blocks and items: 135
 * Furniture blocks: 42
 
 ## Largest groups still using vanilla textures

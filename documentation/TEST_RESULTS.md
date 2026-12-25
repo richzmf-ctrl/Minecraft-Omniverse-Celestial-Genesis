@@ -43,7 +43,7 @@ The game reports 16 required tests. 15 of them are RealityCraft's:
 
 ## Client test in Minecraft 26.4.1: passed
 
-A real client starts, builds a Christmas scene, opens the menus, switches profiles and takes 28 screenshots. The screenshots were checked by eye. The renderer was Vulkan with a software driver.
+A real client starts, builds a Christmas scene and scenes modelled on the reference photos, opens the menus, switches profiles and takes 38 screenshots. The screenshots were checked by eye. The renderer was Vulkan with a software driver.
 
 ## Not tested
 

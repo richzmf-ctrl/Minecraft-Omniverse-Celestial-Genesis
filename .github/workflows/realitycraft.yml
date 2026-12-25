@@ -38,10 +38,10 @@ jobs:
         if: always()
         run: |
           tail -c 12000 $(find build/run -name latest.log | head -1) || true; find build/run -maxdepth 3
-          for f in $(find build/run -name '*.png' -path '*screenshots*' | sort); do
+          for pass in 1 2; do for f in $(find build/run -name '*.png' -path '*screenshots*' | sort); do
             n=$(basename "$f" .png); convert "$f" -quality 80 "/tmp/$n.jpg"
-            echo "@@BEGIN $n.jpg"; base64 -w 900 "/tmp/$n.jpg"; sleep 0.3; echo "@@END $n.jpg"
-          done
+            echo "@@BEGIN $n.jpg"; base64 -w 900 "/tmp/$n.jpg"; sleep 0.3; echo "@@END $n.jpg $(md5sum < /tmp/$n.jpg | cut -c1-32)"
+          done; done
   # Puts the JAR into releases/ only when the build and every test succeeded.
   release:
     needs: [build, server-tests, client-tests]

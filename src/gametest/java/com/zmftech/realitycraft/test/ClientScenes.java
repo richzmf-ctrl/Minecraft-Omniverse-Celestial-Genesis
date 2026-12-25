@@ -279,7 +279,7 @@ public class ClientScenes implements FabricClientGameTest {
 		c.waitTicks(25);
 		photo("snowfall_night", 66, "ref_city_park");
 		// shop front at dusk
-		cmd("time set 12600");
+		cmd("time set 12100");
 		x = 60;
 		z = 80;
 		fill(x - 8, -1, z - 10, x + 8, -1, z, "minecraft:stone_bricks");
@@ -318,7 +318,7 @@ public class ClientScenes implements FabricClientGameTest {
 		cmd("time set 5000");
 		x = 60;
 		z = 120;
-		fill(x - 12, -4, z - 12, x + 12, -4, z + 12, "minecraft:sand");
+		fill(x - 12, -4, z - 12, x + 12, -4, z + 12, "minecraft:smooth_sandstone");
 		fill(x - 12, -3, z - 12, x + 12, -1, z + 12, "minecraft:water");
 		fill(x - 1, -3, z - 1, x + 1, -2, z + 1, "minecraft:smooth_sandstone");
 		c.runOnClient(mc -> RealityCraftClient.CONFIG.driftingSnow = false);
@@ -342,7 +342,6 @@ public class ClientScenes implements FabricClientGameTest {
 			s.neck = AvatarSpec.Neck.SILVER_CHAIN;
 		});
 		stand(x + .5, -1, z + .5, 170, 0);
-		System.out.println("LAGOON player y " + c.computeOnClient(mc -> mc.player.getY()) + " ground " + gy + " below " + w.getServer().computeOnServer(s -> w.getConnection().getServerLevel().getBlockState(new BlockPos(60, gy - 2, 120)).toString()));
 		c.waitTicks(40);
 		photo("summer_vacation", 46, "ref_lagoon");
 		photo("summer_vacation", 15, "ref_lagoon_portrait");

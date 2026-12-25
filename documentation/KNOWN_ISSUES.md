@@ -26,4 +26,6 @@ The About page in the game shows the same list.
 * On the Potato profile, trees have thinner branches. Low and above draw the full tree up close.
 * Custom ornament pictures stay on your computer. Other players see the standard picture.
 * The avatar's hairstyle cannot be read from a skin. It is picked automatically until you choose one.
-* The seven reference images were not available while this version was made. The art follows the written brief.
+* The reference photos guided colours, materials, hair and clothing. No real person's face was recreated, no brand logo was copied, and the photos themselves are not in the JAR or the repository.
+* Water keeps the biome's colour underneath, so warm oceans look more turquoise than rivers or swamps.
+* The Garland "Silver Tinsel" now draws thicker, fluffier strands than ordinary beads and costs a little more to render.
