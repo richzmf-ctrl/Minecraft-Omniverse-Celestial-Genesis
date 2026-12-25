@@ -1,0 +1,67 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+loom {
+	splitEnvironmentSourceSets()
+	mods {
+		"realitycraft" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+repositories {
+	maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// Developer diagnostics: prints class names and public signatures of the game classes this mod compiles against.
+tasks.register('apiProbe') {
+	doLast {
+		def files = sourceSets.client.compileClasspath.files.findAll { it.isFile() }
+		def out = file('build/probe'); out.mkdirs()
+		def names = new TreeSet<String>(), assets = new TreeSet<String>()
+		files.findAll { it.name.contains('minecraft') }.each { f ->
+			new java.util.zip.ZipFile(f).withCloseable { z -> z.entries().each { e ->
+				if (e.name.endsWith('.class')) names << e.name[0..-7].replace('/', '.')
+				else assets << e.name
+			} }
+		}
+		new File(out, 'classes.txt').text = names.join('\n')
+		new File(out, 'assets.txt').text = assets.join('\n')
+		new File(out, 'cp.txt').text = files*.path.join('\n')
+		def pats = file('tools/probe/classes.txt').readLines()*.trim().findAll { it }
+		def pick = names.findAll { n -> pats.any { n.endsWith('.' + it) || n.contains('.' + it + '$') } }.toList()
+		pick.collate(150).eachWithIndex { c, i ->
+			def p = new ProcessBuilder(["${System.getProperty('java.home')}/bin/javap", '-protected', '-cp', files*.path.join(':')] + c.collect { it.toString() }).redirectErrorStream(true).redirectOutput(new File(out, "sig${i}.txt")).start()
+			p.waitFor()
+		}
+	}
+}
+
+processResources {
+	def version = project.mod_version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") { expand "version": version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
