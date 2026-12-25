@@ -1,8 +1,9 @@
-# Entity coverage, version 0.1.0
+# Entity coverage, version 0.1.1
 
 | Entity | State |
 |---|---|
 | Player | Replaced: human model, three detail levels, colours from the Minecraft skin |
+| Houseguest | New: same human model as players |
 | All animals, monsters and villagers | Vanilla model, texture and animation |
 
 RealityLife (realistic mobs) is planned. It is not in this version.

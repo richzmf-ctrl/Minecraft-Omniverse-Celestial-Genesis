@@ -1,4 +1,4 @@
-# Test results, version 0.1.0
+# Test results, version 0.1.1
 
 The tests run on GitHub Actions (Ubuntu 24.04, Java 25) for every change. The JAR in `releases/` is only written when the build and all three test jobs succeed.
 
@@ -6,8 +6,13 @@ The tests run on GitHub Actions (Ubuntu 24.04, Java 25) for every change. The JA
 
 `gradlew build`: successful.
 
-## Plain Java tests: 12 of 12 passed
+## Plain Java tests: 17 of 17 passed
 
+* 600 full reality show seasons finish by the rules
+* a saved season continues exactly the same
+* damaged show files are rejected without a crash
+* quiz questions have one right answer
+* series history and all-stars
 * avatar text round trip and rejection
 * tree text round trip for every preset and size
 * tree text rejects bad input
@@ -43,7 +48,7 @@ The game reports 16 required tests. 15 of them are RealityCraft's:
 
 ## Client test in Minecraft 26.4.1: passed
 
-A real client starts, builds a Christmas scene and scenes modelled on the reference photos, opens the menus, switches profiles and takes 38 screenshots. The screenshots were checked by eye. The renderer was Vulkan with a software driver.
+A real client starts, builds the Christmas and reference scenes, then plays the show: it starts a season, competes on the wall, in the race and in the token hunt, opens the three screen competitions, finishes the season, hosts a second one with returning players, leaves the set, and closes and reopens the world in the middle of the season. It takes about 70 screenshots. The screenshots were checked by eye. The renderer was Vulkan with a software driver.
 
 ## Not tested
 

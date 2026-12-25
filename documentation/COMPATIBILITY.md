@@ -15,4 +15,6 @@
 
 RealityCraft adds blocks and items of its own and changes no vanilla block, mob or recipe. If you remove the mod, its blocks and items disappear from the world, so keep a backup.
 
+Version 0.1.1 adds one dimension, `realitycraft:show_set`. It was tested in a new world, also after closing and reopening it. Adding the mod to a world made without it has not been tested, so make a backup first.
+
 If something looks wrong with another graphics mod, switch off Human avatars, Colour look or Materials one at a time in Menu > Graphics.

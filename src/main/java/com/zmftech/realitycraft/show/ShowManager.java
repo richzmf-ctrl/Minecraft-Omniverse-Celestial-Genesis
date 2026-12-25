@@ -74,7 +74,8 @@ public final class ShowManager {
 	private Comp screenGame;
 	private long screenStart;
 	private int told;
-	private boolean lost;
+	/** Players on set who already have the state, so that somebody who logs in there gets it too. */
+	private final java.util.Set<UUID> informed = new java.util.HashSet<>();
 
 	private ShowManager(MinecraftServer server) {
 		this.server = server;
@@ -130,7 +131,7 @@ public final class ShowManager {
 	}
 
 	private void save() {
-		if (lost || series().season == null && series().past.isEmpty() && file.set == 0) return;
+		if (series().season == null && series().past.isEmpty() && file.set == 0) return;
 		Path p = path(), t = p.resolveSibling("realitycraft_show.json.tmp");
 		try {
 			Files.createDirectories(p.getParent());
@@ -172,10 +173,6 @@ public final class ShowManager {
 
 	private void push(ServerPlayer p, ShowNet.Open open, int id, String extra) {
 		ShowNet.send(p, open, id, ShowNet.GSON.toJson(View.of(series(), onSet(p), live != null)), extra);
-	}
-
-	private void refresh() {
-		for (ServerPlayer p : server.getPlayerList().getPlayers()) if (onSet(p)) push(p, ShowNet.Open.UPDATE, 0, "");
 	}
 
 	void talkTo(ServerPlayer p, int guest) {
@@ -461,6 +458,8 @@ public final class ShowManager {
 	private void tick() {
 		if (season() == null || set() == null) return;
 		List<ServerPlayer> there = audience();
+		for (ServerPlayer p : there) if (informed.add(p.getUUID())) push(p, ShowNet.Open.UPDATE, 0, "");
+		if (informed.size() > there.size()) informed.removeIf(id -> there.stream().noneMatch(p -> p.getUUID().equals(id)));
 		if (there.isEmpty()) {
 			if (live != null) stopLive();
 			return;

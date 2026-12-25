@@ -38,7 +38,7 @@ public class AboutScreen extends RcScreen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor g) {
 		super.extractRenderState(g);
-		g.text(font, "RealityCraft 0.1.0 Christmas Edition, by ZMF Technologies", cx, top + 30, GOLD);
+		g.text(font, "RealityCraft 0.1.1 Big Brother Update, by ZMF Technologies", cx, top + 30, GOLD);
 		RealityModule[] m = RealityModule.values();
 		for (int i = 0; i < perPage() && page * perPage() + i < m.length; i++) {
 			RealityModule r = m[page * perPage() + i];

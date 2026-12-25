@@ -6,8 +6,8 @@
 |---|---|
 | RealityLife | No mob has a realistic model yet. All mobs look vanilla. |
 | RealityCompatibility | Blocks from other mods are not converted. |
-| Vanilla items | Tools, weapons, armour and food icons are still vanilla. |
-| Block shapes | Vanilla blocks keep their shapes. Grass, beds, chests and doors have no new models. Chests, beds, doors and many utility blocks also keep vanilla textures. |
+| Vanilla items | 614 item icons are still vanilla, among them spawn eggs, potions, boats, music discs, compasses and clocks. |
+| Block shapes | Vanilla blocks keep their shapes. Grass, beds, chests and doors have no new models. Chests, beds, signs and shulker boxes also keep vanilla textures. Worn armour does too. |
 | Social emotes | Hugs, high fives and similar are not included. |
 | Free camera, camera paths, depth of field, motion blur | Not included in photo mode. |
 | Footprints, frosted windows, wet clothes, shoreline foam | Not included. |
@@ -16,6 +16,14 @@
 | Benchmark world | No world file. The automated client test builds a small repeatable scene instead. |
 
 The About page in the game shows the same list.
+
+## The reality show
+
+* Houseguests speak in written lines. There are no voices, and they do not understand typed messages.
+* Dialogue comes from a fixed set, so lines repeat over a long series.
+* The show is made for one player. On a server only operators can run it, and only one person can play.
+* Houseguests walk, sit and compete, but they do not cook, sleep or swim.
+* The show has its own name and design. It is not connected to any television programme.
 
 ## Limits to know about
 

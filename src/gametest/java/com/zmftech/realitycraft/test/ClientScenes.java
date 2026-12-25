@@ -120,6 +120,7 @@ public class ClientScenes implements FabricClientGameTest {
 		shot("menu_title");
 		c.setScreen(() -> null);
 		c.waitTicks(2);
+		net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
 		try (TestSingleplayerContext world = c.worldBuilder().adjustSettings(s -> s.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE)).create()) {
 			w = world;
 			world.getConnection().waitForChunksRender();
@@ -136,6 +137,32 @@ public class ClientScenes implements FabricClientGameTest {
 			people();
 			show();
 			screens();
+			action(com.zmftech.realitycraft.show.ShowNet.Action.ENTER, 0, 0, 0);
+			c.waitTicks(20);
+			c.setScreen(() -> null);
+			save = world.getWorldSave();
+		}
+		reopened(save);
+	}
+
+	/** Closing the game in the middle of a season must not lose anything. */
+	private void reopened(net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save) {
+		try (TestSingleplayerContext world = save.open()) {
+			w = world;
+			world.getConnection().waitForChunksRender();
+			c.waitTicks(60);
+			expect(c.computeOnClient(mc -> mc.level.dimension() == com.zmftech.realitycraft.show.ShowManager.SET), "player is still on the set");
+			expect(phase().equals("VETO_MEETING"), "season continues where it was: " + phase());
+			expect(w.getServer().computeOnServer(s -> manager(s).season().number == 2 && manager(s).series().past.size() == 1), "history is still there");
+			expect(c.computeOnClient(mc -> com.zmftech.realitycraft.client.show.ClientShow.view != null && com.zmftech.realitycraft.client.show.ClientShow.view.cast.size() == 16), "the screen knows the cast");
+			int actors = c.computeOnClient(mc -> {
+				int n = 0;
+				for (var e : mc.level.entitiesForRendering()) if (e instanceof com.zmftech.realitycraft.show.HouseguestEntity) n++;
+				return n;
+			});
+			expect(actors == 16, "every houseguest is back exactly once, found " + actors);
+			stage(21, 0, 5.5, 90, 0);
+			shot("show_reopened");
 		}
 	}
 

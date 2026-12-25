@@ -24,6 +24,10 @@ These are chosen budgets, not promises.
 2. Start with Low and run the test with a 30 FPS target.
 3. If you need more speed: turn off the colour look first, then lower render distance, then choose Potato.
 
+## The show set
+
+A full cast of sixteen houseguests is the heaviest scene in the mod. On a small graphics card start with 8 to 10 houseguests and the Low profile.
+
 ## How it stays light
 
 * Trees draw a few shared meshes. Ornaments are not entities and never tick.
