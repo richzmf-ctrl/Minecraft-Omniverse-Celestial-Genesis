@@ -36,6 +36,6 @@ public record AvatarFrame(AvatarManager.Avatar avatar, int lod, boolean eyesClos
 		// a blink every few seconds, at a different moment for every player
 		int cycle = Math.floorMod(p.tickCount + p.getId() * 31, 83);
 		boolean closed = state.hasPose(Pose.SLEEPING) || RealityCraftClient.CONFIG.blinking && (cycle < 3 || cycle == 41 || cycle == 42);
-		state.setData(KEY, new AvatarFrame(a, lod, closed, p.isUsingItem() || p.swinging));
+		state.setData(KEY, new AvatarFrame(a, lod, closed, p.isUsingItem() || p.isSwinging()));
 	}
 }

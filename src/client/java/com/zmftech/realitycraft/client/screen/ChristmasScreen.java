@@ -1,13 +1,17 @@
 package com.zmftech.realitycraft.client.screen;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.util.Util;
 
 import com.zmftech.realitycraft.client.TreePresets;
 import com.zmftech.realitycraft.client.render.CustomOrnaments;
 
 public class ChristmasScreen extends RcScreen {
 	private int images;
+
+	/** Opens a RealityCraft folder in the system file manager. */
+	private static void openFolder(java.nio.file.Path p) {
+		if (!org.lwjgl.sdl.SDLMisc.SDL_OpenURL(p.toAbsolutePath().toUri().toString())) com.zmftech.realitycraft.RealityCraft.LOG.warn("Could not open {}", p);
+	}
 
 	public ChristmasScreen() {
 		super("christmas");
@@ -22,13 +26,13 @@ public class ChristmasScreen extends RcScreen {
 	protected void build() {
 		images = CustomOrnaments.list().size();
 		y = top + 118;
-		button(tr("open_ornaments"), cx, half(), () -> Util.getPlatform().openPath(CustomOrnaments.folder()));
+		button(tr("open_ornaments"), cx, half(), () -> openFolder(CustomOrnaments.folder()));
 		button(tr("reload_ornaments"), second(), half(), () -> {
 			CustomOrnaments.reload();
 			rebuildWidgets();
 		});
 		row();
-		button(tr("open_presets"), cx, half(), () -> Util.getPlatform().openPath(TreePresets.folder()));
+		button(tr("open_presets"), cx, half(), () -> openFolder(TreePresets.folder()));
 	}
 
 	@Override
