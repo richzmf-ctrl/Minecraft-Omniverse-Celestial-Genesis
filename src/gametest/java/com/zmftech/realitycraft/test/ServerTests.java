@@ -86,7 +86,7 @@ public class ServerTests {
 			BlockState s = level.getBlockState(pos);
 			h.assertTrue(s.is(e.getValue()), "placed " + e.getKey());
 			h.assertTrue(!s.getShape(level, pos).isEmpty(), "has a shape " + e.getKey());
-			h.assertTrue(!Block.getDrops(s, level, pos, level.getBlockEntity(pos)).isEmpty(), "drops something: " + e.getKey());
+			h.assertTrue(!Block.getDrops(s, level, pos, level.getBlockEntity(pos), null, ItemStack.EMPTY).isEmpty(), "drops something: " + e.getKey());
 			level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL_IMMEDIATE);
 		}
 		h.succeed();
@@ -132,7 +132,7 @@ public class ServerTests {
 		h.assertTrue(copy instanceof TreeBlockEntity c && c.decor().encode().equals(before), "identical after reload");
 		h.assertTrue(t.getBlockState().getValue(TreeBlock.GLOW) == t.decor().blockLight(), "emits light");
 		// the item keeps the decorations too
-		ItemStack drop = Block.getDrops(t.getBlockState(), h.getLevel(), t.getBlockPos(), t).get(0);
+		ItemStack drop = Block.getDrops(t.getBlockState(), h.getLevel(), t.getBlockPos(), t, null, ItemStack.EMPTY).get(0);
 		h.assertTrue(before.equals(drop.get(RcContent.TREE_DECOR)), "drop keeps the decorations");
 		done(h, p);
 	}
