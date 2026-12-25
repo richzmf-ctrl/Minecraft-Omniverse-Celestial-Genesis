@@ -150,7 +150,7 @@ public class TreeBlockEntity extends BlockEntity {
 	private void remove(int slot, Player player) {
 		TreeDecor.Ornament o = decor.ornaments.remove(slot);
 		if (o == null) return;
-		if (!player.isCreative()) DecorBlock.give(player, stackOf(o));
+		if (!player.hasInfiniteMaterials()) DecorBlock.give(player, stackOf(o));
 		sound(SoundEvents.ITEM_FRAME_REMOVE_ITEM, 1.2f);
 		refresh();
 	}
@@ -205,7 +205,7 @@ public class TreeBlockEntity extends BlockEntity {
 	 * @return number of ornaments in the design that the player did not have
 	 */
 	public int applyDesign(TreeDecor design, Player player) {
-		boolean free = player.isCreative();
+		boolean free = player.hasInfiniteMaterials();
 		int missing = 0;
 		if (!free) {
 			for (TreeDecor.Ornament o : decor.ornaments.values()) DecorBlock.give(player, stackOf(o));

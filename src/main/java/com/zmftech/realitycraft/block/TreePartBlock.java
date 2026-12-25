@@ -78,7 +78,7 @@ public class TreePartBlock extends Block {
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState s, Player player) {
 		BlockPos b = base(pos, s);
-		if (!level.isClientSide() && level.getBlockState(b).getBlock() instanceof TreeBlock) level.destroyBlock(b, !player.isCreative(), player, 512);
+		if (!level.isClientSide() && level.getBlockState(b).getBlock() instanceof TreeBlock) level.destroyBlock(b, !player.hasInfiniteMaterials(), player, 512);
 		return super.playerWillDestroy(level, pos, s, player);
 	}
 

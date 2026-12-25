@@ -59,6 +59,7 @@ public class ClientScenes implements FabricClientGameTest {
 	private void shot(String name) {
 		c.waitTicks(3);
 		c.takeScreenshot(name);
+		System.out.println("SCENE " + name + " " + System.currentTimeMillis() / 1000);
 	}
 
 	private void tree(int x, int y, int z, String variety, int size, TreeDecor.Preset p) {
@@ -104,7 +105,7 @@ public class ClientScenes implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		c = context;
-		c.getInput().resizeWindow(1280, 720);
+		c.getInput().resizeWindow(1120, 630);
 		c.runOnClient(mc -> {
 			mc.options.guiScale().set(2);
 			mc.options.hideSplashTexts().set(true);

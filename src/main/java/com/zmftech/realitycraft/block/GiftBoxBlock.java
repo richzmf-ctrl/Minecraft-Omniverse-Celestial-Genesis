@@ -114,7 +114,7 @@ public class GiftBoxBlock extends BaseEntityBlock {
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState s, Player player) {
 		// creative players do not get block drops, so a wrapped present would vanish with its contents: hand it over instead
-		if (level instanceof ServerLevel sl && player.isCreative() && s.getValue(WRAPPED) && level.getBlockEntity(pos) instanceof GiftBoxBlockEntity g) Block.popResource(sl, pos, stackOf(s, g));
+		if (level instanceof ServerLevel sl && player.hasInfiniteMaterials() && s.getValue(WRAPPED) && level.getBlockEntity(pos) instanceof GiftBoxBlockEntity g) Block.popResource(sl, pos, stackOf(s, g));
 		return super.playerWillDestroy(level, pos, s, player);
 	}
 
