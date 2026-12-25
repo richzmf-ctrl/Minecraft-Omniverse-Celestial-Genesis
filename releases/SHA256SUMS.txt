@@ -1,2 +1,2 @@
 dab3ed76679cdc051f2ca8b88e5873c06329ca6dfc79d2a92f568819fb6046cc  realitycraft-0.1.0-christmas-edition-mc26.4.1.jar
-e569fc72cedbad93baf27850117b980a09ac17888d7363466d25fb79d64726a2  realitycraft-0.1.1-big-brother-update-mc26.4.1.jar
+c432fe50bbfc7a8dbd5b284faeca3cfa814d912833a88caf37e23f88b3d68b55  realitycraft-0.1.1-big-brother-update-mc26.4.1.jar
