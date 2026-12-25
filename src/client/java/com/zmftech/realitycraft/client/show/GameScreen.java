@@ -84,7 +84,7 @@ public class GameScreen extends Screen {
 	}
 
 	private void beep(float pitch) {
-		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, pitch));
+		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EXPERIENCE_ORB_PICKUP), pitch, .5f));
 	}
 
 	private void arm() {
